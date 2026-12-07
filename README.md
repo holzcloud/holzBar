@@ -61,15 +61,15 @@ More screenshots in the [gallery](docs/features.md#gallery).
 
 ## Install
 
-Two Homebrew channels from the same tap. **Stable** (`holzbar`) is the newest plain release. **Beta** (`holzbar@beta`) is the newest alpha, beta or plain release, whichever is newest. Until 2.0.0 is released, only the beta channel exists:
+Two Homebrew channels from the same tap. **Stable** (`holzbar`) is the newest plain release. **Beta** (`holzbar@beta`) is the newest alpha, beta or plain release, whichever is newest:
 
 ```sh
 brew tap holzcloud/holzbar https://github.com/holzcloud/holzBar
-brew trust --cask holzcloud/holzbar/holzbar@beta
-brew install --cask holzcloud/holzbar/holzbar@beta
+brew trust --cask holzcloud/holzbar/holzbar
+brew install --cask holzcloud/holzbar/holzbar
 ```
 
-Quit Ice, Thaw, Bartender or Hidden Bar first; your Ice settings are imported on the first launch, and those of Thaw or Hidden Bar through Settings → Advanced. Update with `brew update && brew upgrade --cask holzbar@beta`.
+Quit Ice, Thaw, Bartender or Hidden Bar first; your Ice settings are imported on the first launch, and those of Thaw or Hidden Bar through Settings → Advanced. Update with `brew update && brew upgrade --cask holzbar`.
 
 If macOS says holzBar "can't be opened", run `xattr -dr com.apple.quarantine /Applications/holzBar.app` and open it again. The release certificate has the SHA-256 `e55f0df15060b8c06c6842ccee85e6bc9f86cbbda3bd408abf991457840b1d95`; how to verify a download is in [docs/signing.md](docs/signing.md#for-users-verify-a-download). Switching channels and building from source are in [Build and troubleshooting](docs/build-and-troubleshooting.md).
 
