@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-only
 
 ## Install, update and switch channel
 
-Until 2.0.0 is released, only the beta channel `holzbar@beta` exists; the stable channel `holzbar` starts with 2.0.0. Both Homebrew channels come from the same tap and install the same `holzBar.app`, so they conflict. `brew trust` is needed once per cask, because Homebrew only installs casks from third-party taps that you have trusted. Quit Ice, Thaw, Bartender or Hidden Bar first; your Ice settings are imported on the first launch.
+Two Homebrew channels, stable `holzbar` and beta `holzbar@beta`. Both channels come from the same tap and install the same `holzBar.app`, so they conflict. `brew trust` is needed once per cask, because Homebrew only installs casks from third-party taps that you have trusted. Quit Ice, Thaw, Bartender or Hidden Bar first; your Ice settings are imported on the first launch.
 
 **Update:** `brew update && brew upgrade --cask holzbar` (or `holzbar@beta`). Without `brew update` Homebrew may not have fetched the tap yet.
 
