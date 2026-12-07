@@ -9,7 +9,7 @@ Thank you for helping with holzBar. This guide is short; please read it before y
 
 ## Talk first
 
-- **Questions, ideas and bug reports** go to [GitHub Discussions](https://github.com/holzcloud/holzBar/discussions). For anything larger than a small fix, start a discussion before you write code, so we can agree on the approach.
+- **Questions and ideas** go to [GitHub Discussions](https://github.com/holzcloud/holzBar/discussions); **bug reports** go to [Issues](https://github.com/holzcloud/holzBar/issues/new/choose), with the bug report form. For anything larger than a small fix, start a discussion before you write code, so we can agree on the approach.
 - **Security issues** are never reported in public. Use GitHub's private vulnerability reporting, as described in [SECURITY.md](SECURITY.md).
 
 ## Developer Certificate of Origin
