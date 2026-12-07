@@ -198889,6 +198889,124 @@
           }
         }
       }
+    },
+    "holzBar follows ideas of this app and takes no code from it." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar vychází z nápadů této aplikace a nepřebírá z ní žádný kód."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar folgt Ideen dieser App und übernimmt keinen Code davon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar sigue ideas de esta app y no toma nada de su código."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar suit des idées de cette app et n’en reprend aucun code."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar ennek az appnak az ötleteit követi, és nem vesz át belőle kódot."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar mengikuti ide app ini dan tidak mengambil kode apa pun darinya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar segue idee di questa app e non ne riprende alcun codice."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar はこの App のアイデアに基づいていますが、そのコードは一切使っていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar는 이 앱의 아이디어를 따르지만 코드는 전혀 가져오지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar volgt ideeën van deze app en neemt er geen code uit over."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar opiera się na pomysłach tej aplikacji i nie przejmuje z niej żadnego kodu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar segue ideias deste app e não usa nenhum código dele."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar suonda ideas da questa app e na surpiglia nagin code da quella."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar следует идеям этого приложения и не берёт из него никакого кода."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar följer idéer från den här appen och tar ingen kod från den."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar bu uygulamanın fikirlerini izler ve ondan hiçbir kod almaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar наслідує ідеї цієї програми та не бере з неї жодного коду."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 参考了此 App 的想法，未使用它的任何代码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 參考了此 App 的想法，未使用它的任何程式碼。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

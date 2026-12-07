@@ -50,6 +50,111 @@ holzBar also follows ideas, and takes no code, from these projects:
 
 holzBar's code for these was written in a documented clean-room process.
 
+holzBar follows ideas of these apps too, and takes no code from them:
+
+    Dimble (https://github.com/fif7y/dimble)
+    by Gabriel Faucon; GNU General Public License, version 3
+    Ideas: type to find and drag to arrange in the Shelf, closed apps shown dimmed,
+    built-in items and app launchers, animation styles, opening Notification Center
+    from the clock, the drawn layout editor, the choice per display, menu bar icon
+    styles and short names in the search.
+
+    Vorssaint (https://github.com/vorssaint/vorssaint-utils)
+    Copyright 2026 Vorssaint; GNU General Public License, version 3 or later
+    Ideas: the Notch hub with its modules and the system monitor, the input source
+    indicator, the gestures at the notch, software dimming of external displays,
+    pinning the hub, the queue of notifications, the countdown to a meeting and
+    keeping the Mac awake.
+
+    Brow (https://brow-app.com)
+    Proprietary
+    Ideas: the Notch hub with its modules and the system monitor, the hub following
+    the pointer, the choice of the sound output, the queue of notifications and the
+    countdown to a meeting.
+
+    boring.notch (https://github.com/TheBoredTeam/boring.notch)
+    by TheBoredTeam; GNU General Public License, version 3
+    Ideas: the volume and brightness indicator at the notch, the hub following the
+    pointer, switching off the bounce, the choice of the sound output and the queue
+    of notifications.
+
+    Atoll (https://github.com/Ebullioscopic/Atoll)
+    by Ebullioscopic; GNU General Public License, version 3
+    Idea: the volume and brightness indicator at the notch.
+
+    Alcove (https://tryalcove.com)
+    Proprietary
+    Idea: the volume and brightness indicator at the notch.
+
+    MediaMate (https://github.com/Wouter01/MediaMate-Releases)
+    by Wouter01; proprietary
+    Idea: the volume and brightness indicator at the notch.
+
+    Seam (https://getseam.app)
+    Proprietary
+    Idea: the volume and brightness indicator at the notch.
+
+    Stats (https://github.com/exelban/stats)
+    Copyright (c) 2019 Serhiy Mytrovtsiy; MIT License
+    Ideas: the readings of the system monitor, network speed in bytes or bits, the
+    load of each processor core group, the curves of the tiles, the battery of a
+    device in the menu bar and alerts that wait for a condition to last.
+
+    iStat Menus (https://bjango.com/mac/istatmenus/)
+    by Bjango; proprietary
+    Ideas: the readings of the system monitor, network speed in bytes or bits, the
+    load of each processor core group and the battery of a device in the menu bar.
+
+    Bartender (https://www.macbartender.com)
+    by Applause Group; proprietary
+    Ideas: working without Screen Recording with app icons, hiding the clock and
+    Control Center, rules and scripts, widgets, the command palette, the AppleScript
+    dictionary, outlines and gradients of the menu bar and restarting the menu bar.
+
+    SaneBar (https://github.com/sane-apps/SaneBar)
+    Copyright (c) 2025-2026 SaneApps; MIT License
+    Ideas: Smart Categories in the search, the lock for hidden items, rules and
+    scripts, the AppleScript dictionary and the notice for items switched off in
+    System Settings.
+
+    Glow (https://macglow.app)
+    by Anderson Grefa; proprietary
+    Ideas: Moods, the menu bar styles with a shape per section and for the Apple
+    logo, the floating Shelf, the count badge on the holzBar icon and the warning
+    when items do not fit.
+
+    Barbee (https://apps.apple.com/app/id1548711022)
+    Proprietary
+    Idea: menu bar styles.
+
+    Hidden Bar (https://github.com/dwarvesf/hidden)
+    Copyright (c) 2019 Dwarves Foundation, (c) 2026 Console Labs; MIT License
+    Ideas: asking where a new menu bar app goes and the notice when macOS folds
+    items away.
+
+    Tuck (https://appsbymo.app/tuck/)
+    by Abdulmohsen Al Tulaihi; proprietary
+    Ideas: naming the apps macOS does not show and restarting the menu bar.
+
+    Vanilla (https://matthewpalmer.net/vanilla/)
+    by Matthew Palmer; proprietary
+    Idea: a smooth animation when items are shown and hidden.
+
+    OverflowBar (https://github.com/EvanProgramming/OverflowBar)
+    by EvanProgramming; GNU General Public License, version 3
+    Idea: keeping system items pinned visible.
+
+    Badgeify (https://badgeify.app)
+    Proprietary
+    Ideas: showing the unread counts of apps, read from the Dock, in the menu bar,
+    groups of them and dimming them at zero.
+
+Later previews of RabenkoYevhenii's macOS 27 branch of Ice
+(https://github.com/RabenkoYevhenii/Ice, GPL-3.0) were a reference for fixes on
+macOS 27: pairing each press with its release, the longer wait at launch, pictures of
+overlapping items, item spacing and restarting the menu bar. holzBar takes no code
+from those previews.
+
 Earlier releases of holzBar contained code that may not be used in it: a file derived
 from Thaw's PlatformRuntimeKit, which is not under the GPL, and code adapted from Thaw
 whose headers lacked Thaw's copyright notice and a note of the changes made. Those

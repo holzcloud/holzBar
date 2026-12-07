@@ -128,7 +128,7 @@ private struct AcknowledgementRow: View {
                 }
                 Spacer()
                 if let url = URL(string: acknowledgement.repository) {
-                    Link("Repository", destination: url)
+                    Link(acknowledgement.hasRepository ? "Repository" : "Website", destination: url)
                 }
             }
 

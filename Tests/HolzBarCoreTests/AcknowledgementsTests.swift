@@ -148,17 +148,88 @@ struct AcknowledgementsTests {
     @Test("The projects whose ideas holzBar follows are credited")
     func ideasAreCredited() {
         let ideas = Acknowledgements.ideas
-        #expect(ideas.map(\.name) == ["MonitorControl", "m1ddc", "mediaremote-adapter"])
+        #expect(ideas.map(\.name) == [
+            "MonitorControl",
+            "m1ddc",
+            "mediaremote-adapter",
+            "Dimble",
+            "Vorssaint",
+            "Brow",
+            "boring.notch",
+            "Atoll",
+            "Alcove",
+            "MediaMate",
+            "Seam",
+            "Stats",
+            "iStat Menus",
+            "Bartender",
+            "SaneBar",
+            "Glow",
+            "Barbee",
+            "Hidden Bar",
+            "Tuck",
+            "Vanilla",
+            "OverflowBar",
+            "Badgeify",
+        ])
         #expect(ideas.map(\.repository) == [
             "https://github.com/MonitorControl/MonitorControl",
             "https://github.com/waydabber/m1ddc",
             "https://github.com/ungive/mediaremote-adapter",
+            "https://github.com/fif7y/dimble",
+            "https://github.com/vorssaint/vorssaint-utils",
+            "https://brow-app.com",
+            "https://github.com/TheBoredTeam/boring.notch",
+            "https://github.com/Ebullioscopic/Atoll",
+            "https://tryalcove.com",
+            "https://github.com/Wouter01/MediaMate-Releases",
+            "https://getseam.app",
+            "https://github.com/exelban/stats",
+            "https://bjango.com/mac/istatmenus/",
+            "https://www.macbartender.com",
+            "https://github.com/sane-apps/SaneBar",
+            "https://macglow.app",
+            "https://apps.apple.com/app/id1548711022",
+            "https://github.com/dwarvesf/hidden",
+            "https://appsbymo.app/tuck/",
+            "https://matthewpalmer.net/vanilla/",
+            "https://github.com/EvanProgramming/OverflowBar",
+            "https://badgeify.app",
         ])
-        #expect(ideas.map(\.license) == ["MIT License", "MIT License", "BSD 3-Clause License"])
+        #expect(ideas.map(\.license) == [
+            "MIT License",
+            "MIT License",
+            "BSD 3-Clause License",
+            "GNU General Public License v3.0",
+            "GNU General Public License v3.0 or later",
+            "Proprietary",
+            "GNU General Public License v3.0",
+            "GNU General Public License v3.0",
+            "Proprietary",
+            "Proprietary",
+            "Proprietary",
+            "MIT License",
+            "Proprietary",
+            "Proprietary",
+            "MIT License",
+            "Proprietary",
+            "Proprietary",
+            "MIT License",
+            "Proprietary",
+            "Proprietary",
+            "GNU General Public License v3.0",
+            "Proprietary",
+        ])
         for acknowledgement in ideas {
             #expect(acknowledgement.version == nil)
             #expect(acknowledgement.licenseFile == nil)
+        }
+        // Only these three were written clean-room; the others claim no more than that no code is taken.
+        for acknowledgement in ideas.prefix(3) {
             #expect(acknowledgement.use.hasSuffix("in a documented clean-room process."))
+        }
+        for acknowledgement in ideas.dropFirst(3) {
+            #expect(acknowledgement.use == Acknowledgements.noCodeTaken)
         }
     }
 }
