@@ -75,7 +75,7 @@ codesign -d -r- holzBar.app
 
 ## For the maintainer: add the secrets
 
-The release workflow reads two secrets:
+The release workflow reads two secrets of the environment `release`:
 
 | Secret | Value |
 |---|---|
@@ -85,26 +85,18 @@ The release workflow reads two secrets:
 With the GitHub CLI, from the folder with the file:
 
 ```sh
-base64 -i holzbar-signing.p12 | gh secret set SIGNING_CERTIFICATE_P12 -R holzcloud/holzBar
-gh secret set SIGNING_CERTIFICATE_PASSWORD -R holzcloud/holzBar   # asks for the password
+base64 -i holzbar-signing.p12 | gh secret set SIGNING_CERTIFICATE_P12 --env release -R holzcloud/holzBar
+gh secret set SIGNING_CERTIFICATE_PASSWORD --env release -R holzcloud/holzBar   # asks for the password
 ```
 
-Or in the browser: **Settings → Secrets and variables → Actions → New repository secret**, once for each (`base64 -i holzbar-signing.p12 | pbcopy` copies the first value).
+Or in the browser: **Settings → Environments → release → Add environment secret**, once for each (`base64 -i holzbar-signing.p12 | pbcopy` copies the first value).
 
 Then:
 
 - Keep `holzbar-signing.p12` and its password in your password manager, and delete other copies. Whoever has both can sign code that macOS treats as holzBar.
 - Write the fingerprint into the README's install section and into `EXPECTED_CERT_SHA256` in `.github/workflows/release.yml`. The release job prints it in its summary ("Signature: holzBar's certificate, SHA-256 …").
 
-**The secrets are repository secrets**; moving them into the environment `release` is still an open task. Until then a residual risk remains ([SECURITY.md](../SECURITY.md), T-16): a workflow file pushed to any branch by a credential with the `workflow` scope can read them. Keep that scope out of agent and automation tokens. The sign job already runs in the environment `release`, which only `v*` tag runs may use, and an environment secret takes precedence over a repository secret of the same name, so the move needs no workflow change:
-
-```sh
-base64 -i holzbar-signing.p12 | gh secret set SIGNING_CERTIFICATE_P12 --env release -R holzcloud/holzBar
-gh secret set SIGNING_CERTIFICATE_PASSWORD --env release -R holzcloud/holzBar
-# After the next release was signed with them:
-gh secret delete SIGNING_CERTIFICATE_P12 -R holzcloud/holzBar
-gh secret delete SIGNING_CERTIFICATE_PASSWORD -R holzcloud/holzBar
-```
+Never add them as repository secrets: a workflow on any branch could read those. Only runs of `v*` tags may use the environment `release`, and only an administrator can create such a tag. An administrator credential with the `workflow` scope could still tag a workflow of its own and read them ([SECURITY.md](../SECURITY.md), T-16), so keep that scope out of agent and automation tokens.
 
 A fresh `.p12` exported from Keychain Access with a new password works too, as long as it holds the same certificate and key.
 
