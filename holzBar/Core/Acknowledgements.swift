@@ -8,11 +8,11 @@
 
 import Foundation
 
-/// A project holzBar is based on or links, shown under Settings, About, Acknowledgements.
+/// A project holzBar is based on, follows or links, shown under Settings, About, Acknowledgements.
 nonisolated struct Acknowledgement: Identifiable, Hashable, Sendable {
     /// The name of the project.
     let name: String
-    /// The project's repository, as an https URL string.
+    /// The project's repository, or a product's website, as an https URL string.
     let repository: String
     /// The version holzBar links, or `nil` for adapted code.
     let version: String?
@@ -26,6 +26,9 @@ nonisolated struct Acknowledgement: Identifiable, Hashable, Sendable {
     let licenseFile: String?
 
     var id: String { repository }
+
+    /// Whether the link leads to a repository; a product without one links to its website.
+    var hasRepository: Bool { repository.hasPrefix("https://github.com/") }
 }
 
 /// The code holzBar is adapted from, the projects whose ideas it follows and the Swift
@@ -73,6 +76,10 @@ nonisolated enum Acknowledgements {
         ),
     ]
 
+    /// The sentence of every app whose ideas holzBar follows without a clean-room process;
+    /// `NOTICE` says which features follow which.
+    static let noCodeTaken = "holzBar follows ideas of this app and takes no code from it."
+
     /// The projects whose ideas holzBar follows; no code is taken from them.
     static let ideas: [Acknowledgement] = [
         Acknowledgement(
@@ -97,6 +104,158 @@ nonisolated enum Acknowledgements {
             version: nil,
             use: "holzBar's Read all apps of Now Playing, which reads what is playing through Apple's perl loading a helper library, follows the idea of mediaremote-adapter by Jonas van den Berg; holzBar's code for it was written in a documented clean-room process.",
             license: "BSD 3-Clause License",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Dimble",
+            repository: "https://github.com/fif7y/dimble",
+            version: nil,
+            use: noCodeTaken,
+            license: gplLicense,
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Vorssaint",
+            repository: "https://github.com/vorssaint/vorssaint-utils",
+            version: nil,
+            use: noCodeTaken,
+            license: "GNU General Public License v3.0 or later",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Brow",
+            repository: "https://brow-app.com",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "boring.notch",
+            repository: "https://github.com/TheBoredTeam/boring.notch",
+            version: nil,
+            use: noCodeTaken,
+            license: gplLicense,
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Atoll",
+            repository: "https://github.com/Ebullioscopic/Atoll",
+            version: nil,
+            use: noCodeTaken,
+            license: gplLicense,
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Alcove",
+            repository: "https://tryalcove.com",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "MediaMate",
+            repository: "https://github.com/Wouter01/MediaMate-Releases",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Seam",
+            repository: "https://getseam.app",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Stats",
+            repository: "https://github.com/exelban/stats",
+            version: nil,
+            use: noCodeTaken,
+            license: "MIT License",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "iStat Menus",
+            repository: "https://bjango.com/mac/istatmenus/",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Bartender",
+            repository: "https://www.macbartender.com",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "SaneBar",
+            repository: "https://github.com/sane-apps/SaneBar",
+            version: nil,
+            use: noCodeTaken,
+            license: "MIT License",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Glow",
+            repository: "https://macglow.app",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Barbee",
+            repository: "https://apps.apple.com/app/id1548711022",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Hidden Bar",
+            repository: "https://github.com/dwarvesf/hidden",
+            version: nil,
+            use: noCodeTaken,
+            license: "MIT License",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Tuck",
+            repository: "https://appsbymo.app/tuck/",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Vanilla",
+            repository: "https://matthewpalmer.net/vanilla/",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "OverflowBar",
+            repository: "https://github.com/EvanProgramming/OverflowBar",
+            version: nil,
+            use: noCodeTaken,
+            license: gplLicense,
+            licenseFile: nil
+        ),
+        Acknowledgement(
+            name: "Badgeify",
+            repository: "https://badgeify.app",
+            version: nil,
+            use: noCodeTaken,
+            license: "Proprietary",
             licenseFile: nil
         ),
     ]
