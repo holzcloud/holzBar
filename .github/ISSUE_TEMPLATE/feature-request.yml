@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Feature request
+description: Suggest a change or a new feature.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What you want to do
+      description: The problem or need, before any solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like holzBar to do
+    validations:
+      required: false

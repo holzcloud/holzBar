@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question or share an idea
+    url: https://github.com/holzcloud/holzBar/discussions
+    about: Questions, ideas and show and tell belong in Discussions.
+  - name: Report a security vulnerability
+    url: https://github.com/holzcloud/holzBar/security/advisories/new
+    about: Report vulnerabilities privately, never in a public issue.
