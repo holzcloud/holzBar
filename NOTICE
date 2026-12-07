@@ -1,0 +1,135 @@
+# SPDX-FileCopyrightText: 2023-2025 Jordan Baird and Ice contributors
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+
+holzBar
+Copyright (C) 2026 holzcloud
+
+holzBar is a fork of Ice, a menu bar manager for macOS:
+
+    Ice
+    Copyright (C) 2023-2025 Jordan Baird
+    https://github.com/jordanbaird/Ice
+
+Ice is licensed under the GNU General Public License, version 3. holzBar is
+distributed under the same license; see LICENSE for the full text.
+
+holzBar's macOS 27 approach is based on the work of Thaw by thaw-app
+(https://github.com/thaw-app/Thaw), whose maintainers also researched in public how
+the rebuilt macOS 27 menu bar can be managed
+(https://github.com/thaw-app/Thaw/issues/687). Many fixes and features of holzBar are
+also based on Thaw's work, among them item identity when titles change, the saved
+order of items inside a section, the recovery of event taps, the backoff of automatic
+moves, the handling of display changes, the hardening of URL commands and profile
+import, Shortcuts actions, hotkeys per profile and item, profiles per display or
+Space, keyboard control of the layout, custom item images and the border and tint
+styles. The code that once followed Thaw was rewritten in a documented clean-room
+process (2026-11-30).
+
+The code of holzBar's macOS 27 concealment
+(holzBar/MenuBar/MacOS27/MenuBarVisibilityRestriction27.swift) was written in a documented
+clean-room process (2026-11-30) from Apple's frameworks, without access to Thaw's or
+PlatformRuntimeKit's code. The approach it takes is not holzBar's own: it is based on
+Thaw's work, as above. The file replaces an earlier one whose code could not be used.
+
+holzBar also follows ideas, and takes no code, from these projects:
+
+    MonitorControl (https://github.com/MonitorControl/MonitorControl)
+    Copyright (c) 2017 MonitorControl; MIT License
+    Idea: controlling external displays over DDC/CI on Apple silicon, and
+    ignoring reopen requests that do not come from the user.
+
+    m1ddc (https://github.com/waydabber/m1ddc)
+    Copyright (c) 2021 waydabber; MIT License
+    Idea: DDC/CI on Apple silicon, and the alternative chip address some
+    external display paths answer at.
+
+    mediaremote-adapter (https://github.com/ungive/mediaremote-adapter)
+    Copyright (c) 2025, Jonas van den Berg and contributors; BSD 3-Clause License
+    Idea: reading what is playing through Apple's perl, which loads a helper library.
+
+holzBar's code for these was written in a documented clean-room process.
+
+Earlier releases of holzBar contained code that may not be used in it: a file derived
+from Thaw's PlatformRuntimeKit, which is not under the GPL, and code adapted from Thaw
+whose headers lacked Thaw's copyright notice and a note of the changes made. Those
+releases are withdrawn, and that code was replaced by code written in a documented clean-room
+process.
+
+For the record, these files of those earlier releases contained code adapted from Thaw,
+Copyright (C) 2026 Toni Förster, licensed under the GNU General Public License,
+version 3. That code was removed or rewritten on 2026-11-30:
+
+  - holzBar/Core/MoveBackoff.swift
+  - holzBar/Core/ItemIdentity.swift
+  - holzBar/Core/ControlCenterControl.swift
+  - holzBar/Core/UngovernedItemOwners.swift
+  - holzBar/Core/SecondaryMenuOwnership.swift
+  - holzBar/Core/WallpaperPalette.swift
+  - holzBar/MenuBar/Appearance/WallpaperChangeMonitor.swift
+  - holzBar/MenuBar/Appearance/MenuBarOverlayPanel.swift
+  - holzBar/MenuBar/MacOS27/Core/OwnItemsCarry27.swift
+  - holzBar/MenuBar/PresentationMonitor.swift
+
+Three further parts adapted from Thaw, not named in NOTICE at that time, were also
+removed or rewritten: the automatic Zen mode while the screen is shared with its setting
+(holzBar/Settings/Models/AdvancedSettings.swift, holzBar/MenuBar/MenuBarManager.swift)
+and the choice of where a temporarily shown item returns to
+(holzBar/MenuBar/MenuBarItems/MenuBarItemManager.swift).
+
+Code adapted from pull requests to Ice (https://github.com/jordanbaird/Ice, GPL-3.0),
+one line per adapted file:
+
+  - holzBar/MenuBar/Shelf/HolzBarShelfColorManager.swift adapts Abin Madathil's pull request
+    https://github.com/jordanbaird/Ice/pull/1021 (the Shelf takes its colour from the display
+    it is on).
+
+CODE_OF_CONDUCT.md is adapted from the Contributor Covenant, version 2.0
+(https://www.contributor-covenant.org), under the Creative Commons Attribution 4.0
+International license (LICENSES/CC-BY-4.0.txt).
+
+holzBar links no third-party package; the adapted projects, the projects whose ideas
+it follows and their licenses are listed in the app under Settings, About,
+Acknowledgements.
+
+The history of this repository starts fresh. The history of the original project,
+with the authorship of Ice's commits, is at https://github.com/jordanbaird/Ice.
+
+As required by section 5 of the GPL-3.0, this is a modified version of Ice.
+Changes made in holzBar since forking on 2026-10-01 include:
+
+  - A macOS 27 backend, taken from the pull request
+    https://github.com/jordanbaird/Ice/pull/995 to Ice by RabenkoYevhenii, with
+    contributions by Theralley, amichaelyu and jasonsmithio.
+  - Resetting a stale permission from the permissions window.
+  - Distribution through Homebrew; the Sparkle updater is removed.
+  - New features: layout profiles, groups, spacers, placement of new items,
+    per-display holzBar Shelf, notch overflow, black menu bar, rounded screen
+    corners, automation rules, URL commands, settings export and import.
+  - Scripts and profile hooks, widgets, layout
+    snapshots, a Touch ID or password lock for hidden items, shared profiles, a
+    clean-up assistant, copy diagnostics, menu bar styles and the cooperation
+    with macOS 27's own overflow button.
+  - The notch hub with its modules (Timers,
+    Calendar, Live activities, File drop, Display controls, Accessory alerts,
+    Notifications and Now Playing), a count badge on the icon, the built-in
+    items and app launchers, and a layout editor that draws first.
+  - No menu bar item XPC service and no helper app. One signed library, loaded
+    by Apple's perl, for the optional Read all apps of Now Playing, and one
+    entitlement (Calendar). Translated into nineteen languages besides English
+    (machine-made).
+  - A new name (holzBar, bundle identifier com.holzcloud.holzBar), logo, app
+    icon and menu bar icon; settings of Ice are imported on first launch.
+
+Names and logos: the names holzBar and holzcloud, and holzBar's logo, app icon, menu bar
+icon, banner and screenshots, are not licensed under the GPL. The image files are under
+LICENSES/LicenseRef-holzBar-Brand.txt; TRADEMARKS.md says how the names may be used. As
+an additional term under section 7(e) of the GPL-3.0, for the material holzcloud added,
+no rights under trademark law are granted for these names and logos.
+
+The original Ice name and app belong to Jordan Baird. holzBar is an independent
+fork and is not affiliated with or endorsed by the Ice project.
+
+Apple, macOS and the other Apple names and symbols are trademarks of Apple Inc.
+Apple's marks and the icons and names of other apps that are visible in the
+screenshots belong to their owners; holzBar's license does not cover them.

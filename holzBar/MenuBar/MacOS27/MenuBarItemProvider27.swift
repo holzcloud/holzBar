@@ -1,0 +1,719 @@
+//
+//  MenuBarItemProvider27.swift
+//  holzBar
+//
+//  Includes code from Ice pull request 995, changed by holzcloud since 2026-10-01.
+//
+//  SPDX-FileCopyrightText: 2026 RabenkoYevhenii and the contributors to Ice pull request 995
+//  SPDX-FileCopyrightText: 2026 holzcloud
+//  SPDX-License-Identifier: GPL-3.0-only
+//
+//  Idea: the macOS 27 approach, follows
+//  Thaw by thaw-app (https://github.com/thaw-app/Thaw)
+//
+
+@preconcurrency import ApplicationServices
+import Cocoa
+import OSLog
+import os
+
+nonisolated extension Notification.Name {
+    /// Posted on the main thread when a read changed where the run of items on a display
+    /// starts (`MenuBarItemProvider27.leftEdge(for:)` and the frames behind it), so what is
+    /// drawn from that edge follows even when the item cache compares equal.
+    static let menuBarItemsAreaDidChange27 = Notification.Name("com.holzcloud.holzBar.MenuBarItemsAreaDidChange27")
+}
+
+nonisolated extension AgentLaunches27.Policy {
+    /// The policy of a running application.
+    init(_ policy: NSApplication.ActivationPolicy) {
+        self = switch policy {
+        case .regular: .regular
+        case .accessory: .accessory
+        case .prohibited: .prohibited
+        @unknown default: .accessory
+        }
+    }
+}
+
+/// Reads menu bar items through Accessibility on macOS 27.
+///
+/// macOS 27 draws status items inside MenuBarAgent instead of giving each one a
+/// WindowServer window, so the window list the original Ice used is empty. Every process still
+/// publishes its items under `AXExtrasMenuBar`, with frames, for the display that
+/// has the active menu bar.
+@available(macOS 27.0, *)
+nonisolated enum MenuBarItemProvider27 {
+    /// The bundle identifier of the process that hosts the system items.
+    static let menuBarAgentBundleID = "com.apple.MenuBarAgent"
+
+    private struct Entry {
+        let element: AXUIElement
+        let bundleID: String
+        let identifier: String
+        let frame: CGRect
+    }
+
+    /// What the memory of folded items keeps per item.
+    private struct Folded {
+        let item: MenuBarItem
+        let entry: Entry
+    }
+
+    private struct RawItem {
+        let element: AXUIElement
+        let bundleID: String
+        let pid: pid_t
+        let identifier: String
+        let title: String?
+        /// The Accessibility child index, which names an item without an identifier
+        /// (`Item-<index>`, a stored key: see `tag(for:)`).
+        let index: Int
+        /// The item's occurrence among its owner's items with the same title, which its
+        /// synthetic window identifier hashes instead of the child index.
+        let occurrence: Int
+        let frame: CGRect
+    }
+
+    private static let logger = Logger(category: "MenuBarItemProvider27")
+
+    /// How many reads in a row a process's last answer stands in for one that timed out.
+    private static let maximumCarriedReads = 4
+
+    /// Accessibility calls block, so they run on their own queue, off the Swift
+    /// concurrency pool (see `MenuBarItemImageCache.captureQueue`).
+    private static let queue = DispatchQueue(label: "com.holzcloud.holzBar.MenuBarItemProvider27", qos: .userInitiated)
+
+    /// The provider's mutable state, read from any thread and written on `queue`.
+    private struct State {
+        var entries = [CGWindowID: Entry]()
+        var lastOverflowButtonFrame: CGRect?
+        var lastSystemItemFrames = [CGRect]()
+        /// System item frames per display. MenuBarAgent describes the bars of both displays in its
+        /// windows, unlike other applications, whose items only have frames on the active one.
+        var lastSystemFramesByDisplay = [CGDirectDisplayID: [CGRect]]()
+        /// Every frame MenuBarAgent draws on each display whose bar is not active: there it
+        /// draws the apps' items too, which have no Accessibility frames of their own.
+        var lastDrawnFramesByDisplay = [CGDirectDisplayID: [CGRect]]()
+        /// The leftmost item drawn on each display, from the last read while that display's
+        /// menu bar was active. Hover hit-testing needs it for the display that is not active,
+        /// where Accessibility reports no frames at all.
+        var lastLeftEdges = [CGDirectDisplayID: CGFloat]()
+        /// Processes whose items are concealed. Accessibility keeps reporting their frames where
+        /// they were last drawn, so without this they would pass for drawn items.
+        var concealedPIDs = Set<pid_t>()
+        /// The items macOS folds behind its overflow control, which Accessibility stops reporting
+        /// while it is collapsed (macOS 27.2). See `FoldedItemMemory27`.
+        var foldedMemory = FoldedItemMemory27<Folded>()
+        /// Only used on `queue`.
+        var scanSchedule = AccessibilityScanSchedule27()
+        /// What each process reported at its last read, and how many reads in a row its answer
+        /// has been carried over since. Only used on `queue`.
+        var lastRawByPID = [pid_t: [RawItem]]()
+        var carriedReads = [pid_t: Int]()
+        var lastItems: [MenuBarItem]?
+        var lastReadAt: TimeInterval = 0
+
+        /// Everything the edge of the items area is built from, besides the item cache.
+        var itemsAreaInputs: ItemsAreaInputs27 {
+            ItemsAreaInputs27(
+                leftEdges: lastLeftEdges,
+                drawnFramesByDisplay: lastDrawnFramesByDisplay,
+                systemItemFrames: lastSystemItemFrames,
+                overflowButtonFrame: lastOverflowButtonFrame
+            )
+        }
+    }
+
+    // The state holds Accessibility elements, which are immutable references that any
+    // thread may use, so it is guarded by the lock without a Sendable check.
+    private static let state = OSAllocatedUnfairLock(uncheckedState: State())
+
+    private static func withState<R>(_ body: (inout State) -> R) -> R {
+        state.withLockUnchecked(body)
+    }
+
+    /// How far left of the clock's own left edge the other system items reach (measured on
+    /// macOS 27.0: 122 points on both displays — battery, Wi-Fi and Control Centre).
+    private static let systemItemsSpan: CGFloat = 130
+
+    /// Returns the items on the active menu bar, ordered left to right.
+    ///
+    /// A caller that asks while another read is under way, or in the moment after one
+    /// finished, is answered from that read. holzBar ran one Accessibility sweep per caller
+    /// before, and they arrive in bursts: revealing the hidden items set six of them going
+    /// in little over a second (measured 2026-09-16), each asking every running process,
+    /// while MenuBarAgent was animating the bar. The window is short on purpose — the
+    /// before-and-after reads that decide which items sat still for a capture are further
+    /// apart than this, so they still see the bar twice.
+    static func items() async -> [MenuBarItem] {
+        // Read on the main actor, where AppKit changes the list: read on the queue, it races
+        // an app launching or quitting, which crashed holzBar's macOS 26 lookup (SourcePIDCache).
+        let runningApplications = await MainActor.run {
+            NSWorkspace.shared.runningApplications
+        }
+        return await withCheckedContinuation { continuation in
+            queue.async {
+                let fresh: [MenuBarItem]? = withState { state in
+                    guard
+                        let items = state.lastItems,
+                        ProcessInfo.processInfo.systemUptime - state.lastReadAt < freshInterval
+                    else {
+                        return nil
+                    }
+                    return items
+                }
+                if let fresh {
+                    logger.debug("Item scan: answered from the read just finished")
+                    continuation.resume(returning: fresh)
+                    return
+                }
+                let inputsBefore = withState { $0.itemsAreaInputs }
+                let items = readItems(runningApplications: runningApplications)
+                let areaChanged = withState { state in
+                    state.lastItems = items
+                    state.lastReadAt = ProcessInfo.processInfo.systemUptime
+                    return state.itemsAreaInputs != inputsBefore
+                }
+                // A concealed item keeps reporting its old frame and the items right of it do
+                // not move, so the item cache can compare equal while the edge moved.
+                if areaChanged {
+                    Task { @MainActor in
+                        NotificationCenter.default.post(name: .menuBarItemsAreaDidChange27, object: nil)
+                    }
+                }
+                continuation.resume(returning: items)
+            }
+        }
+    }
+
+    /// How long a finished read stands in for the next one.
+    private static let freshInterval: TimeInterval = 0.12
+
+    /// Returns the current frame of the item with the given synthetic identifier.
+    ///
+    /// holzBar's own items are answered from the last read: asking our own process
+    /// from the main thread would wait for the main thread itself. So is every item when
+    /// asked on the main thread: holzBar's event monitors and the click tap wait on that
+    /// thread, and an application that hangs would hold up every click on the Mac. Off
+    /// the main thread the frame is read live. No shorter messaging timeout is set on the
+    /// element there: `ItemClicker27` presses the same element, and a press may wait for
+    /// the item's menu to open.
+    static func currentBounds(for windowID: CGWindowID) -> CGRect? {
+        guard let entry = withState({ $0.entries[windowID] }) else {
+            return nil
+        }
+        if entry.bundleID == Constants.bundleIdentifier || Thread.isMainThread {
+            return entry.frame
+        }
+        return frame(of: entry.element) ?? entry.frame
+    }
+
+    /// Frames of the system items hosted by MenuBarAgent, from the last read.
+    static func systemItemFrames() -> [CGRect] {
+        withState { $0.lastSystemItemFrames }
+    }
+
+    /// The Accessibility element of the system item drawn at the given point, from the last
+    /// read. Control Centre opens from a press on it without lifting concealment.
+    static func systemItem(at point: CGPoint) -> (element: AXUIElement, identifier: String)? {
+        withState { state in
+            state.entries.values
+                .first { $0.bundleID == menuBarAgentBundleID && $0.frame.insetBy(dx: -1, dy: -1).contains(point) }
+                .map { ($0.element, $0.identifier) }
+        }
+    }
+
+    /// The frame of the system item with the given Accessibility identifier (such as
+    /// `com.apple.menuextra.clock`), from the last read. `nil` before the item was read.
+    static func systemItemFrame(identifier: String) -> CGRect? {
+        withState { state in
+            state.entries.values
+                .first { $0.bundleID == menuBarAgentBundleID && $0.identifier == identifier }?.frame
+        }
+    }
+
+    /// The frame the given item has right now, asked of its process. The call can block, so it
+    /// is never made on the main thread.
+    static func liveFrame(of element: AXUIElement) -> CGRect? {
+        frame(of: element)
+    }
+
+    /// The Accessibility element of the system item with the given identifier, from the last
+    /// read, for a press when no frame is known.
+    static func systemItemElement(identifier: String) -> AXUIElement? {
+        withState { state in
+            state.entries.values
+                .first { $0.bundleID == menuBarAgentBundleID && $0.identifier == identifier }?.element
+        }
+    }
+
+    /// The concealed processes that no read has ever shown an item of.
+    ///
+    /// A concealed process may report no items, so one that was concealed before its first read
+    /// (holzBar relaunched while it ran) has nothing to fall back on and drops out of the list.
+    /// How many timeouts of young processes that may own an item were asked again at the next
+    /// read instead of being paused (``AccessibilityScanSchedule27/youngAge``). For diagnostics.
+    static var youngRetries: Int {
+        withState { $0.scanSchedule.youngRetries }
+    }
+
+    static func unreadConcealedPIDs() -> Set<pid_t> {
+        withState { state in
+            state.concealedPIDs.filter { state.lastRawByPID[$0]?.isEmpty ?? true }
+        }
+    }
+
+    /// Tells the provider which processes are concealed right now.
+    static func setConcealedPIDs(_ pids: Set<pid_t>) {
+        withState { $0.concealedPIDs = pids }
+    }
+
+    /// The leftmost item drawn on the given display, from the last read while its menu bar
+    /// was active.
+    static func leftEdge(for displayID: CGDirectDisplayID) -> CGFloat? {
+        withState { $0.lastLeftEdges[displayID] }
+    }
+
+    /// Frames of the system items drawn on the given display, from the last read.
+    ///
+    /// A click on the clock of the display whose menu bar is not active has to be recognised
+    /// too, or it reaches MenuBarAgent while the assertion still stands and is ignored — which
+    /// is why that clock used to need two or three clicks.
+    static func systemItemFrames(for displayID: CGDirectDisplayID) -> [CGRect] {
+        withState { $0.lastSystemFramesByDisplay[displayID] ?? [] }
+    }
+
+    /// Every frame MenuBarAgent draws on the given display, from the last read, when that
+    /// display's bar is not active (none for the active display).
+    static func drawnFrames(for displayID: CGDirectDisplayID) -> [CGRect] {
+        withState { $0.lastDrawnFramesByDisplay[displayID] ?? [] }
+    }
+
+    /// Frame of the system overflow button ("<<" / ">>"), from the last read.
+    static func overflowButtonFrame() -> CGRect? {
+        withState { $0.lastOverflowButtonFrame }
+    }
+
+    /// The Accessibility element of the item with the given synthetic identifier, from the
+    /// last read. Items drawn on another display are included (see `ItemDrawing27`).
+    static func element(forWindowID windowID: CGWindowID) -> AXUIElement? {
+        withState { state in
+            state.entries[windowID]?.element
+                ?? state.foldedMemory.folded.first { $0.windowID == windowID }?.payload.entry.element
+        }
+    }
+
+    /// The items macOS folded behind its overflow control and Accessibility no longer
+    /// reports, from the last read: not drawn, with the frame they were last read at.
+    /// Empty without the control, and once an item's process quits or it is read again.
+    static func foldedItems() -> [MenuBarItem] {
+        withState { state in
+            state.foldedMemory.folded.map { candidate in
+                let item = candidate.payload.item
+                return MenuBarItem(
+                    tag: item.tag,
+                    syntheticWindowID: item.windowID,
+                    ownerPID: item.ownerPID,
+                    bounds: item.bounds,
+                    title: item.title,
+                    isOnScreen: false
+                )
+            }
+        }
+    }
+
+    // MARK: Reading
+
+    /// Whether an application launched less than ``AccessibilityScanSchedule27/youngAge`` ago
+    /// and may own an item (``AgentLaunches27/mayOwnItem(bundlePath:policy:)``). An application
+    /// without a launch date is not young, as before.
+    private static func isYoung(_ app: NSRunningApplication) -> Bool {
+        guard
+            let launchDate = app.launchDate,
+            Date.now.timeIntervalSince(launchDate) < AccessibilityScanSchedule27.youngAge
+        else {
+            return false
+        }
+        return AgentLaunches27.mayOwnItem(
+            bundlePath: app.bundleURL?.path(percentEncoded: false),
+            policy: AgentLaunches27.Policy(app.activationPolicy)
+        )
+    }
+
+    private static func readItems(
+        runningApplications: [NSRunningApplication],
+        retryIfMenuBarMoves: Bool = true
+    ) -> [MenuBarItem] {
+        // Timed: a scan that runs while MenuBarAgent is animating the bar is a suspect for
+        // the stutter of that animation.
+        let started = ProcessInfo.processInfo.systemUptime
+        logger.debug("Item scan: started")
+        defer {
+            let milliseconds = (ProcessInfo.processInfo.systemUptime - started) * 1000
+            logger.debug("Item scan: took \(milliseconds, privacy: .public) ms")
+        }
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        var rawItems = [RawItem]()
+        var chevronFrame: CGRect?
+        // A read that races a change of the active menu bar can mix displays, so it
+        // is repeated once when the menu bar moves during the read.
+        let activeDisplayID = Bridging.getActiveMenuBarDisplayID()
+        let activeDisplayBounds = activeDisplayID.map(CGDisplayBounds)
+
+        // MenuBarAgent comes first, and its frames are published before the other
+        // processes are asked: a click on the clock needs them, and right after launch
+        // the whole read can take seconds (measured 12.7 s).
+        let applications = runningApplications.filter { $0.bundleIdentifier == menuBarAgentBundleID }
+            + runningApplications.filter { $0.bundleIdentifier != menuBarAgentBundleID }
+        let now = ProcessInfo.processInfo.systemUptime
+        // The schedule is only used on `queue`, so a copy is read here and written back below.
+        var scanSchedule = withState { $0.scanSchedule }
+        scanSchedule.retain(running: Set(applications.map(\.processIdentifier)))
+        var lastRawByPID = withState { $0.lastRawByPID }
+        var carriedReads = withState { $0.carriedReads }
+        let runningPIDs = Set(runningApplications.map(\.processIdentifier))
+        let concealedPIDs = withState { $0.concealedPIDs }
+        lastRawByPID = lastRawByPID.filter { runningPIDs.contains($0.key) }
+        carriedReads = carriedReads.filter { runningPIDs.contains($0.key) }
+
+        for app in applications {
+            guard let bundleID = app.bundleIdentifier else {
+                continue
+            }
+            let pid = app.processIdentifier
+            let timeout: Float
+            if pid == ownPID {
+                timeout = 0.25
+            } else if let scheduled = scanSchedule.timeout(for: pid, now: now) {
+                timeout = scheduled
+            } else {
+                continue
+            }
+            let application = AXUIElementCreateApplication(pid)
+            AXUIElementSetMessagingTimeout(application, timeout)
+            var barValue: CFTypeRef?
+            let result = AXUIElementCopyAttributeValue(application, kAXExtrasMenuBarAttribute as CFString, &barValue)
+            if pid != ownPID {
+                let timedOut = result == .cannotComplete
+                // Only a timeout asks whether the process is young; the path test is not run
+                // for every process at every read.
+                let isYoung = timedOut && Self.isYoung(app)
+                scanSchedule.record(pid: pid, timedOut: timedOut, now: now, isYoung: isYoung)
+            }
+            guard
+                result == .success,
+                let barValue,
+                CFGetTypeID(barValue) == AXUIElementGetTypeID(),
+                let children = elements(barValue as! AXUIElement, kAXChildrenAttribute) // swiftlint:disable:this force_cast
+            else {
+                // macOS 27.2 can leave holzBar's own bar out of a read; holzBar still runs, so
+                // its items of the last read stand in (`OwnItemsCarry27`).
+                if
+                    pid == ownPID,
+                    let previous = lastRawByPID[pid],
+                    OwnItemsCarry27.carriesLastRead(barReturned: false, lastReadItemCount: previous.count)
+                {
+                    logger.debug("Item scan: holzBar's own bar was missing; its last items stand in")
+                    rawItems.append(contentsOf: previous)
+                    continue
+                }
+                // A busy process can miss the time limit for one read. Its items are still
+                // there, so the last answer stands for a few reads instead of dropping them
+                // from the Shelf and the layout until the next read.
+                if
+                    pid != ownPID,
+                    bundleID != menuBarAgentBundleID,
+                    let previous = lastRawByPID[pid],
+                    (result == .cannotComplete && carriedReads[pid, default: 0] < Self.maximumCarriedReads)
+                        || concealedPIDs.contains(pid)
+                {
+                    carriedReads[pid, default: 0] += 1
+                    rawItems.append(contentsOf: previous)
+                }
+                continue
+            }
+            // A concealed process may report no items at all (measured with Time Machine: it
+            // is gone from the Shelf after it was opened from there and put away again). It
+            // still has them, so its last answer stands until it draws them again or quits.
+            if
+                pid != ownPID,
+                bundleID != menuBarAgentBundleID,
+                children.isEmpty,
+                concealedPIDs.contains(pid),
+                let previous = lastRawByPID[pid]
+            {
+                rawItems.append(contentsOf: previous)
+                continue
+            }
+            carriedReads[pid] = nil
+            let firstRawIndex = rawItems.count
+            defer {
+                // holzBar's own items are kept too, for a read that misses its bar.
+                if bundleID != menuBarAgentBundleID {
+                    lastRawByPID[pid] = Array(rawItems[firstRawIndex...])
+                }
+            }
+            if pid != ownPID, !children.isEmpty {
+                scanSchedule.recordItems(pid: pid)
+            }
+            var ownerItems = [(element: AXUIElement, identifier: String, index: Int)]()
+            for (index, child) in children.enumerated() {
+                if bundleID == menuBarAgentBundleID, string(child, kAXRoleAttribute) == kAXButtonRole {
+                    // The system overflow control ("<<" / ">>").
+                    chevronFrame = frame(of: child)
+                    continue
+                }
+                // MenuBarAgent wraps each system item in a hosting group; the identifier
+                // and the drawn frame belong to the item inside it.
+                let element = bundleID == menuBarAgentBundleID
+                    ? (elements(child, kAXChildrenAttribute)?.first ?? child)
+                    : child
+                ownerItems.append((element, string(element, kAXIdentifierAttribute) ?? "", index))
+            }
+            // Counted over the owner's items without the overflow button, by the title the
+            // synthetic window identifier is made from (`tag(for:)`: the identifier, or
+            // `Item-<index>` without one), so the button coming or going moves no system item.
+            let occurrences = SyntheticWindowID27.occurrences(
+                identifiers: ownerItems.map { $0.identifier.isEmpty ? "Item-\($0.index)" : $0.identifier }
+            )
+            for (child, occurrence) in zip(ownerItems, occurrences) {
+                // Items whose frames are on another display stay in the list, marked as not
+                // drawn, so a concealed item keeps its section (see `ItemDrawing27`).
+                guard let frame = frame(of: child.element) else {
+                    continue
+                }
+                rawItems.append(RawItem(
+                    element: child.element,
+                    bundleID: bundleID,
+                    pid: pid,
+                    identifier: child.identifier,
+                    title: string(child.element, kAXDescriptionAttribute) ?? string(child.element, kAXTitleAttribute),
+                    index: child.index,
+                    occurrence: occurrence,
+                    frame: frame
+                ))
+            }
+            if bundleID == menuBarAgentBundleID {
+                // MenuBarAgent's window on the display whose bar is not active holds every item
+                // drawn there, not only the system ones, so taking them all made holzBar treat any
+                // click as a click on a system item and lift concealment for it. The system
+                // items are the rightmost group, and the clock is the widest of them: keep the
+                // items within the span they occupy (measured on macOS 27.0: 237 points from the
+                // leftmost of them to the clock's right edge).
+                var framesByDisplay = [CGDirectDisplayID: [CGRect]]()
+                for window in elements(application, kAXWindowsAttribute) ?? [] {
+                    for child in elements(window, kAXChildrenAttribute) ?? [] {
+                        let hosted = elements(child, kAXChildrenAttribute)?.first ?? child
+                        guard let itemFrame = frame(of: hosted) else {
+                            continue
+                        }
+                        var display = CGDirectDisplayID(0)
+                        var matches: UInt32 = 0
+                        CGGetDisplaysWithPoint(CGPoint(x: itemFrame.midX, y: itemFrame.midY), 1, &display, &matches)
+                        guard matches > 0 else {
+                            continue
+                        }
+                        framesByDisplay[display, default: []].append(itemFrame)
+                    }
+                }
+                let perDisplay = framesByDisplay.compactMapValues { frames -> [CGRect]? in
+                    guard let clock = frames.max(by: { $0.width < $1.width }), clock.width > 80 else {
+                        return nil
+                    }
+                    return frames.filter { $0.minX >= clock.minX - systemItemsSpan }
+                }
+                // Every frame on the displays whose bar is not active, for hit tests there.
+                let drawnByDisplay = framesByDisplay.filter { $0.key != activeDisplayID }
+                withState { state in
+                    state.lastSystemFramesByDisplay = perDisplay
+                    state.lastDrawnFramesByDisplay = drawnByDisplay
+                }
+                let systemFrames = rawItems
+                    .filter { $0.bundleID == menuBarAgentBundleID && (activeDisplayBounds?.intersects($0.frame) ?? true) }
+                    .map(\.frame)
+                withState { state in
+                    state.lastSystemItemFrames = systemFrames
+                    state.lastOverflowButtonFrame = chevronFrame
+                }
+            }
+        }
+
+        withState {
+            $0.scanSchedule = scanSchedule
+            $0.lastRawByPID = lastRawByPID
+            $0.carriedReads = carriedReads
+        }
+
+        if retryIfMenuBarMoves, Bridging.getActiveMenuBarDisplayID() != activeDisplayID {
+            return readItems(runningApplications: runningApplications, retryIfMenuBarMoves: false)
+        }
+        var newEntries = [CGWindowID: Entry]()
+        var items = [MenuBarItem]()
+        for raw in rawItems.sorted(by: { $0.frame.minX < $1.frame.minX }) {
+            guard let tag = tag(for: raw, ownPID: ownPID) else {
+                continue
+            }
+            let windowID = SyntheticWindowID27.make(bundleID: raw.bundleID, identifier: tag.title, occurrence: raw.occurrence)
+            newEntries[windowID] = Entry(element: raw.element, bundleID: raw.bundleID, identifier: raw.identifier, frame: raw.frame)
+            items.append(MenuBarItem(
+                tag: tag,
+                syntheticWindowID: windowID,
+                ownerPID: raw.pid,
+                bounds: raw.frame,
+                title: raw.title,
+                isOnScreen: ItemDrawing27.isDrawn(itemFrame: raw.frame, activeDisplayBounds: activeDisplayBounds, chevronFrame: chevronFrame)
+            ))
+        }
+        // Where the items' own run of the bar begins, for hover hit-testing. Only what is
+        // drawn counts: a concealed item keeps a stale frame further left, which would make
+        // holzBar treat the freed part of the bar as occupied.
+        let concealed = withState { $0.concealedPIDs }
+        let leftEdge = items
+            .filter { item in
+                guard !concealed.contains(item.ownerPID) else {
+                    return false
+                }
+                // holzBar's own items are collapsed to nothing on macOS 27 and report a frame at
+                // the origin, which would drag the edge to the left of the whole bar and make
+                // every spot count as occupied, so hovering would never reveal anything again.
+                // A widget counts like any application's item, with the same width test: a
+                // collapsed one is 2 points wide and never moves the edge.
+                let isOwnItem = item.ownerPID == ownPID && !item.isOwnArrangedItem
+                return item.isOnScreen && !isOwnItem && !item.isControlItem && item.bounds.width > 4
+            }
+            .map(\.bounds.minX)
+            .min()
+        // The control and the processes that run decide which missing items count as folded.
+        let controlPresent = chevronFrame.map { activeDisplayBounds?.intersects($0) ?? true } ?? false
+        let running = Set(runningApplications.map(\.processIdentifier))
+        let seen = items.compactMap { item -> FoldedItemMemory27<Folded>.Candidate? in
+            // holzBar's own items and the system's are never folded away.
+            guard
+                item.ownerPID != ownPID,
+                !item.isControlItem,
+                let entry = newEntries[item.windowID],
+                entry.bundleID != menuBarAgentBundleID
+            else {
+                return nil
+            }
+            return FoldedItemMemory27<Folded>.Candidate(
+                windowID: item.windowID,
+                ownerPID: item.ownerPID,
+                frame: item.bounds,
+                payload: Folded(item: item, entry: entry)
+            )
+        }
+        withState { state in
+            state.foldedMemory.update(
+                seen: seen,
+                controlPresent: controlPresent,
+                running: running,
+                displayID: activeDisplayID,
+                displayBounds: activeDisplayBounds
+            )
+            state.entries = newEntries
+            state.lastOverflowButtonFrame = chevronFrame
+            state.lastSystemItemFrames = newEntries.values
+                .filter { $0.bundleID == menuBarAgentBundleID && (activeDisplayBounds?.intersects($0.frame) ?? true) }
+                .map(\.frame)
+            if let activeDisplayID, let leftEdge {
+                state.lastLeftEdges[activeDisplayID] = leftEdge
+            }
+        }
+        return items
+    }
+
+    private static func tag(for raw: RawItem, ownPID: pid_t) -> MenuBarItemTag? {
+        if raw.pid == ownPID {
+            // holzBar's control items, identified by `ControlItem`, and its widgets and Dock
+            // badges items, whose button carries the autosave name as its identifier. Such an
+            // item has the tag the other backends give it, so the layout editor, the Shelf and
+            // the search treat it like any item. Another application's item with such an
+            // identifier never gets here: it is not holzBar's process.
+            if let controlItem = MenuBarItemTag.controlItems.first(where: { $0.title == raw.identifier }) {
+                return controlItem
+            }
+            if OwnArrangedItem.isAutosaveName(raw.identifier) {
+                return MenuBarItemTag(namespace: .holzBar, title: raw.identifier)
+            }
+            return nil
+        }
+        // The title of an item without an identifier stays `Item-<index>`, although the index
+        // can move: it is a stored key of hotkeys, groups, rules and replacement items, and
+        // changing it would orphan every one of them, which is worse than the rare re-order it
+        // would fix. Its synthetic window identifier follows the index for that reason.
+        let title = raw.identifier.isEmpty ? "Item-\(raw.index)" : raw.identifier
+        return MenuBarItemTag(namespace: .string(raw.bundleID), title: title)
+    }
+
+    // MARK: Accessibility Helpers
+
+    private static func value(_ element: AXUIElement, _ attribute: String) -> CFTypeRef? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(element, attribute as CFString, &value) == .success else {
+            return nil
+        }
+        return value
+    }
+
+    private static func string(_ element: AXUIElement, _ attribute: String) -> String? {
+        guard let string = value(element, attribute) as? String, !string.isEmpty else {
+            return nil
+        }
+        return string
+    }
+
+    private static func element(_ element: AXUIElement, _ attribute: String) -> AXUIElement? {
+        guard let value = value(element, attribute), CFGetTypeID(value) == AXUIElementGetTypeID() else {
+            return nil
+        }
+        return (value as! AXUIElement) // swiftlint:disable:this force_cast
+    }
+
+    private static func elements(_ element: AXUIElement, _ attribute: String) -> [AXUIElement]? {
+        value(element, attribute) as? [AXUIElement]
+    }
+
+    private static func frame(of element: AXUIElement) -> CGRect? {
+        guard
+            let positionValue = value(element, kAXPositionAttribute),
+            CFGetTypeID(positionValue) == AXValueGetTypeID(),
+            let sizeValue = value(element, kAXSizeAttribute),
+            CFGetTypeID(sizeValue) == AXValueGetTypeID()
+        else {
+            return nil
+        }
+        var position = CGPoint.zero
+        var size = CGSize.zero
+        guard
+            AXValueGetValue(positionValue as! AXValue, .cgPoint, &position), // swiftlint:disable:this force_cast
+            AXValueGetValue(sizeValue as! AXValue, .cgSize, &size) // swiftlint:disable:this force_cast
+        else {
+            return nil
+        }
+        // The owning process reports these values, so a NaN or a huge one is turned away here.
+        return ItemFrame27.validated(origin: position, size: size)
+    }
+}
+
+@available(macOS 27.0, *)
+nonisolated extension MenuBarItem {
+    /// Creates an item read through Accessibility on macOS 27.
+    init(
+        tag: MenuBarItemTag,
+        syntheticWindowID: CGWindowID,
+        ownerPID: pid_t,
+        bounds: CGRect,
+        title: String?,
+        isOnScreen: Bool
+    ) {
+        self.tag = tag
+        self.windowID = syntheticWindowID
+        self.ownerPID = ownerPID
+        self.sourcePID = ownerPID
+        self.bounds = bounds
+        self.title = title
+        self.isOnScreen = isOnScreen
+    }
+}

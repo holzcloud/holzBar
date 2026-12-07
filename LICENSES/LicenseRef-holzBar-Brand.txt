@@ -1,0 +1,26 @@
+holzBar Brand License
+
+Copyright (C) 2026 holzcloud. All rights reserved.
+
+This license covers the files that name "LicenseRef-holzBar-Brand": holzBar's logo, app
+icon, menu bar icon, banner and screenshots, with their sources (the "Brand Files"). The
+Brand Files are not licensed under the GNU General Public License, although they are
+distributed together with holzBar's source code and app.
+
+You may, without asking:
+
+1. keep and copy the Brand Files as part of an unmodified copy of this repository,
+   including a fork on a hosting service made to contribute changes back;
+2. pass on unmodified official releases of holzBar, which contain the Brand Files;
+3. build holzBar from this source code for your own use;
+4. show the Brand Files, unaltered, to refer to holzBar, for example in an article,
+   a review or a package listing, without suggesting that holzcloud endorses you.
+
+Everything else needs the written permission of holzcloud. In particular, you may not
+change the Brand Files, use them or anything confusingly similar for another product or
+service, or distribute a modified version of holzBar that contains them: replace them
+with your own first.
+
+Rights that the law grants you without a license are not affected. What other people own
+and what is visible in the screenshots (Apple's marks, the icons and names of other
+apps) is not covered by this license.

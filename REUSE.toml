@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Copyright and license of the files that cannot carry a comment header (images, JSON,
+# the Xcode project and the like), in the format of https://reuse.software.
+# Every other file names its own in an SPDX header. The last annotation that matches a
+# file wins. Checked by .github/scripts/spdx-check.py.
+version = 1
+
+# holzBar's own files.
+[[annotations]]
+path = [
+    "**/*.json",
+    "**/*.png",
+    "**/*.xcstrings",
+]
+SPDX-FileCopyrightText = "2026 holzcloud"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# Files that come from Ice and were changed in holzBar.
+[[annotations]]
+path = [
+    "holzBar.entitlements",
+    "holzBar.xcodeproj/**",
+    "holzBar/Resources/Info.plist",
+    "holzBar/Resources/InfoPlist.xcstrings",
+    "holzBar/Resources/Localizable.xcstrings",
+    "holzBar/Resources/Assets.xcassets/**/Contents.json",
+]
+SPDX-FileCopyrightText = ["2023-2025 Jordan Baird and Ice contributors", "2026 holzcloud"]
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# Images that come unchanged from Ice.
+[[annotations]]
+path = [
+    "holzBar/Resources/Assets.xcassets/ControlItemImages/Dot/**/*.png",
+    "holzBar/Resources/Assets.xcassets/ControlItemImages/Ellipsis/**/*.png",
+    "holzBar/Resources/Assets.xcassets/ControlItemImages/IceCube/**/*.png",
+    "holzBar/Resources/Assets.xcassets/Warning.imageset/*.png",
+]
+SPDX-FileCopyrightText = "2023-2025 Jordan Baird and Ice contributors"
+SPDX-License-Identifier = "GPL-3.0-only"
+
+# holzBar's brand files: not under the GPL (see TRADEMARKS.md).
+[[annotations]]
+path = [
+    "Resources/Logo/banner.png",
+    "Resources/Screenshots/*.png",
+    "holzBar/Resources/Assets.xcassets/AppIcon.appiconset/*.png",
+    "holzBar/Resources/Assets.xcassets/ControlItemImages/Logo/**/*.png",
+]
+SPDX-FileCopyrightText = "2026 holzcloud"
+SPDX-License-Identifier = "LicenseRef-holzBar-Brand"

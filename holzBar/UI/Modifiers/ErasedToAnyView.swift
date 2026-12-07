@@ -1,0 +1,17 @@
+//
+//  ErasedToAnyView.swift
+//  holzBar
+//
+//  SPDX-FileCopyrightText: 2023-2025 Jordan Baird and Ice contributors
+//  SPDX-FileCopyrightText: 2026 holzcloud
+//  SPDX-License-Identifier: GPL-3.0-only
+//
+
+import SwiftUI
+
+extension View {
+    /// Returns a view that has been erased to the `AnyView` type.
+    func erasedToAnyView() -> AnyView {
+        AnyView(erasing: self)
+    }
+}

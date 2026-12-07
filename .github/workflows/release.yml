@@ -1,0 +1,828 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Release
+# A release starts with a pushed v* tag on main (docs/signing.md). Each job gets only what
+# it needs: the build runs without write token, OIDC or secrets; only the sign job sees the
+# signing certificate, and it runs no code from the repository; only the cask job holds the
+# deploy key that may push to main, and it runs no Homebrew or other third-party code
+# (cask-check style-checks the casks without any secret).
+on:
+  push:
+    tags: [ "v*" ]
+
+# Read-only unless a job asks for more.
+permissions:
+  contents: read
+
+# One run per tag at a time; a second push of the same tag waits instead of racing.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    # Forks never release: they would need their own certificate and its pin.
+    if: github.repository == 'holzcloud/holzBar' && startsWith(github.ref, 'refs/tags/v')
+    # The same Xcode 27 image as the build workflow.
+    runs-on: xcode-27
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      adhoc-sha256: ${{ steps.package.outputs.adhoc-sha256 }}
+    steps:
+      # The full history, so the next steps can check that the tag is on main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # The version comes from the tag name. It is untrusted, so it reaches the shell only
+      # through the environment and is validated before anything else uses it.
+      - name: Determine version
+        id: version
+        run: |
+          if [ "$GITHUB_REF_TYPE" != tag ]; then
+            echo "::error::A release is built only from a v* tag."
+            exit 1
+          fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$ ]]; then
+            # Do not echo the rejected value: it could carry workflow commands.
+            echo "::error::The version must look like 0.1.0, 0.1.0-alpha1 or 0.1.0-beta1."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Only reviewed code is released: main takes only pull requests with green checks, so
+      # the tagged commit must be on main (origin/main comes from the full fetch above).
+      - name: Check that the tag is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::The tagged commit $GITHUB_SHA is not on main. Tag a commit on main."
+            exit 1
+          fi
+
+      - name: Check the release notes
+        run: |
+          test -f "docs/release-notes/v$VERSION.md" || { echo "::error::Missing docs/release-notes/v$VERSION.md"; exit 1; }
+
+      # The What's New window shows the history in the app: a release needs its entry there,
+      # and every text in it needs its translations, before anything is built.
+      - name: Check the What's New history
+        run: python3 .github/scripts/whatsnew-check.py --version "$VERSION"
+
+      - uses: ./.github/actions/select-xcode
+
+      # Built and signed ad hoc first, in a job without write token, OIDC token or secrets, so
+      # no build script or tool can reach them. The sign job signs it again with holzBar's
+      # certificate. The hardened runtime stays on, as in the project: holzBar embeds one
+      # helper framework, NowPlayingRemote.framework (Now Playing, Read all apps), that only Apple's perl loads, so library
+      # validation of holzBar's own process is not affected, and the system framework it opens
+      # at runtime is a platform binary, which library validation accepts.
+      # CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO keeps Xcode from
+      # adding get-task-allow, which would let a debugger attach to holzBar.
+      - name: Build
+        run: |
+          set -euo pipefail
+          # With its CI and Release skip,
+          # the project's SwiftLint build phase runs no tool from the runner while CI is set;
+          # nothing in this workflow may unset it.
+          if [ "${CI:-}" != true ]; then
+            echo "::error::CI is not set to true, so the project's SwiftLint build phase would run."
+            exit 1
+          fi
+          xcodebuild -project holzBar.xcodeproj -scheme holzBar -configuration Release \
+            -destination 'platform=macOS' -derivedDataPath build build \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+
+      # The hardened runtime on every bundle and no entitlement but the Calendar one on the
+      # app, as in every pull request's build.
+      - name: Check the build
+        run: Scripts/check-signature.sh build/Build/Products/Release/holzBar.app
+
+      # The sign job compares this checksum, so it signs exactly what was built here.
+      - name: Package the build
+        id: package
+        run: |
+          set -euo pipefail
+          ditto -c -k --keepParent build/Build/Products/Release/holzBar.app build/holzBar-adhoc.zip
+          echo "adhoc-sha256=$(shasum -a 256 build/holzBar-adhoc.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      # Kept as long as the signed zip, so "Re-run failed jobs" can re-run the sign job for
+      # a week. "Re-run all jobs" cannot help once publish ran: a rebuild makes a new zip,
+      # and publish never replaces a published one.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: holzBar-adhoc
+          path: build/holzBar-adhoc.zip
+          retention-days: 7
+          if-no-files-found: error
+
+  # Signs with holzBar's own self-signed certificate (docs/signing.md), so every release
+  # carries the same signature: its designated requirement names the certificate, not the
+  # code's hash, so macOS keeps Accessibility across updates, and a binary signed with any
+  # other key loses it. The certificate and its key come from two secrets into a temporary
+  # keychain, which is deleted right after.
+  sign:
+    name: Sign with holzBar's certificate
+    needs: build
+    if: github.repository == 'holzcloud/holzBar' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: xcode-27
+    timeout-minutes: 20
+    # The environment that only v* tag runs may use. A secret set in it takes precedence over
+    # the repository secret of the same name, so the signing secrets move there by settings
+    # alone (docs/signing.md); until then, the repository secrets are used. The sign job
+    # never names CASK_DEPLOY_KEY, so it never receives it.
+    environment: release
+    # It holds the certificate, so it gets no token permission and runs no code from the
+    # repository: no checkout, only the commands written here.
+    permissions: {}
+    env:
+      # holzBar's certificate, as published in the README. Signing with any other one would
+      # change holzBar's identity for macOS and drop every user's Accessibility grant.
+      EXPECTED_CERT_SHA256: e55f0df15060b8c06c6842ccee85e6bc9f86cbbda3bd408abf991457840b1d95
+      VERSION: ${{ needs.build.outputs.version }}
+    outputs:
+      zip: ${{ steps.package.outputs.zip }}
+      sha256: ${{ steps.package.outputs.sha256 }}
+      hashes: ${{ steps.package.outputs.hashes }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: holzBar-adhoc
+          path: ${{ runner.temp }}/adhoc
+
+      # Exactly the zip the build job made, or nothing.
+      - name: Unpack the build
+        env:
+          ADHOC_SHA256: ${{ needs.build.outputs.adhoc-sha256 }}
+        run: |
+          set -euo pipefail
+          ZIP="$RUNNER_TEMP/adhoc/holzBar-adhoc.zip"
+          ACTUAL=$(shasum -a 256 "$ZIP" | cut -d' ' -f1)
+          if [ "$ACTUAL" != "$ADHOC_SHA256" ]; then
+            echo "::error::The downloaded build has SHA-256 $ACTUAL, but the build job made $ADHOC_SHA256."
+            exit 1
+          fi
+          ditto -x -k "$ZIP" "$RUNNER_TEMP/release"
+
+      # Fails without the secrets or with any certificate but holzBar's: an ad hoc release
+      # would make every user grant Accessibility and Screen Recording again.
+      - name: Sign
+        env:
+          SIGNING_CERTIFICATE_P12: ${{ secrets.SIGNING_CERTIFICATE_P12 }}
+          SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.SIGNING_CERTIFICATE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/release/holzBar.app"
+          if [ -z "$SIGNING_CERTIFICATE_P12" ] || [ -z "$SIGNING_CERTIFICATE_PASSWORD" ]; then
+            echo "::error::SIGNING_CERTIFICATE_P12 or SIGNING_CERTIFICATE_PASSWORD is not set. holzBar is never released signed ad hoc: users would lose Accessibility and Screen Recording. See docs/signing.md."
+            exit 1
+          fi
+          KEYCHAIN="$RUNNER_TEMP/holzbar-signing.keychain-db"
+          CERTIFICATE="$RUNNER_TEMP/holzbar-signing.p12"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 32)"
+          echo "::add-mask::$KEYCHAIN_PASSWORD"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          # Locks again after 30 minutes and on sleep.
+          security set-keychain-settings -lut 1800 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          (umask 077 && printf '%s' "$SIGNING_CERTIFICATE_P12" | base64 --decode > "$CERTIFICATE")
+          security import "$CERTIFICATE" -k "$KEYCHAIN" -f pkcs12 -P "$SIGNING_CERTIFICATE_PASSWORD" -T /usr/bin/codesign > /dev/null
+          rm -f "$CERTIFICATE"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" > /dev/null
+          # The SHA-1 of the certificate whose SHA-256 is holzBar's: find-certificate prints
+          # "SHA-256 hash: <hex>" and then "SHA-1 hash: <hex>" for each certificate.
+          EXPECTED=$(tr 'a-f' 'A-F' <<< "$EXPECTED_CERT_SHA256")
+          CERTIFICATES=$(security find-certificate -a -Z "$KEYCHAIN")
+          IDENTITY=$(awk -v want="$EXPECTED" '$1 == "SHA-256" && $3 == want { getline; if ($1 == "SHA-1") print $3; exit }' <<< "$CERTIFICATES")
+          if [ -z "$IDENTITY" ]; then
+            echo "::error::SIGNING_CERTIFICATE_P12 does not hold holzBar's certificate (SHA-256 $EXPECTED_CERT_SHA256)."
+            exit 1
+          fi
+          # The system does not trust a self-signed certificate, so find-identity runs
+          # without -v, which would list only trusted ones; codesign signs with it all the same.
+          IDENTITIES=$(security find-identity -p codesigning "$KEYCHAIN")
+          if ! grep -qE "^ *[0-9]+\) $IDENTITY " <<< "$IDENTITIES"; then
+            echo "::error::SIGNING_CERTIFICATE_P12 holds holzBar's certificate without its private key."
+            exit 1
+          fi
+          # The app is signed with exactly one entitlement, the Calendar one, and the nested code
+          # (the one helper framework, NowPlayingRemote.framework) with explicitly empty entitlements. The loop below keeps
+          # the hardened runtime the Xcode target gave the helper through
+          # --preserve-metadata=identifier,flags,runtime. The files are made here because
+          # this job checks out no code. The build job proved the build carried nothing else, so
+          # nothing real can be dropped silently, and nothing the build carried (such as
+          # get-task-allow) can survive. Scripts/check-signature.sh allows the same one key.
+          EMPTY_ENTITLEMENTS="$RUNNER_TEMP/empty.entitlements"
+          plutil -create xml1 "$EMPTY_ENTITLEMENTS"
+          APP_ENTITLEMENTS="$RUNNER_TEMP/holzbar.entitlements"
+          cat > "$APP_ENTITLEMENTS" <<'PLIST'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>com.apple.security.personal-information.calendars</key>
+              <true/>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$APP_ENTITLEMENTS"
+          # Inside out, without --deep (Apple's guidance): the embedded code first, deepest
+          # first, then the app. The identifier and the hardened runtime of the ad hoc build
+          # are kept, never its entitlements; the designated requirement is made anew from the
+          # certificate. No timestamp: that would ask Apple's timestamp server, which serves
+          # Developer ID signatures. sign takes the entitlements file as its second argument.
+          sign() {
+            codesign --force --sign "$IDENTITY" --keychain "$KEYCHAIN" \
+              --options runtime --timestamp=none --entitlements "$2" \
+              --preserve-metadata=identifier,flags,runtime "$1"
+          }
+          while IFS= read -r -d '' NESTED; do
+            sign "$NESTED" "$EMPTY_ENTITLEMENTS"
+          done < <(find "$APP/Contents" -depth \( -name '*.xpc' -o -name '*.appex' -o -name '*.framework' -o -name '*.app' -o -name '*.dylib' \) -print0)
+          sign "$APP" "$APP_ENTITLEMENTS"
+
+      # Removes the key from the runner, whether signing worked or not.
+      - name: Remove the signing keychain
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/holzbar-signing.keychain-db" 2> /dev/null || true
+          rm -f "$RUNNER_TEMP/holzbar-signing.p12"
+
+      # What users and macOS rely on, checked before anything is published: the one nested
+      # item is the helper framework NowPlayingRemote.framework (the rules between the "nested code rules" comments mirror
+      # Scripts/check-signature.sh), so nothing the sign loop skipped can stay ad hoc; every
+      # piece of code is signed with holzBar's certificate, never ad hoc, with the hardened
+      # runtime on every bundle and no entitlement but the app's Calendar one; the app's designated requirement
+      # is exactly its identifier and that certificate, which keeps Accessibility across
+      # updates.
+      - name: Check the signature
+        env:
+          APP: ${{ runner.temp }}/release/holzBar.app
+        run: |
+          set -euo pipefail
+          FAILED=0
+          fail() {
+            echo "::error::$1"
+            FAILED=1
+          }
+          EXPECTED=$(tr 'A-F' 'a-f' <<< "$EXPECTED_CERT_SHA256")
+          if ! codesign --verify --deep --strict "$APP"; then
+            fail "holzBar.app does not pass codesign --verify --deep --strict"
+          fi
+          # --- nested code rules (mirror Scripts/check-signature.sh) ---
+          # Contents/MacOS/holzBar is the main executable; the only nested item is the helper
+          # framework, with exactly one Mach-O file. Anything else fails.
+          ALLOWED_NESTED=("Contents/Frameworks/NowPlayingRemote.framework")
+          is_allowed_nested() {
+            local ok
+            for ok in "${ALLOWED_NESTED[@]}"; do
+              if [ "$1" = "$ok" ]; then
+                return 0
+              fi
+            done
+            return 1
+          }
+          for FOLDER in XPCServices PlugIns Helpers; do
+            if [ -e "$APP/Contents/$FOLDER" ]; then
+              fail "holzBar.app/Contents/$FOLDER exists; only ${ALLOWED_NESTED[*]} may be nested"
+            fi
+          done
+          if [ -d "$APP/Contents/Frameworks" ]; then
+            while IFS= read -r -d '' ENTRY; do
+              if ! is_allowed_nested "${ENTRY#"$APP"/}"; then
+                fail "holzBar.app/${ENTRY#"$APP"/} is in Contents/Frameworks; only ${ALLOWED_NESTED[*]} may be nested"
+              fi
+            done < <(find "$APP/Contents/Frameworks" -mindepth 1 -maxdepth 1 -print0)
+          fi
+          while IFS= read -r -d '' NESTED_ITEM; do
+            if ! is_allowed_nested "${NESTED_ITEM#"$APP"/}"; then
+              fail "holzBar.app/${NESTED_ITEM#"$APP"/} is nested code; only ${ALLOWED_NESTED[*]} may be nested"
+            fi
+          done < <(find "$APP/Contents" -depth \( -name '*.xpc' -o -name '*.appex' -o -name '*.framework' -o -name '*.app' -o -name '*.dylib' \) -print0)
+          COUNTS=()
+          for _ in "${ALLOWED_NESTED[@]}"; do
+            COUNTS+=(0)
+          done
+          while IFS= read -r -d '' FILE; do
+            if [ "$FILE" = "$APP/Contents/MacOS/holzBar" ]; then
+              continue
+            fi
+            KIND=$(file -b "$FILE")
+            if [[ "$KIND" == Mach-O* ]]; then
+              INSIDE=0
+              for INDEX in "${!ALLOWED_NESTED[@]}"; do
+                if [[ "$FILE" == "$APP/${ALLOWED_NESTED[$INDEX]}/"* ]]; then
+                  COUNTS[INDEX]=$((COUNTS[INDEX] + 1))
+                  INSIDE=1
+                fi
+              done
+              if [ "$INSIDE" -eq 0 ]; then
+                fail "holzBar.app/${FILE#"$APP"/} is code outside holzBar's main executable and the helper; holzBar ships no nested code besides the helper"
+              fi
+            fi
+          done < <(find "$APP" -type f -print0)
+          for INDEX in "${!ALLOWED_NESTED[@]}"; do
+            if [ -d "$APP/${ALLOWED_NESTED[$INDEX]}" ] && [ "${COUNTS[$INDEX]}" -ne 1 ]; then
+              fail "holzBar.app/${ALLOWED_NESTED[$INDEX]} must hold exactly one Mach-O file, not ${COUNTS[$INDEX]}"
+            fi
+          done
+          # --- end of nested code rules ---
+          CERTS="$RUNNER_TEMP/certificates"
+          rm -rf "$CERTS"
+          mkdir -p "$CERTS"
+          ITEMS=()
+          while IFS= read -r -d '' ITEM; do
+            ITEMS+=("$ITEM")
+          done < <(find "$APP/Contents" -depth \( -name '*.xpc' -o -name '*.appex' -o -name '*.framework' -o -name '*.app' -o -name '*.dylib' \) -print0)
+          ITEMS+=("$APP")
+          N=0
+          for ITEM in "${ITEMS[@]}"; do
+            N=$((N + 1))
+            NAME="holzBar.app${ITEM#"$APP"}"
+            if ! DETAILS=$(codesign -dv "$ITEM" 2>&1); then
+              fail "$NAME is not signed"
+              continue
+            fi
+            if grep -q 'Signature=adhoc' <<< "$DETAILS"; then
+              fail "$NAME is still signed ad hoc"
+            fi
+            case "$ITEM" in
+              *.app | *.framework | *.xpc | *.appex)
+                if ! grep -qE '^CodeDirectory.*flags=0x[0-9a-f]+\([^)]*runtime' <<< "$DETAILS"; then
+                  fail "$NAME is not signed with the hardened runtime"
+                fi
+                ;;
+            esac
+            ENTITLEMENTS=$(codesign -d --entitlements - --xml "$ITEM" 2> /dev/null || true)
+            if grep -q 'com.apple.security.get-task-allow' <<< "$ENTITLEMENTS"; then
+              fail "$NAME carries com.apple.security.get-task-allow, which lets a debugger attach to it"
+            elif grep -q '<key>' <<< "$ENTITLEMENTS"; then
+              # The one allowed key, on the app only; any other key fails by name.
+              while IFS= read -r KEY; do
+                if [ "$KEY" != "com.apple.security.personal-information.calendars" ]; then
+                  fail "$NAME carries the entitlement $KEY; holzBar may carry only com.apple.security.personal-information.calendars"
+                elif [ "$ITEM" != "$APP" ]; then
+                  fail "$NAME carries $KEY; only holzBar.app may"
+                fi
+              done < <(grep -oE '<key>[^<]*</key>' <<< "$ENTITLEMENTS" | sed -E 's|</?key>||g')
+            fi
+            codesign -d --extract-certificates="$CERTS/$N-" "$ITEM" 2> /dev/null || true
+            if [ ! -f "$CERTS/$N-0" ]; then
+              fail "$NAME carries no certificate"
+              continue
+            fi
+            LEAF=$(shasum -a 256 "$CERTS/$N-0" | cut -d' ' -f1)
+            if [ "$LEAF" != "$EXPECTED" ]; then
+              fail "$NAME is signed with the certificate $LEAF, not holzBar's ($EXPECTED)"
+            fi
+          done
+          # The app comes last in ITEMS, so its leaf certificate is $CERTS/$N-0.
+          REQUIREMENT=$(codesign -d -r- "$APP" 2>&1 | sed -n 's/^designated => //p')
+          if [ -f "$CERTS/$N-0" ]; then
+            LEAF_SHA1=$(shasum -a 1 "$CERTS/$N-0" | cut -d' ' -f1)
+            EXPECTED_REQUIREMENT="identifier \"com.holzcloud.holzBar\" and certificate leaf = H\"$LEAF_SHA1\""
+            if [ "$REQUIREMENT" != "$EXPECTED_REQUIREMENT" ]; then
+              fail "The designated requirement is '$REQUIREMENT', expected '$EXPECTED_REQUIREMENT'"
+            fi
+          fi
+          if [ "$FAILED" -ne 0 ]; then
+            exit 1
+          fi
+          echo "==> Signed with the certificate whose SHA-256 is $EXPECTED"
+          echo "==> Designated requirement: $REQUIREMENT"
+          {
+            echo "Signature: holzBar's certificate, SHA-256 $EXPECTED"
+            echo
+            echo "Designated requirement: \`$REQUIREMENT\`"
+            echo
+            echo "Entitlements: only com.apple.security.personal-information.calendars, on holzBar.app; none on the other pieces, the helper framework included ($N pieces of code)"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # The zip users download. hashes is the zip's sha256sum line, base64-encoded, the
+      # subject format of the SLSA provenance generator.
+      - name: Package
+        id: package
+        run: |
+          set -euo pipefail
+          ZIP="holzBar-$VERSION.zip"
+          cd "$RUNNER_TEMP"
+          ditto -c -k --keepParent release/holzBar.app "$ZIP"
+          SHA256=$(shasum -a 256 "$ZIP" | cut -d' ' -f1)
+          {
+            echo "zip=$ZIP"
+            echo "sha256=$SHA256"
+            echo "hashes=$(shasum -a 256 "$ZIP" | base64 | tr -d '\n')"
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: holzBar-release
+          path: ${{ runner.temp }}/${{ steps.package.outputs.zip }}
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    needs: [build, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      # Creates the release and uploads the zip.
+      contents: write
+      # Signs the provenance with this workflow's identity (Sigstore).
+      id-token: write
+      # Stores the attestation with GitHub.
+      attestations: write
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      ZIP: ${{ needs.sign.outputs.zip }}
+      SHA256: ${{ needs.sign.outputs.sha256 }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Only the release notes, as data; no code from the repository runs here.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: docs/release-notes
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: holzBar-release
+          path: dist
+
+      - name: Check the signed zip
+        run: |
+          set -euo pipefail
+          ACTUAL=$(sha256sum "dist/$ZIP" | cut -d' ' -f1)
+          if [ "$ACTUAL" != "$SHA256" ]; then
+            echo "::error::dist/$ZIP has SHA-256 $ACTUAL, but the sign job made $SHA256."
+            exit 1
+          fi
+
+      # Build provenance (SLSA): a statement, signed with this workflow's identity and kept
+      # by GitHub, that this zip was built here, from this tag, by this workflow. Anyone can
+      # check a download with
+      # `gh attestation verify holzBar-<version>.zip -R holzcloud/holzBar
+      # --signer-workflow holzcloud/holzBar/.github/workflows/release.yml
+      # --source-ref refs/tags/v<version>` (docs/signing.md).
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/${{ needs.sign.outputs.zip }}
+
+      # Creates the release for the pushed tag. A release that already exists (a re-run, or
+      # one created by hand) is completed, but a zip it already carries is never replaced.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="v$VERSION"
+          NOTES="docs/release-notes/$TAG.md"
+          # Only a tag with a suffix (-alpha1, -beta1) is a pre-release; a plain
+          # version is a regular release.
+          IS_PRERELEASE=false
+          if [[ "$TAG" == *-* ]]; then
+            IS_PRERELEASE=true
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            DIGEST=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name == env.ZIP) | .digest')
+            if [ -n "$DIGEST" ]; then
+              if [ "$DIGEST" != "sha256:$SHA256" ]; then
+                echo "::error::Release $TAG already carries a different $ZIP ($DIGEST). A published zip is never replaced: use \"Re-run failed jobs\", never \"Re-run all jobs\", or release a new tag."
+                exit 1
+              fi
+            else
+              gh release upload "$TAG" "dist/$ZIP"
+            fi
+            gh release edit "$TAG" --title "holzBar $TAG" --notes-file "$NOTES" \
+              --prerelease="$IS_PRERELEASE" --draft=false
+          else
+            # --verify-tag: the tag must exist already; this workflow never creates tags.
+            gh release create "$TAG" "dist/$ZIP" --verify-tag --title "holzBar $TAG" \
+              --notes-file "$NOTES" --prerelease="$IS_PRERELEASE"
+          fi
+
+  # SLSA Build Level 3 provenance next to GitHub's attestation, attached to the release as
+  # holzBar-<version>.intoto.jsonl and verifiable with slsa-verifier --source-uri
+  # github.com/holzcloud/holzBar --source-tag v<version>. The generator must be referenced by
+  # its version tag, not a SHA: it checks its own ref. Its project announced in August 2026
+  # that it is no longer actively maintained; the attestation in publish is the maintained
+  # provenance. It runs after publish, so it uploads into the release with the notes.
+  provenance:
+    name: SLSA provenance
+    needs: [build, sign, publish]
+    permissions:
+      # Reads the workflow run.
+      actions: read
+      # Signs the provenance through Sigstore.
+      id-token: write
+      # Uploads the provenance to the release.
+      contents: write
+    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
+    with:
+      base64-subjects: ${{ needs.sign.outputs.hashes }}
+      provenance-name: holzBar-${{ needs.build.outputs.version }}.intoto.jsonl
+      upload-assets: true
+
+  # The Homebrew casks that every user installs from, in two jobs. Two channels, one cask
+  # each: holzbar (stable, plain versions only) and holzbar@beta (the newest alpha, beta or
+  # plain release). A plain tag updates both, an -alphaN or -betaN tag only holzbar@beta.
+  # Each job changes exactly the version and sha256 lines of each cask on the newest main,
+  # and only forward. cask-check style-checks the result with Homebrew, which brew update
+  # fetches unpinned at run time, so it holds no secret and no environment, and its token
+  # can only read. cask, which alone holds the deploy key that may push to main, runs no
+  # Homebrew and no third-party code: it makes the same edit itself and pushes it only if
+  # it gives exactly the files cask-check checked. Whatever ran in cask-check can make the
+  # push fail, never change what is pushed.
+  cask-check:
+    name: Check the Homebrew cask update
+    # The cask moves only when the release carries both provenances.
+    needs: [build, sign, publish, provenance]
+    runs-on: macos-26
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      SHA256: ${{ needs.sign.outputs.sha256 }}
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+      LC_ALL: C
+    steps:
+      # main, not the tag.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      # The edit is the same as in the cask job below; keep the two in step.
+      - name: Update and style-check the casks
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$ ]] || [[ ! "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::The version or the checksum from the sign job is malformed."
+            exit 1
+          fi
+          # In path order, which is the order git diff lists them in.
+          if [[ "$VERSION" == *-* ]]; then
+            TARGETS=(Casks/holzbar@beta.rb)
+          else
+            TARGETS=(Casks/holzbar.rb Casks/holzbar@beta.rb)
+          fi
+          for CASK in "${TARGETS[@]}"; do
+            if [ ! -f "$CASK" ]; then
+              echo "::error::$CASK does not exist on main. The pull request of a plain release adds it first (the stable cask starts with 2.0.0)."
+              exit 1
+            fi
+          done
+          # A key that sorts like the version: 0.0.7-alpha1 before 0.0.7-beta1, before 0.0.7,
+          # before 0.0.8. The release list cannot tell which release is newest: GitHub orders
+          # it by the date of the tagged commit, not by when a release was published.
+          version_key() {
+            [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-(alpha|beta)([0-9]+))?$ ]] || return 1
+            # Stage: alpha 1, beta 2, plain release 3.
+            local STAGE=3
+            case "${BASH_REMATCH[5]}" in alpha) STAGE=1 ;; beta) STAGE=2 ;; esac
+            printf '%06d.%06d.%06d.%d.%06d' "$((10#${BASH_REMATCH[1]}))" "$((10#${BASH_REMATCH[2]}))" \
+              "$((10#${BASH_REMATCH[3]}))" "$STAGE" "$((10#${BASH_REMATCH[6]:-0}))"
+          }
+          NEW_KEY=$(version_key "$VERSION")
+          CHANGED=()
+          NEWER=0
+          EXPECTED_NUMSTAT=""
+          for CASK in "${TARGETS[@]}"; do
+            if grep -qxF "  version \"$VERSION\"" "$CASK" && grep -qxF "  sha256 \"$SHA256\"" "$CASK"; then
+              echo "::notice::$CASK is already at $VERSION."
+              continue
+            fi
+            # A re-run of an older release must never move a cask back.
+            CURRENT=$(sed -n -E 's/^  version "(.*)"$/\1/p' "$CASK")
+            if ! CURRENT_KEY=$(version_key "$CURRENT"); then
+              echo "::error::$CASK on main has no version line this job can read."
+              exit 1
+            fi
+            if [[ ! "$CURRENT_KEY" < "$NEW_KEY" ]]; then
+              echo "::warning::$CASK is at $CURRENT, which is not older than $VERSION; it stays as it is."
+              NEWER=1
+              continue
+            fi
+            sed -E \
+              -e "s/^  version \".*\"/  version \"$VERSION\"/" \
+              -e "s/^  sha256 .*/  sha256 \"$SHA256\"/" \
+              "$CASK" > "$RUNNER_TEMP/cask.rb"
+            cat "$RUNNER_TEMP/cask.rb" > "$CASK"
+            CHANGED+=("$CASK")
+            EXPECTED_NUMSTAT+=$(printf '2\t2\t%s' "$CASK")$'\n'
+          done
+          # What the cask job compares its own edit with: every target cask, changed or not.
+          mkdir -p "$RUNNER_TEMP/casks"
+          cp "${TARGETS[@]}" "$RUNNER_TEMP/casks/"
+          if [ "${#CHANGED[@]}" -eq 0 ]; then
+            if [ "$NEWER" -eq 1 ]; then
+              echo "::error::No cask is older than $VERSION; the casks stay as they are."
+              exit 1
+            fi
+            echo "==> Every cask is already at $VERSION."
+            exit 0
+          fi
+          NUMSTAT=$(git diff --numstat)
+          # git diff lists every changed tracked file: exactly two lines of each changed cask, nothing else.
+          if [ "$NUMSTAT" != "${EXPECTED_NUMSTAT%$'\n'}" ]; then
+            git diff
+            echo "::error::The cask update must change exactly the version and the sha256 line of ${CHANGED[*]}."
+            exit 1
+          fi
+          git -c user.name="github-actions[bot]" \
+            -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -qam "holzbar $VERSION"
+          # Users run a current Homebrew; the runner image may be older.
+          brew update --quiet
+          # The committed casks, loaded from a local copy as the tap, style-checked the way
+          # cask.yml does.
+          SRC="$RUNNER_TEMP/tap-src"
+          git clone --quiet "$GITHUB_WORKSPACE" "$SRC"
+          git -C "$SRC" checkout --quiet -B main "$(git rev-parse HEAD)"
+          brew untap holzcloud/holzbar > /dev/null 2>&1 || true
+          brew tap holzcloud/holzbar "$SRC"
+          for CASK in "${CHANGED[@]}"; do
+            TOKEN=$(basename "$CASK" .rb)
+            brew trust --cask "holzcloud/holzbar/$TOKEN"
+            brew style --cask "holzcloud/holzbar/$TOKEN"
+          done
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: holzBar-casks
+          path: ${{ runner.temp }}/casks
+          retention-days: 7
+          if-no-files-found: error
+          overwrite: true
+
+  # Pushes the casks cask-check checked. main takes only pull requests with green checks;
+  # this job alone may push to it, with a deploy key, and it runs only the commands written
+  # here, git and ssh: no Homebrew, no code from the repository, and the key only in the
+  # last step.
+  cask:
+    name: Update the Homebrew cask
+    needs: [build, sign, cask-check]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The environment, which only v* tag runs may use, holds CASK_DEPLOY_KEY: the write
+    # deploy key that the main ruleset lets push. GITHUB_TOKEN cannot.
+    environment: release
+    permissions:
+      contents: read
+    env:
+      VERSION: ${{ needs.build.outputs.version }}
+      ZIP: ${{ needs.sign.outputs.zip }}
+      SHA256: ${{ needs.sign.outputs.sha256 }}
+      GH_REPO: ${{ github.repository }}
+      LC_ALL: C
+    steps:
+      # main, not the tag, without any credential; the last step pushes through an ssh-agent.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      # The casks cask-check style-checked; only compared with, never copied.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: holzBar-casks
+          path: ${{ runner.temp }}/checked
+
+      # The cask moves only to the zip that was signed above, and only forward (next step).
+      - name: Check the published zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)[0-9]+)?$ ]] || [[ ! "$SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::The version or the checksum from the sign job is malformed."
+            exit 1
+          fi
+          DIGEST=$(gh release view "v$VERSION" --json assets --jq '.assets[] | select(.name == env.ZIP) | .digest')
+          if [ "$DIGEST" != "sha256:$SHA256" ]; then
+            echo "::error::The published $ZIP has digest '$DIGEST', not sha256:$SHA256."
+            exit 1
+          fi
+
+      # The same edit as in cask-check, on the newest main, pushed only when each changed
+      # cask is byte for byte the one cask-check style-checked. If main moved in between,
+      # the edit is made again on the new main, so no merge conflict can occur.
+      - name: Update the cask on main
+        env:
+          CASK_DEPLOY_KEY: ${{ secrets.CASK_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$CASK_DEPLOY_KEY" ]; then
+            echo "::error::CASK_DEPLOY_KEY is not set in the environment release."
+            exit 1
+          fi
+          # The key lives only in this step's ssh-agent, never in a file or in .git/config,
+          # and the agent ends with the step. GitHub's published ed25519 host key
+          # (api.github.com/meta), so nothing is trusted on first use.
+          KNOWN_HOSTS="$RUNNER_TEMP/known_hosts"
+          printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$KNOWN_HOSTS"
+          eval "$(ssh-agent -s)" > /dev/null
+          trap 'ssh-agent -k > /dev/null 2>&1 || true' EXIT
+          ssh-add -q - <<< "$CASK_DEPLOY_KEY"
+          unset CASK_DEPLOY_KEY
+          export GIT_SSH_COMMAND="ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=\"$KNOWN_HOSTS\""
+          git remote set-url origin "git@github.com:$GH_REPO.git"
+          CHECKED="$RUNNER_TEMP/checked"
+          # In path order, which is the order git diff lists them in.
+          if [[ "$VERSION" == *-* ]]; then
+            TARGETS=(Casks/holzbar@beta.rb)
+          else
+            TARGETS=(Casks/holzbar.rb Casks/holzbar@beta.rb)
+          fi
+          for CASK in "${TARGETS[@]}"; do
+            if [ ! -f "$CASK" ]; then
+              echo "::error::$CASK does not exist on main. The pull request of a plain release adds it first (the stable cask starts with 2.0.0)."
+              exit 1
+            fi
+          done
+          # The same key as in cask-check.
+          version_key() {
+            [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-(alpha|beta)([0-9]+))?$ ]] || return 1
+            local STAGE=3
+            case "${BASH_REMATCH[5]}" in alpha) STAGE=1 ;; beta) STAGE=2 ;; esac
+            printf '%06d.%06d.%06d.%d.%06d' "$((10#${BASH_REMATCH[1]}))" "$((10#${BASH_REMATCH[2]}))" \
+              "$((10#${BASH_REMATCH[3]}))" "$STAGE" "$((10#${BASH_REMATCH[6]:-0}))"
+          }
+          NEW_KEY=$(version_key "$VERSION")
+          for ATTEMPT in 1 2 3; do
+            git fetch --quiet origin main
+            git checkout --quiet -B main origin/main
+            CHANGED=()
+            NEWER=0
+            EXPECTED_NUMSTAT=""
+            for CASK in "${TARGETS[@]}"; do
+              if grep -qxF "  version \"$VERSION\"" "$CASK" && grep -qxF "  sha256 \"$SHA256\"" "$CASK"; then
+                echo "::notice::$CASK is already at $VERSION."
+                continue
+              fi
+              # A re-run of an older release must never move a cask back.
+              CURRENT=$(sed -n -E 's/^  version "(.*)"$/\1/p' "$CASK")
+              if ! CURRENT_KEY=$(version_key "$CURRENT"); then
+                echo "::error::$CASK on main has no version line this job can read."
+                exit 1
+              fi
+              if [[ ! "$CURRENT_KEY" < "$NEW_KEY" ]]; then
+                echo "::warning::$CASK is at $CURRENT, which is not older than $VERSION; it stays as it is."
+                NEWER=1
+                continue
+              fi
+              sed -E \
+                -e "s/^  version \".*\"/  version \"$VERSION\"/" \
+                -e "s/^  sha256 .*/  sha256 \"$SHA256\"/" \
+                "$CASK" > "$RUNNER_TEMP/cask.rb"
+              cat "$RUNNER_TEMP/cask.rb" > "$CASK"
+              CHANGED+=("$CASK")
+              EXPECTED_NUMSTAT+=$(printf '2\t2\t%s' "$CASK")$'\n'
+            done
+            if [ "${#CHANGED[@]}" -eq 0 ]; then
+              if [ "$NEWER" -eq 1 ]; then
+                echo "::error::No cask is older than $VERSION; the casks stay as they are."
+                exit 1
+              fi
+              echo "==> Every cask is already at $VERSION."
+              exit 0
+            fi
+            NUMSTAT=$(git diff --numstat)
+            # git diff lists every changed tracked file: exactly two lines of each changed cask, nothing else.
+            if [ "$NUMSTAT" != "${EXPECTED_NUMSTAT%$'\n'}" ]; then
+              git diff
+              echo "::error::The cask update must change exactly the version and the sha256 line of ${CHANGED[*]}."
+              exit 1
+            fi
+            # Exactly what Homebrew style-checked, or nothing.
+            for CASK in "${CHANGED[@]}"; do
+              if ! cmp -s "$CASK" "$CHECKED/$(basename "$CASK")"; then
+                echo "::error::$CASK on the newest main is not the cask \"Check the Homebrew cask update\" style-checked; re-run that job, and this one runs again after it."
+                exit 1
+              fi
+            done
+            git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qam "holzbar $VERSION"
+            if git push origin HEAD:main; then
+              echo "==> ${CHANGED[*]} moved to $VERSION on main."
+              exit 0
+            fi
+            sleep $((15 * ATTEMPT))
+          done
+          echo "::error::Could not push the cask update to main after three attempts."
+          exit 1

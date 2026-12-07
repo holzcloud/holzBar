@@ -1,0 +1,20 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Lines that start a process or name a script interpreter, which privacy-check.py processes
+# allows, as `<path>: <token>`. A hit is allowed when its file equals <path> and the line
+# contains <token>. Only three files may start a process, one more may name osascript and one
+# may name perl.
+#
+# The permission reset runs /usr/bin/tccutil to reset holzBar's own grants.
+holzBar/Permissions/Permission.swift: Process()
+# The script runner starts the one file the user approved, configured only from the launch
+# plan (no shell, no arguments, a fixed environment); see SECURITY.md, T-20 and T-21.
+holzBar/MenuBar/Automation/ScriptRunner.swift: Process()
+# The launch plan names /usr/bin/osascript to run an AppleScript file with its own path.
+holzBar/Core/ScriptLaunch.swift: "/usr/bin/osascript"
+# Now Playing, Read all apps (SECURITY.md, "Private macOS interfaces only by exception"): the bridge starts Apple's
+# /usr/bin/perl, which loads holzBar's own helper framework, and only while the hub is open.
+# It sets no shell, a fixed environment and no input, configured only from the launch plan.
+holzBar/MenuBar/NotchHub/NowPlaying/MediaRemoteBridge.swift: Process()
+holzBar/MenuBar/NotchHub/NowPlaying/MediaRemoteBridge.swift: "/usr/bin/perl"

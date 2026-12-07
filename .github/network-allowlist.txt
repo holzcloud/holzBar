@@ -1,0 +1,11 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+#
+# Lines of networking API that privacy-check.py network allows, as `<path>: <token>`.
+# A hit is allowed when its file equals <path> and the line contains <token>.
+#
+# NWPathMonitor only observes whether a network path exists (for the "Reveal when
+# offline" rule and the automation rules' network condition); it opens no connection and
+# sends nothing.
+holzBar/MenuBar/Automation/AutomationManager.swift: import Network
+holzBar/MenuBar/Automation/AutomationManager.swift: NWPathMonitor

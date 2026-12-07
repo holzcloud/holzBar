@@ -1,0 +1,122 @@
+# SPDX-FileCopyrightText: 2026 holzcloud
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: Select Xcode and Swift
+description: >-
+  Selects the pinned Xcode version (its SDK and tools) and installs the pinned
+  Swift release toolchain from swift.org, which then compiles everything:
+  xcodebuild, swift test and xcrun honor the exported TOOLCHAINS. It fails if
+  the runner does not have that Xcode, or if the toolchain cannot be
+  downloaded, verified or run. It never falls back to another Xcode or Swift.
+inputs:
+  version:
+    description: >-
+      The Xcode version to select. It must be installed as
+      /Applications/Xcode_VERSION.app. Xcode 27 is on the xcode-27 runner
+      image; 27.2 (build 27B52) is its newest stable release, and the Swift
+      toolchain pinned below compiles everything.
+    default: "27.2"
+  swift-version:
+    description: >-
+      The Swift release to install from swift.org, exactly as swift.org names
+      it (https://www.swift.org/api/v1/install/releases.json, "name"), such as
+      6.4.3. Bumping it means updating swift-sha256 too.
+    default: "6.4.3"
+  swift-sha256:
+    description: >-
+      The SHA-256 of swift-SWIFT_VERSION-RELEASE-osx.pkg. swift.org publishes
+      no checksum for the macOS package, so it is pinned here on top of the
+      Developer ID signature check.
+    default: "ccbfc46b166625613286abfa63b6e974b5b6a7c2205e5bc9e52d09f6e051e859"
+runs:
+  using: composite
+  steps:
+    - name: Select Xcode
+      shell: bash
+      env:
+        XCODE_VERSION: ${{ inputs.version }}
+      run: |
+        XCODE_APP="/Applications/Xcode_${XCODE_VERSION}.app"
+        if [ ! -d "$XCODE_APP" ]; then
+          INSTALLED="$(ls -d /Applications/Xcode*.app 2>/dev/null | tr '\n' ' ' || true)"
+          echo "::error::Xcode $XCODE_VERSION is not installed on this runner (expected $XCODE_APP). Installed: ${INSTALLED:-none}"
+          exit 1
+        fi
+        sudo xcode-select -s "$XCODE_APP"
+        # Read the whole output: piping xcodebuild into head makes it crash
+        # with a broken pipe.
+        VERSION_OUTPUT="$(xcodebuild -version)"
+        ACTUAL="${VERSION_OUTPUT%%$'\n'*}"
+        # Xcode_26.3.0.app reports itself as "Xcode 26.3".
+        if [ "$ACTUAL" != "Xcode $XCODE_VERSION" ] && [ "$ACTUAL" != "Xcode ${XCODE_VERSION%.0}" ]; then
+          echo "::error::Selected $XCODE_APP reports '$ACTUAL', expected 'Xcode $XCODE_VERSION'"
+          exit 1
+        fi
+        echo "$VERSION_OUTPUT"
+        echo "==> Xcode's own Swift (not used for the build)"
+        xcrun swift --version
+
+    # The swift.org release toolchain, installed for the runner user only
+    # (~/Library/Developer/Toolchains, no sudo). Xcode keeps providing the SDK
+    # and the build system.
+    - name: Install the Swift toolchain
+      shell: bash
+      env:
+        SWIFT_VERSION: ${{ inputs.swift-version }}
+        SWIFT_SHA256: ${{ inputs.swift-sha256 }}
+      run: |
+        set -euo pipefail
+        TAG="swift-${SWIFT_VERSION}-RELEASE"
+        URL="https://download.swift.org/swift-${SWIFT_VERSION}-release/xcode/${TAG}/${TAG}-osx.pkg"
+        PKG="$RUNNER_TEMP/${TAG}-osx.pkg"
+        echo "==> Downloading $URL"
+        if ! curl --fail --silent --show-error --location --retry 3 --output "$PKG" "$URL"; then
+          echo "::error::Could not download the Swift $SWIFT_VERSION toolchain from $URL"
+          exit 1
+        fi
+        ACTUAL_SHA256="$(shasum -a 256 "$PKG" | cut -d' ' -f1)"
+        if [ "$ACTUAL_SHA256" != "$SWIFT_SHA256" ]; then
+          echo "::error::$TAG-osx.pkg has SHA-256 $ACTUAL_SHA256, expected $SWIFT_SHA256"
+          exit 1
+        fi
+        echo "==> SHA-256 $ACTUAL_SHA256"
+        # The package must carry a valid Developer ID Installer signature
+        # issued by Apple; pkgutil exits non-zero for a missing or broken one.
+        if ! SIGNATURE="$(pkgutil --check-signature "$PKG")"; then
+          echo "$SIGNATURE"
+          echo "::error::$TAG-osx.pkg is not validly signed"
+          exit 1
+        fi
+        echo "$SIGNATURE"
+        if ! grep -q "Status: signed by a developer certificate issued by Apple for distribution" <<< "$SIGNATURE" \
+          || ! grep -q "Developer ID Installer: Swift Open Source" <<< "$SIGNATURE"; then
+          echo "::error::$TAG-osx.pkg is not signed with swift.org's Developer ID Installer certificate"
+          exit 1
+        fi
+        installer -pkg "$PKG" -target CurrentUserHomeDirectory
+        rm -f "$PKG"
+        TOOLCHAIN="$HOME/Library/Developer/Toolchains/${TAG}.xctoolchain"
+        if [ ! -f "$TOOLCHAIN/Info.plist" ]; then
+          echo "::error::The installer did not create $TOOLCHAIN"
+          ls -la "$HOME/Library/Developer/Toolchains" || true
+          exit 1
+        fi
+        TOOLCHAIN_ID="$(plutil -extract CFBundleIdentifier raw -o - "$TOOLCHAIN/Info.plist")"
+        echo "==> $TOOLCHAIN ($TOOLCHAIN_ID)"
+        # Every later step of the job (xcodebuild, swift test, xcrun) uses it.
+        echo "TOOLCHAINS=$TOOLCHAIN_ID" >> "$GITHUB_ENV"
+        echo "HOLZBAR_SWIFT_TOOLCHAIN=$TOOLCHAIN" >> "$GITHUB_ENV"
+        SWIFTC="$(TOOLCHAINS="$TOOLCHAIN_ID" xcrun --find swiftc)"
+        if [[ "$SWIFTC" != "$TOOLCHAIN/"* ]]; then
+          echo "::error::xcrun resolves swiftc to $SWIFTC, not to $TOOLCHAIN"
+          exit 1
+        fi
+        # The exact Swift compiler that builds and tests holzBar.
+        echo "==> The Swift compiler that builds and tests holzBar"
+        VERSION_OUTPUT="$(xcrun --toolchain "$TOOLCHAIN_ID" swift --version 2>&1)"
+        echo "$VERSION_OUTPUT"
+        EXPECTED="${SWIFT_VERSION%.0}"
+        if ! grep -qE "Swift version ${EXPECTED//./\\.}([^0-9.]|\.0|$)" <<< "$VERSION_OUTPUT"; then
+          echo "::error::The installed toolchain is not Swift $SWIFT_VERSION"
+          exit 1
+        fi
