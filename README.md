@@ -22,7 +22,7 @@ An alternative to Bartender and Hidden Bar.
 
 **A new start:** holzBar's history begins with version 2.0.0. The code was reviewed in full, parts were rewritten in a documented clean-room process, and every file now names its copyright and license.
 
-[Website](https://holzcloud.ch/holzbar) · [Install](#install) · [Features](docs/features.md) · [Privacy](docs/privacy-and-permissions.md) · [Credits](#credits)
+[Website](https://holzcloud.ch/holzbar) · [Install](#install) · [Features](docs/features.md) · [Privacy](docs/privacy-and-permissions.md) · [Discussions](https://github.com/holzcloud/holzBar/discussions) · [Credits](#credits)
 
 </div>
 
