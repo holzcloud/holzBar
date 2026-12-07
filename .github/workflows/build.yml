@@ -367,6 +367,26 @@ jobs:
           fi
           echo "==> The former name appears nowhere."
 
+  # No maintainer-only file or reference is committed, and every commit of a pull request is
+  # signed off (CONTRIBUTING.md). Runs locally too: python3 .github/scripts/repository-check.py files
+  repository:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Only public files and references
+        run: python3 .github/scripts/repository-check.py files
+
+      - name: Every commit is signed off
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/repository-check.py signoff "$BASE_SHA" "$HEAD_SHA"
+
   # Every file names its copyright holders and license (SPDX header, or REUSE.toml for
   # files that cannot carry comments), and every license named has its text in LICENSES/.
   # Runs locally too: python3 .github/scripts/spdx-check.py
@@ -483,7 +503,7 @@ jobs:
   # when the macOS jobs were skipped because only documentation changed.
   ci-ok:
     if: always()
-    needs: [changes, build, compat, compat-docs-macos-26, compat-docs-xcode-27, former-name, licenses, no-network, strings, workflows, test]
+    needs: [changes, build, compat, compat-docs-macos-26, compat-docs-xcode-27, former-name, repository, licenses, no-network, strings, workflows, test]
     runs-on: ubuntu-latest
     steps:
       - name: Check the results of all jobs
