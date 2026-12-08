@@ -341,18 +341,26 @@ Screenshots of holzBar in dark mode.
 <td width="50%" valign="top"><b>Hidden</b><br><img src="../Resources/Screenshots/menu-bar.png" alt="The right side of the menu bar with holzBar's dot; the hidden items are collapsed"></td>
 <td width="50%" valign="top"><b>holzBar Shelf</b><br><img src="../Resources/Screenshots/shelf.png" alt="The menu bar with the holzBar Shelf open below it, showing the hidden items"></td>
 </tr>
+<tr>
+<td width="50%" valign="top"><b>Menu — a right-click on holzBar's icon</b><br><img src="../Resources/Screenshots/menu.png" alt="holzBar's menu below its icon: holzBar Settings, Arrange Menu Bar, Search Menu Bar Items, Show Hidden Items, Profiles, Restart Menu Bar, Pause holzBar and Quit holzBar"></td>
+<td width="50%"></td>
+</tr>
 </table>
 
 ### Notch hub
 
 <table>
 <tr>
-<td width="50%" valign="top"><b>Overview — the state of every module at a glance</b><br><img src="../Resources/Screenshots/hub-overview.png" alt="The Overview of the notch hub: a card for the volume and brightness and a card for what is playing, with the round module buttons below"></td>
+<td width="50%" valign="top"><b>Overview — the state of every module at a glance</b><br><img src="../Resources/Screenshots/hub-overview.png" alt="The Overview of the notch hub: cards for the next event, the volume and brightness, the accessories and what is playing, with the round module buttons below"></td>
 <td width="50%" valign="top"><b>Timers — presets, a length, a time or a stopwatch</b><br><img src="../Resources/Screenshots/hub-timers.png" alt="The Timers module in the notch hub: presets from 1 minute to 1 hour, Length, Until and Stopwatch, a field for a length and a Start button"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Display controls — volume, brightness and external monitors</b><br><img src="../Resources/Screenshots/hub-display.png" alt="The Display controls module in the notch hub: the volume of the Mac's speakers, the brightness of the built-in display and an external monitor that can be controlled once External monitors is on in Settings, with the round module buttons below"></td>
 <td width="50%" valign="top"><b>File drop — files kept at the notch</b><br><img src="../Resources/Screenshots/hub-file-drop.png" alt="The File drop module in the notch hub: Drop files here, they stay until you drag them out or remove them, with the round module buttons below"></td>
+</tr>
+<tr>
+<td width="50%" valign="top"><b>Now Playing — what is playing, with its controls</b><br><img src="../Resources/Screenshots/hub-now-playing.png" alt="The Now Playing module in the notch hub: the title and artist of a video, the app that plays it, the playback position and the buttons to go back, pause and go forward"></td>
+<td width="50%"></td>
 </tr>
 </table>
 
@@ -361,10 +369,11 @@ Screenshots of holzBar in dark mode.
 <table>
 <tr>
 <td width="50%" valign="top"><b>Layout — every item in its section, by drag or keyboard</b><br><img src="../Resources/Screenshots/settings-layout.png" alt="holzBar settings, Layout pane: the Visible and Hidden sections as small menu bars with the real items, the Always Hidden switch, where new items go, Apply changes immediately, Command-drag and stand-ins"></td>
+<td width="50%" valign="top"><b>holzBar Shelf — style, layout and displays</b><br><img src="../Resources/Screenshots/settings-shelf.png" alt="holzBar settings, holzBar Shelf pane: the switch for the Shelf, the Attached and Floating styles, the Row, Grid and Column layouts, the displays that use it and the items covered by the notch"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>General — startup and the menu bar icon</b><br><img src="../Resources/Screenshots/settings-general.png" alt="holzBar settings, General pane: Launch at login, What's New after an update, the menu bar icon styles, the number of hidden items and the dot for the microphone or camera"></td>
-<td width="50%" valign="top"><b>Showing &amp; Hiding — click, hover, scroll, rehide</b><br><img src="../Resources/Screenshots/settings-showing-hiding.png" alt="holzBar settings, Showing & Hiding pane: show on click, hover or scroll, open hidden items in the menu bar, automatic rehide with the Smart strategy, Touch ID and the animation styles Instant, Smooth and Fade"></td>
+<td width="50%" valign="top"><b>Showing &amp; Hiding — click, hover, scroll, rehide</b><br><img src="../Resources/Screenshots/settings-showing-hiding.png" alt="holzBar settings, Showing & Hiding pane: show on click, hover or scroll, open hidden items in the menu bar, automatic rehide with the Smart strategy, a choice per display, Touch ID and the animation styles Instant, Smooth and Fade"></td>
 </tr>
 <tr>
 <td width="50%" valign="top"><b>Appearance — moods, shape, tint, shadow and border</b><br><img src="../Resources/Screenshots/settings-appearance.png" alt="holzBar settings, Appearance pane: moods, the menu bar shape, light and dark, tint, shadow and border"></td>
@@ -375,7 +384,7 @@ Screenshots of holzBar in dark mode.
 <td width="50%" valign="top"><b>Hotkeys — a shortcut for every frequent action</b><br><img src="../Resources/Screenshots/settings-hotkeys.png" alt="holzBar settings, Hotkeys pane: hotkeys to show items, find items, single items, profiles, modes and the Notch hub"></td>
 </tr>
 <tr>
-<td width="50%" valign="top"><b>Modules — every module with its own switch</b><br><img src="../Resources/Screenshots/settings-modules.png" alt="holzBar settings, Modules pane: Widgets, Drag in the Menu Bar, Apple Items and Notification Center from the clock, then the Notch hub and its modules, each with its own switch"></td>
-<td width="50%" valign="top"><b>Advanced — right-click, item spacing, backup and permissions</b><br><img src="../Resources/Screenshots/settings-advanced.png" alt="holzBar settings, Advanced pane: right-click on the empty menu bar, menu bar item spacing, back up settings and permissions"></td>
+<td width="50%" valign="top"><b>Modules — every module with its own switch</b><br><img src="../Resources/Screenshots/settings-modules.png" alt="holzBar settings, Modules pane: Widgets, Drag in the Menu Bar, Apple Items, Dock badges and Notification Center from the clock, then the Notch hub and its modules, each with its own switch"></td>
+<td width="50%" valign="top"><b>Advanced — menu bar, item spacing, backup and permissions</b><br><img src="../Resources/Screenshots/settings-advanced.png" alt="holzBar settings, Advanced pane: right-click on the empty menu bar, reopening Settings, restarting the menu bar or pausing holzBar, Live Activities, item spacing, backup and import of settings and the granted permissions"></td>
 </tr>
 </table>
