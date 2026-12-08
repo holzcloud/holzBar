@@ -150,8 +150,12 @@ final class MenuBarItemManager {
         titleChangingOwners = ItemIdentity.titleChangingOwners(
             learned: Set(Defaults.array(forKey: .titleChangingItemOwners) as? [String] ?? [])
         )
+        let firstReadSignpost = Signposts.begin("setup.firstRead")
         await cacheItemsRegardless()
+        Signposts.end(firstReadSignpost)
+        let restoreSignpost = Signposts.begin("setup.restore")
         await reconcileSections(trigger: .launch)
+        Signposts.end(restoreSignpost)
         configureObservers(with: appState)
     }
 

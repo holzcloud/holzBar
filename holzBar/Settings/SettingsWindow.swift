@@ -62,11 +62,15 @@ private final class SettingsWindowModel {
             appState.layoutUndo.settingsWindowDidAppear(undoManager)
         }
 
-        observations.append(window.observe(\.isVisible, options: [.initial, .new]) { [weak navigationState] window, _ in
+        observations.append(window.observe(\.isVisible, options: [.initial, .new]) { [weak navigationState, weak appState] window, _ in
             Task { @MainActor in
                 let isVisible = window.isVisible
                 if let navigationState, navigationState.isSettingsPresented != isVisible {
                     navigationState.isSettingsPresented = isVisible
+                }
+                if isVisible, let appState, let interval = appState.settingsSignpost {
+                    appState.settingsSignpost = nil
+                    Signposts.end(interval)
                 }
             }
         })

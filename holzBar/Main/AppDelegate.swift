@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let appState: AppState
 
     override init() {
+        let launchSignpost = Signposts.begin("launch")
         // Must be read before the migration: it writes its flag on every first run, and
         // nothing later tells a new install from an update of 1.0.0 (What's New).
         let isFreshInstall = MigrationManager.ownSettingsAreEmpty
@@ -32,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             Defaults.set(true, forKey: .cleanUpOffered)
         }
         let appState = AppState()
+        appState.launchSignpost = launchSignpost
         appState.isFreshInstall = isFreshInstall
         appState.didImportPreviousSettings = didImport
         AppState.current = appState
@@ -190,6 +192,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Opens the settings window and activates the app, or the permissions window while
     /// permissions are missing.
     @objc func openSettingsWindow() {
+        Signposts.event("settings.request")
         // Delay makes this more reliable for some reason.
         Task { [appState] in
             try? await Task.sleep(for: .milliseconds(100))

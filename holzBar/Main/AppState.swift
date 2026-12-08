@@ -396,6 +396,12 @@ final class AppState {
     /// Whether the setup finished: before, the settings and items are not loaded yet.
     @ObservationIgnored private(set) var isSetUp = false
 
+    /// The launch interval, begun by the app delegate and ended when the setup finished.
+    @ObservationIgnored var launchSignpost: Signposts.Interval?
+
+    /// The interval from a request for Settings until its window is visible.
+    @ObservationIgnored var settingsSignpost: Signposts.Interval?
+
     /// Whether the setup was started: before, also after the permissions were granted
     /// until the user continues, the stored settings are not loaded.
     @ObservationIgnored private var hasStartedSetup = false
@@ -404,21 +410,23 @@ final class AppState {
     @ObservationIgnored private lazy var setupTask = Task { @MainActor in
         permissions.stopAllChecks()
 
-        applyOSUpgrade()
-        settings.performSetup(with: self)
-        systemActivityMonitor.performSetup()
-        applicationMenuFrames.performSetup()
-        menuBarManager.performSetup(with: self)
+        Signposts.measure("setup.osUpgrade") { applyOSUpgrade() }
+        Signposts.measure("setup.settings") { settings.performSetup(with: self) }
+        Signposts.measure("setup.activityMonitor") { systemActivityMonitor.performSetup() }
+        Signposts.measure("setup.applicationMenuFrames") { applicationMenuFrames.performSetup() }
+        Signposts.measure("setup.menuBarManager") { menuBarManager.performSetup(with: self) }
 
         // The source-PID cache on macOS 26, the synthetic bounds on macOS 27.
+        let backendSignpost = Signposts.begin("setup.backend")
         await MenuBarBackends.current.performSetup()
+        Signposts.end(backendSignpost)
 
-        appearanceManager.performSetup(with: self)
-        hidEventManager.performSetup(with: self)
+        Signposts.measure("setup.appearance") { appearanceManager.performSetup(with: self) }
+        Signposts.measure("setup.hidEvents") { hidEventManager.performSetup(with: self) }
         if #available(macOS 27.0, *) {
             // Hiding does not need the item cache, and the first read of the items can
             // take seconds (measured 9 s), so it starts before the item manager's setup.
-            concealer27.performSetup(with: self)
+            Signposts.measure("setup.concealer") { concealer27.performSetup(with: self) }
             // With the switch on the question model is created here, so a question kept from
             // before the last quit waits again and no view has to create it; with the switch off
             // nothing is created.
@@ -429,38 +437,44 @@ final class AppState {
             mayStartAutomaticMove = true
             makeRoomModeDidChange()
         }
+        let itemManagerSignpost = Signposts.begin("setup.itemManager")
         await itemManager.performSetup(with: self)
-        imageCache.performSetup(with: self)
-        itemIconStore.performSetup(with: self)
-        profiles.performSetup(with: self)
-        snapshots.performSetup(with: self)
-        layoutEditor.performSetup(with: self)
-        layoutUndo.performSetup(with: self)
-        hiddenItemsLock.performSetup(with: self)
-        itemGroups.performSetup(with: self)
-        appleItems.performSetup(with: self)
-        dockBadges.performSetup(with: self)
-        spacers.performSetup()
-        systemMonitor.performSetup(with: self)
-        connectedDevices.performSetup(with: self)
-        systemAlerts.performSetup(with: self)
-        softwareDimmer.performSetup(with: self)
-        widgets.performSetup(with: self)
+        Signposts.end(itemManagerSignpost)
+        Signposts.measure("setup.imageCache") { imageCache.performSetup(with: self) }
+        Signposts.measure("setup.itemIconStore") { itemIconStore.performSetup(with: self) }
+        Signposts.measure("setup.profiles") { profiles.performSetup(with: self) }
+        Signposts.measure("setup.snapshots") { snapshots.performSetup(with: self) }
+        Signposts.measure("setup.layoutEditor") { layoutEditor.performSetup(with: self) }
+        Signposts.measure("setup.layoutUndo") { layoutUndo.performSetup(with: self) }
+        Signposts.measure("setup.hiddenItemsLock") { hiddenItemsLock.performSetup(with: self) }
+        Signposts.measure("setup.itemGroups") { itemGroups.performSetup(with: self) }
+        Signposts.measure("setup.appleItems") { appleItems.performSetup(with: self) }
+        Signposts.measure("setup.dockBadges") { dockBadges.performSetup(with: self) }
+        Signposts.measure("setup.spacers") { spacers.performSetup() }
+        Signposts.measure("setup.systemMonitor") { systemMonitor.performSetup(with: self) }
+        Signposts.measure("setup.connectedDevices") { connectedDevices.performSetup(with: self) }
+        Signposts.measure("setup.systemAlerts") { systemAlerts.performSetup(with: self) }
+        Signposts.measure("setup.softwareDimmer") { softwareDimmer.performSetup(with: self) }
+        Signposts.measure("setup.widgets") { widgets.performSetup(with: self) }
         if #available(macOS 27.0, *) {
             // The stand-ins of apps macOS hides anyway; after the item manager's setup.
-            standInItems27.performSetup()
+            Signposts.measure("setup.standIns") { standInItems27.performSetup() }
         }
-        notchHub.performSetup(with: self)
-        automation.performSetup(with: self)
-        usage.performSetup(with: self)
+        Signposts.measure("setup.notchHub") { notchHub.performSetup(with: self) }
+        Signposts.measure("setup.automation") { automation.performSetup(with: self) }
+        Signposts.measure("setup.usage") { usage.performSetup(with: self) }
         if #available(macOS 27.0, *) {
             // The dot on holzBar's icon while another app records.
-            captureActivityMonitor27.performSetup(with: self)
+            Signposts.measure("setup.captureMonitor") { captureActivityMonitor27.performSetup(with: self) }
         }
-        itemChangeWatcher.performSetup(with: self)
+        Signposts.measure("setup.itemChangeWatcher") { itemChangeWatcher.performSetup(with: self) }
 
-        configureObservers()
+        Signposts.measure("setup.observers") { configureObservers() }
         isSetUp = true
+        if let interval = launchSignpost {
+            launchSignpost = nil
+            Signposts.end(interval)
+        }
         Task {
             await OnboardingOffer.offerIfPending(appState: self)
         }
@@ -691,6 +705,10 @@ final class AppState {
 
     /// Opens the window with the given identifier.
     func openWindow(_ id: HolzBarWindowIdentifier) {
+        // A queued request comes here a second time, which must not restart the interval.
+        if id == .settings, !navigationState.isSettingsPresented, settingsSignpost == nil {
+            settingsSignpost = Signposts.begin("settings.open")
+        }
         // Async prevents conflicts with SwiftUI.
         Task {
             guard let action = self.openWindowAction else {
