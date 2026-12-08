@@ -165,6 +165,7 @@ nonisolated enum MenuBarItemProvider27 {
                 }
                 if let fresh {
                     logger.debug("Item scan: answered from the read just finished")
+                    Signposts.event("itemScan.reused")
                     continuation.resume(returning: fresh)
                     return
                 }
@@ -349,7 +350,10 @@ nonisolated enum MenuBarItemProvider27 {
         // the stutter of that animation.
         let started = ProcessInfo.processInfo.systemUptime
         logger.debug("Item scan: started")
+        // A read that is repeated begins a second interval inside the first one.
+        let scanSignpost = Signposts.begin("itemScan", runningApplications.count)
         defer {
+            Signposts.end(scanSignpost)
             let milliseconds = (ProcessInfo.processInfo.systemUptime - started) * 1000
             logger.debug("Item scan: took \(milliseconds, privacy: .public) ms")
         }
@@ -390,10 +394,12 @@ nonisolated enum MenuBarItemProvider27 {
             } else {
                 continue
             }
+            let processSignpost = Signposts.begin("itemScan.process", Int(pid))
             let application = AXUIElementCreateApplication(pid)
             AXUIElementSetMessagingTimeout(application, timeout)
             var barValue: CFTypeRef?
             let result = AXUIElementCopyAttributeValue(application, kAXExtrasMenuBarAttribute as CFString, &barValue)
+            defer { Signposts.end(processSignpost, Int(result.rawValue)) }
             if pid != ownPID {
                 let timedOut = result == .cannotComplete
                 // Only a timeout asks whether the process is young; the path test is not run

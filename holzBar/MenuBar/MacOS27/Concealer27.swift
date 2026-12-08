@@ -701,17 +701,22 @@ final class Concealer27 {
         let generation = stateGeneration
         let previous = applyTask
         let sequence = applyLedger.queue()
-        let task = Task { [weak self, controller, logger] in
+        let concealedCount = concealed.count
+        let task = Task { [weak self, controller, logger, concealedCount] in
             await previous?.value
+            // Begun after the wait, so it times this change and not the ones queued before it.
+            let applySignpost = Signposts.begin("concealment.apply", concealedCount)
             do {
                 if renewing {
                     try await controller.renew(target: target, running: running)
                 } else {
                     try await controller.apply(target: target, running: running)
                 }
+                Signposts.end(applySignpost, 1)
                 self?.failedApplies = 0
                 self?.applyFinished(sequence, succeeded: true)
             } catch {
+                Signposts.end(applySignpost, 0)
                 logger.error("Could not apply concealment: \(error, privacy: .private)")
                 self?.applyDidFail(generation: generation)
                 self?.applyFinished(sequence, succeeded: false)
