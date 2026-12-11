@@ -222,6 +222,10 @@ final class HolzBarShelfPanel: NSPanel {
         guard let appState else {
             return false
         }
+        // The Shelf on screen and its refreshed pictures are timed apart: the refresh can
+        // outlast the opening.
+        let shelfSignpost = Signposts.begin("shelf.show")
+        let picturesSignpost = Signposts.begin("shelf.pictures")
 
         showGeneration += 1
         let generation = showGeneration
@@ -249,6 +253,7 @@ final class HolzBarShelfPanel: NSPanel {
                 // decides on a state older than its opening.
                 await appState.concealer27.refreshNativeOverflow()
                 await appState.imageCache.updateCache()
+                Signposts.end(picturesSignpost)
             }
         } else {
             // The refresh is its own task, so a timeout ends only the wait: the refresh still
@@ -259,6 +264,7 @@ final class HolzBarShelfPanel: NSPanel {
                     await appState.concealer27.refreshNativeOverflow()
                 }
                 await appState.imageCache.updateCache()
+                Signposts.end(picturesSignpost)
             }
             let cacheTask = Task(timeout: .seconds(1)) {
                 await refresh.value
@@ -276,6 +282,7 @@ final class HolzBarShelfPanel: NSPanel {
         // A close (or another show) while the caches updated wins: ordering the panel
         // front now would leave it on screen with no section, which nothing can dismiss.
         guard generation == showGeneration, currentSection == section else {
+            Signposts.end(shelfSignpost, -1)
             return false
         }
 
@@ -315,6 +322,11 @@ final class HolzBarShelfPanel: NSPanel {
         }
 
         fadeIn(appState: appState)
+        // Ends with the number of the section's items that have no picture yet.
+        Signposts.end(
+            shelfSignpost,
+            appState.itemManager.itemCache[section].filter { appState.imageCache.images[$0.tag] == nil }.count
+        )
         if acceptsKeyboard {
             makeKey()
         }

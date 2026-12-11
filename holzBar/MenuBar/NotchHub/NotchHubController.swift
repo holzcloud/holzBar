@@ -465,6 +465,7 @@ final class NotchHubController: HubHost {
             logger.debug("The Notch hub stays closed: \(reason.rawValue, privacy: .public)")
             return
         }
+        let hubSignpost = Signposts.begin("hub.open")
         let display = self.display(of: screen)
         guard
             NotchHubGeometry.island(
@@ -475,6 +476,7 @@ final class NotchHubController: HubHost {
             let seed = NotchHubGeometry.seed(display: display)
         else {
             logger.debug("The Notch hub has no layout for this screen")
+            Signposts.end(hubSignpost, 0)
             return
         }
         // What is in front is decided now, from what the modules hold in memory and before the
@@ -504,6 +506,7 @@ final class NotchHubController: HubHost {
             )
         else {
             model.endOpening()
+            Signposts.end(hubSignpost, 0)
             return
         }
         // The live state and the hub are one panel: the hub grows out of the live shape, which
@@ -581,7 +584,10 @@ final class NotchHubController: HubHost {
             startLateDecision(openedAt: openedAt)
         }
         startOpenObservers()
-        notifyRuntimes(isOpen: true)
+        Signposts.measure("hub.runtimes") {
+            notifyRuntimes(isOpen: true)
+        }
+        Signposts.end(hubSignpost, 1)
         logger.debug("The Notch hub opened on display \(screen.displayID, privacy: .public)")
     }
 
@@ -728,6 +734,9 @@ final class NotchHubController: HubHost {
     private func islandAnimationFinished(_ generation: Int) {
         guard send(.animationFinished(generation: generation)) else {
             return
+        }
+        if phase.isOpen {
+            Signposts.event("hub.settled")
         }
         if !phase.isOpen {
             // The hub has closed: what the opening had in front is over.
