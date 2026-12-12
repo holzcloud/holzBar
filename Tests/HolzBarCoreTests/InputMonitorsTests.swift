@@ -80,12 +80,66 @@ struct InputMonitorsTests {
 
         settings.showAllSectionsOnUserDrag = true
         let onDrag = InputMonitors.needed(for: settings)
-        #expect(onDrag.isSuperset(of: [.mouseDragged, .mouseUp]))
+        #expect(onDrag.isSuperset(of: [.mouseUp, .modifierFlags]))
+        #expect(!onDrag.contains(.mouseDragged))
 
+        settings.commandHeld = true
+        #expect(InputMonitors.needed(for: settings).contains(.mouseDragged))
+        settings.commandHeld = false
+        settings.menuBarItemDragUnderway = true
+        #expect(InputMonitors.needed(for: settings).contains(.mouseDragged))
+    }
+
+    @Test("Default settings watch drags only while Command is held")
+    func defaultSettingsWatchDragsOnlyWhileCommandIsHeld() {
+        let released = InputMonitors.needed(for: Self.defaults)
+        #expect(released.isSuperset(of: [.mouseUp, .modifierFlags]))
+        #expect(!released.contains(.mouseDragged))
+
+        var settings = Self.defaults
+        settings.commandHeld = true
+        #expect(InputMonitors.needed(for: settings) == released.union([.mouseDragged]))
+    }
+
+    @Test("A menu bar item drag keeps its monitors after Command was released")
+    func itemDragKeepsItsMonitorsWithoutCommand() {
+        var settings = Self.defaults
+        settings.menuBarItemDragUnderway = true
+        let needed = InputMonitors.needed(for: settings)
+        #expect(needed.isSuperset(of: [.mouseDragged, .mouseUp]))
+    }
+
+    @Test("A custom appearance alone watches drags like the drag setting")
+    func customAppearanceWatchesDragsLikeTheDragSetting() {
+        var settings = InputMonitors.Settings(hasCustomAppearance: true)
+        #expect(InputMonitors.needed(for: settings) == [.mouseUp, .modifierFlags])
+        settings.commandHeld = true
+        #expect(InputMonitors.needed(for: settings) == [.mouseUp, .modifierFlags, .mouseDragged])
+        settings.commandHeld = false
+        settings.menuBarItemDragUnderway = true
+        #expect(InputMonitors.needed(for: settings) == [.mouseUp, .modifierFlags, .mouseDragged])
+    }
+
+    @Test("Drag in the Menu Bar watches drags without Command")
+    func dragInTheMenuBarWatchesDragsWithoutCommand() {
+        var settings = Self.defaults
+        settings.dragsWithoutCommand = true
+        #expect(!settings.commandHeld)
+        #expect(InputMonitors.needed(for: settings).isSuperset(of: [.mouseDragged, .mouseUp, .modifierFlags]))
+    }
+
+    @Test("Without a drag feature no drag monitor runs")
+    func withoutADragFeatureNoDragMonitorRuns() {
+        var settings = Self.defaults
         settings.showAllSectionsOnUserDrag = false
-        settings.hasCustomAppearance = true
-        let appearance = InputMonitors.needed(for: settings)
-        #expect(appearance.isSuperset(of: [.mouseDragged, .mouseUp]))
+        settings.hasCustomAppearance = false
+        settings.commandHeld = true
+        settings.menuBarItemDragUnderway = true
+        settings.dragsWithoutCommand = true
+        let needed = InputMonitors.needed(for: settings)
+        #expect(!needed.contains(.mouseDragged))
+        #expect(!needed.contains(.mouseUp))
+        #expect(!needed.contains(.modifierFlags))
     }
 
     @Test("Saving the user's arrangement needs only the mouse-up monitor")
@@ -152,7 +206,7 @@ struct InputMonitorsTests {
         var defaults = Self.defaults
         defaults.setsSectionOnCommandDrag = true
         defaults.commandHeld = true
-        #expect(InputMonitors.needed(for: defaults) == without.union([.modifierFlags, .mouseDown, .mouseUp]))
+        #expect(InputMonitors.needed(for: defaults) == without.union([.modifierFlags, .mouseDown, .mouseUp, .mouseDragged]))
     }
 
     @Test("The default settings need no monitor")

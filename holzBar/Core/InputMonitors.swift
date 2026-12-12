@@ -32,8 +32,8 @@ nonisolated enum InputMonitors {
         /// Left mouse-down, dragged and up as an active tap: a plain drag of an app's menu bar
         /// item moves it (Drag in the Menu Bar, macOS 26 and later).
         case menuBarDrag
-        /// Modifier-key changes: tells when ⌘ Command goes down or up, so the mouse-down and
-        /// mouse-up monitors of a Command-drag run only while it can happen.
+        /// Modifier-key changes: tells when ⌘ Command goes down or up, so the mouse monitors of a
+        /// Command-drag run only while it can happen.
         case modifierFlags
     }
 
@@ -61,6 +61,9 @@ nonisolated enum InputMonitors {
         /// Whether a Command-press is armed and its mouse-up is still to come: the mouse-up monitor
         /// stays until it is handled, also when ⌘ Command was released mid-drag.
         var commandDragArmed = false
+        /// Whether a Command-drag of a menu bar item has started and its mouse-up is still to come:
+        /// the drag monitors stay until it ends, also when ⌘ Command was released mid-drag.
+        var menuBarItemDragUnderway = false
         /// Whether a custom menu bar appearance draws overlay panels, which fade while
         /// an item is dragged.
         var hasCustomAppearance = false
@@ -85,9 +88,17 @@ nonisolated enum InputMonitors {
         if settings.showOnClick || rehidesOnClick || settings.secondaryContextMenu || hoverPausesOnClick || settings.countsUsage {
             kinds.insert(.mouseDown)
         }
+        // An item moves only with ⌘ Command, so a drag without it reaches no handler: the drag
+        // monitor, which wakes holzBar for every drag event in the system, runs only while ⌘ Command
+        // is held or a Command-drag is under way. The Drag in the Menu Bar module replays drags with
+        // a Command flag that no key press announces, so with it on the monitor stays. The mouse-up
+        // and modifier-flags monitors, a few events each, run for the whole setting.
         if settings.showAllSectionsOnUserDrag || settings.hasCustomAppearance {
             kinds.insert(.mouseUp)
-            kinds.insert(.mouseDragged)
+            kinds.insert(.modifierFlags)
+            if settings.commandHeld || settings.menuBarItemDragUnderway || settings.dragsWithoutCommand {
+                kinds.insert(.mouseDragged)
+            }
         }
         // Only the mouse-up, one event per click: a Command-drag on the bar ends with it.
         if settings.savesUserArrangement {

@@ -77,7 +77,7 @@ final class HIDEventManager {
     @ObservationIgnored private var runningKinds = Set<InputMonitors.Kind>()
 
     /// The settings the running monitors were last evaluated for, so a change of the ⌘ Command
-    /// state or of the armed press re-decides without reading every setting again.
+    /// state, of the armed press or of an item drag re-decides without reading every setting again.
     @ObservationIgnored private var currentSettings: InputMonitors.Settings?
 
     /// Whether a Command-press is armed, as the monitors were last told.
@@ -113,6 +113,11 @@ final class HIDEventManager {
         }
         switch event.type {
         case .leftMouseDown:
+            // A press that carries ⌘ Command starts the drag monitor also when the change of the
+            // key was never announced.
+            if event.modifierFlags.contains(.command) {
+                commandKeyMayHaveChanged(isHeld: true)
+            }
             handleShowOnClick(appState: appState, screen: screen, clickTime: clickTime)
             handleSmartRehide(with: event, appState: appState, screen: screen)
             // A Command-drag of an app's item across holzBar's icon sets its section (macOS 27).
@@ -142,15 +147,15 @@ final class HIDEventManager {
         guard let self, isEnabled else {
             return event
         }
-        handleMenuBarItemDragStop()
-        handleArrangementEnd(with: event)
+        let dragSaved = handleMenuBarItemDragStop()
+        handleArrangementEnd(with: event, alreadySaved: dragSaved)
         appState?.commandDragReleased(event)
         commandDragArmedStateMayHaveChanged()
         return event
     }
 
     /// Monitor for modifier key changes, which runs only for a Command-drag. Its handler does
-    /// nothing but turn the Command-drag's two mouse monitors on or off.
+    /// nothing but turn the mouse monitors of a Command-drag on or off.
     @ObservationIgnored private(set) lazy var modifierFlagsMonitor = EventMonitor.universal(
         for: .flagsChanged
     ) { [weak self] event in
@@ -251,6 +256,7 @@ final class HIDEventManager {
             // Read here, not from events: ⌘ may be held already when the switch turns on or holzBar starts.
             commandHeld: NSEvent.modifierFlags.contains(.command),
             commandDragArmed: commandDragIsArmed,
+            menuBarItemDragUnderway: isDraggingMenuBarItem,
             hasCustomAppearance: appState.appearanceManager.needsOverlayPanels(for: appState.appearanceManager.configuration),
             dragsWithoutCommand: MenuBarDragController.isSupported && appState.modules.isEnabled(MenuBarDragController.moduleID),
             countsUsage: appState.usage.isEnabled
@@ -297,6 +303,15 @@ final class HIDEventManager {
         apply(settings)
     }
 
+    /// A Command-drag of a menu bar item started or ended: the drag monitor stays until the drop.
+    private func menuBarItemDragMayHaveChanged() {
+        guard var settings = currentSettings, settings.menuBarItemDragUnderway != isDraggingMenuBarItem else {
+            return
+        }
+        settings.menuBarItemDragUnderway = isDraggingMenuBarItem
+        apply(settings)
+    }
+
     /// Starts the monitors the settings need and stops the others.
     private func apply(_ settings: InputMonitors.Settings) {
         currentSettings = settings
@@ -335,6 +350,7 @@ final class HIDEventManager {
         // it showed collapses: no section stays marked shown.
         if !runningKinds.contains(.mouseUp), isDraggingMenuBarItem {
             isDraggingMenuBarItem = false
+            currentSettings?.menuBarItemDragUnderway = false
             collapseDragReveal()
         }
         if let systemItemClickBridge {
@@ -433,6 +449,9 @@ final class HIDEventManager {
     /// Runs once the bar has settled after the screen was locked, the Mac slept, the
     /// session was away or the displays changed, and when Accessibility is granted.
     func healthCheck() {
+        // A ⌘ Command released while the screen was locked was never announced, so the key is
+        // read again before the monitors that follow it are repaired.
+        commandKeyMayHaveChanged(isHeld: NSEvent.modifierFlags.contains(.command))
         var repaired = [String]()
         for kind in InputMonitors.Kind.allCases where runningKinds.contains(kind) {
             if monitor(for: kind).repair() {
@@ -639,14 +658,19 @@ extension HIDEventManager {
 
     // MARK: Handle Menu Bar Item Drag Stop
 
-    private func handleMenuBarItemDragStop() {
-        if isDraggingMenuBarItem {
-            isDraggingMenuBarItem = false
-            // The user arranged items on the bar: their sections are saved once the bar
-            // shows the result (see `SectionRestore.swift`).
-            appState?.itemManager.saveSectionsSoon()
-            endDragReveal()
+    /// Ends a Command-drag of a menu bar item and returns whether it saved the sections.
+    @discardableResult
+    private func handleMenuBarItemDragStop() -> Bool {
+        guard isDraggingMenuBarItem else {
+            return false
         }
+        isDraggingMenuBarItem = false
+        menuBarItemDragMayHaveChanged()
+        // The user arranged items on the bar: their sections are saved once the bar
+        // shows the result (see `SectionRestore.swift`).
+        appState?.itemManager.saveSectionsSoon()
+        endDragReveal()
+        return true
     }
 
     // MARK: Handle Command-Drag Reveal
@@ -709,12 +733,13 @@ extension HIDEventManager {
 
     // MARK: Handle Arrangement End
 
-    /// Notes the end of a Command-drag on the menu bar when the drag monitors do not run
-    /// (they run only for "Show all sections on drag" or a custom appearance), so the
-    /// sections the user arranged are saved before anything restores the old ones.
-    private func handleArrangementEnd(with event: NSEvent) {
+    /// Saves a Command-drag on the menu bar that the drag handler did not save (it saves only a
+    /// drag it saw start, and its monitor runs only for "Show all sections on drag" or a custom
+    /// appearance), so the sections the user arranged are saved before anything restores the old
+    /// ones.
+    private func handleArrangementEnd(with event: NSEvent, alreadySaved: Bool) {
         guard
-            !runningKinds.contains(.mouseDragged),
+            !alreadySaved,
             event.modifierFlags.contains(.command),
             let appState,
             let screen = bestScreen(appState: appState),
@@ -737,6 +762,7 @@ extension HIDEventManager {
         }
 
         isDraggingMenuBarItem = true
+        menuBarItemDragMayHaveChanged()
 
         // The drag shows every section only when nothing refuses a reveal now: the lock (no
         // Touch ID prompt in the middle of a drag) and a display set to Collapse. Otherwise it
