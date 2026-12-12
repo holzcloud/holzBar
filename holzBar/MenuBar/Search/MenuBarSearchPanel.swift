@@ -134,6 +134,10 @@ final class MenuBarSearchPanel: NSPanel {
         // Important that we set the navigation state before updating the cache.
         appState.navigationState.isSearchPresented = true
 
+        // The pictures already stored are in place before the view is built, after the lock
+        // above was asked.
+        appState.imageCache.showStoredImages(for: MenuBarSection.Name.allCases)
+
         appState.searchOpens.loadIfNeeded()
 
         // The selection starts at All and the facts at none, each time the panel opens.

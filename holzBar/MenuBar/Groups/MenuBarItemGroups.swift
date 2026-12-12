@@ -298,6 +298,8 @@ final class MenuBarItemGroups {
             popover.performClose(nil)
             return
         }
+        // The pictures already stored are in place before the view is built.
+        appState.imageCache.showStoredImages(for: MenuBarSection.Name.allCases)
         let view = MenuBarItemGroupPanel(
             group: group,
             imageCache: appState.imageCache,
