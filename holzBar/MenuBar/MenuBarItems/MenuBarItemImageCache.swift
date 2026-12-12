@@ -561,7 +561,12 @@ final class MenuBarItemImageCache {
             logger.debug("Skipping item image cache while the Mac is not in use")
             return
         }
-        defer { hasCaptured = true }
+        defer {
+            // Assigned once, so the views that read it are not redrawn with every pass.
+            if !hasCaptured {
+                hasCaptured = true
+            }
+        }
 
         if #available(macOS 27.0, *) {
             // There are no item windows to capture on macOS 27. See `ItemImageStore27`.
@@ -571,10 +576,15 @@ final class MenuBarItemImageCache {
             }
             // Passes can overlap; the cache is capturing until the last one ends.
             activeCaptures27 += 1
-            isCapturing = true
+            if !isCapturing {
+                isCapturing = true
+            }
             defer {
                 activeCaptures27 -= 1
-                isCapturing = activeCaptures27 > 0
+                let isStillCapturing = activeCaptures27 > 0
+                if isCapturing != isStillCapturing {
+                    isCapturing = isStillCapturing
+                }
             }
             let store = appState.itemImageStore27
             await store.captureActiveMenuBar(appState: appState)
@@ -586,7 +596,7 @@ final class MenuBarItemImageCache {
                 }
             }
             let currentTags = Set(appState.itemManager.itemCache.managedItems.map(\.tag))
-            images.merge(newImages) { (_, new) in new }
+            assignChangedImages(newImages)
             prune(keeping: currentTags)
             return
         }
@@ -651,6 +661,18 @@ final class MenuBarItemImageCache {
         let currentTags = Set(appState.itemManager.itemCache.managedItems.map(\.tag))
         images.merge(newImages) { (_, new) in new }
         prune(keeping: currentTags)
+    }
+
+    /// Writes into ``images`` only the entries that differ, so the views that show them are
+    /// redrawn only when a picture changed. Returns whether it wrote.
+    @discardableResult
+    private func assignChangedImages(_ newImages: [MenuBarItemTag: CapturedImage]) -> Bool {
+        let changed = newImages.filter { images[$0.key] != $0.value }
+        guard !changed.isEmpty else {
+            return false
+        }
+        images.merge(changed) { (_, new) in new }
+        return true
     }
 
     /// Drops the images of items that are no longer in the item cache.

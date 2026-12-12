@@ -72,6 +72,15 @@ final class ItemImageStore27 {
     private var glyphHashes = [String: Int]()
     private var photoSchedule = PhotoSchedule27()
 
+    /// Remembers the last clean pass, so a capture of an unchanged bar ends early.
+    private var passes = ItemImagePass27()
+
+    /// A captured strip on its way to the concurrent hash. The image is immutable and only
+    /// its pixels are read there.
+    nonisolated private struct Strip: @unchecked Sendable {
+        let image: CGImage
+    }
+
     /// The capture under way, so captures follow one another instead of overlapping.
     private var captureTask: Task<Void, Never>?
 
@@ -142,6 +151,7 @@ final class ItemImageStore27 {
 
     /// Drops every stored image, so they are captured again.
     private func discardImages() {
+        passes.forget()
         loaded.removeAll()
         index.removeAll()
         photoSchedule = PhotoSchedule27()
@@ -268,10 +278,29 @@ final class ItemImageStore27 {
             return
         }
         let (strip, scale) = captured
-        // Only items that sat still through the capture are stored. See `settledTags`.
         func frames(_ items: [MenuBarItem]) -> [String: CGRect] {
             Dictionary(items.map { ($0.tag.description, $0.bounds) }, uniquingKeysWith: { first, _ in first })
         }
+        // A bar that looks and stands as at the last clean pass would give the same pictures
+        // again, so the pass ends here: no second read, no tile work, nothing written.
+        let stripHash = await Self.stripHash(Strip(image: strip))
+        let fingerprint = stripHash.map { hash in
+            ItemImagePass27.Fingerprint(
+                stripHash: hash,
+                stripFrame: stripFrame,
+                scale: scale,
+                displayID: displayID,
+                generation: generation,
+                frames: frames(items.filter { $0.isOnScreen && !concealedPIDs.contains($0.ownerPID) }),
+                concealedPIDs: concealedPIDs
+            )
+        }
+        if let fingerprint, passes.isUnchanged(fingerprint) {
+            Signposts.event("itemImages.pass", -1)
+            logger.debug("Menu bar capture: the bar is unchanged")
+            return
+        }
+        // Only items that sat still through the capture are stored. See `settledTags`.
         let settled = ItemImages27.settledTags(before: frames(items), after: frames(await MenuBarItemProvider27.items()))
         // The images were discarded while this capture was under way, for an appearance switch:
         // its glyphs would be stored in the colour of the appearance before it.
@@ -351,6 +380,11 @@ final class ItemImageStore27 {
             logger.debug("Item images dropped for \(overlapping.count, privacy: .public) items drawn over one another")
         }
         writeIndex()
+        // A pass that left an item out runs again, even on a bar that looks the same.
+        if let fingerprint {
+            passes.finished(fingerprint, clean: skipped == 0)
+        }
+        Signposts.event("itemImages.pass", stored)
         logger.debug("Stored \(stored, privacy: .public) item images from display \(displayID, privacy: .public), skipped \(skipped, privacy: .public) that moved")
     }
 
@@ -481,8 +515,18 @@ final class ItemImageStore27 {
         NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     }
 
+    /// The hash of a captured strip's pixels, computed off the main actor; `nil` when they
+    /// cannot be read.
+    @concurrent
+    private nonisolated static func stripHash(_ strip: Strip) async -> UInt64? {
+        guard let data = pixels(of: strip.image) else {
+            return nil
+        }
+        return ItemImagePass27.pixelHash(pixels: data, width: strip.image.width, height: strip.image.height)
+    }
+
     /// The image's pixels, four bytes each, as the image rules expect them.
-    private static func pixels(of image: CGImage) -> [UInt8]? {
+    private nonisolated static func pixels(of image: CGImage) -> [UInt8]? {
         var data = [UInt8](repeating: 0, count: image.width * image.height * 4)
         let drawn = data.withUnsafeMutableBytes { buffer -> Bool in
             guard let context = CGContext(
@@ -618,6 +662,7 @@ final class ItemImageStore27 {
 
     /// Drops a stored tile, so its item is photographed again.
     private func forget(key: String) {
+        passes.forget()
         glyphHashes[key] = nil
         loaded[key] = nil
         guard let entry = index.removeValue(forKey: key) else {
