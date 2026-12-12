@@ -744,13 +744,13 @@ final class Concealer27 {
                 }
                 Signposts.end(applySignpost, 1)
                 self?.failedApplies = 0
-                self?.applyFinished(sequence, succeeded: true)
+                self?.applyFinished(sequence, succeeded: true, barMayHaveChanged: renewing || changed)
                 return renewing || changed
             } catch {
                 Signposts.end(applySignpost, 0)
                 logger.error("Could not apply concealment: \(error, privacy: .private)")
                 self?.applyDidFail(generation: generation)
-                self?.applyFinished(sequence, succeeded: false)
+                self?.applyFinished(sequence, succeeded: false, barMayHaveChanged: true)
                 return true
             }
         }
@@ -831,9 +831,12 @@ final class Concealer27 {
     }
 
     /// Records that an apply landed and answers whoever waited for it.
-    private func applyFinished(_ sequence: Int, succeeded: Bool) {
-        // The bar starts moving when the change lands, not when it was queued.
-        lastChangeAt = .now
+    private func applyFinished(_ sequence: Int, succeeded: Bool, barMayHaveChanged: Bool) {
+        // The bar starts moving when the change lands, not when it was queued. An apply that
+        // took and released no assertion moves nothing.
+        if barMayHaveChanged {
+            lastChangeAt = .now
+        }
         for waiter in applyLedger.finish(sequence, succeeded: succeeded) {
             waiter.resume(returning: succeeded)
         }
