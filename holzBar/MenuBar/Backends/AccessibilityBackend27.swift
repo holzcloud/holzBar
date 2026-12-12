@@ -84,6 +84,19 @@ final class AccessibilityBackend27: MenuBarBackend {
         await MenuBarItemProvider27.ownersChanged(pids)
     }
 
+    /// The whole bar is read only when the switch can have changed it (``ActivationReadCheck``).
+    func needsReadAfterActivation(appState: AppState) -> Bool {
+        let activeDisplayID = Bridging.getActiveMenuBarDisplayID()
+        let menuFrame = NSScreen.screens
+            .first { $0.displayID == activeDisplayID }
+            .flatMap { appState.applicationMenuFrames.frame(for: $0) }
+        return ActivationReadCheck.needsRead(
+            lastRead: MenuBarItemProvider27.activationSnapshot(),
+            activeDisplayID: activeDisplayID,
+            applicationMenuMaxX: menuFrame.map { Double($0.maxX) }
+        )
+    }
+
     /// Owners whose observer registration failed are tried again once their pause is over,
     /// also while the item list stays the same.
     func itemListRefreshSkipped() {

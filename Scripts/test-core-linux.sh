@@ -30,6 +30,7 @@ sources=(
   AccessoryLowBatteryGate
   AccessoryRefreshPolicy
   AccessoryTracker
+  ActivationReadCheck
   AgentRestartBreaker
   AlertNotificationPlan
   AlertRequestPlan
@@ -226,6 +227,7 @@ tests=(
   AccessoryLowBatteryGateTests
   AccessoryRefreshPolicyTests
   AccessoryTrackerTests
+  ActivationReadCheckTests
   AgentRestartBreakerTests
   AlertNotificationPlanTests
   AlertRequestPlanTests

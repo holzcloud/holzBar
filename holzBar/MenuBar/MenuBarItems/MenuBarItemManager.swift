@@ -141,6 +141,10 @@ final class MenuBarItemManager {
     /// backend asks for it.
     @ObservationIgnored private let activationDebouncer = Debouncer(delay: .milliseconds(1500))
 
+    /// The process of the last activated application, which the debounced read asks alone
+    /// when the switch cannot have changed the whole bar.
+    @ObservationIgnored private var lastActivatedPID: pid_t?
+
     /// The shared app state.
     @ObservationIgnored private(set) weak var appState: AppState?
 
@@ -235,18 +239,23 @@ final class MenuBarItemManager {
         }
 
         if backend.refreshesAfterApplicationActivation {
-            // Accessibility reports frames only for the active menu bar, so read the
-            // items again soon after it moves to another display.
+            // Accessibility reports frames only for the active menu bar, and a wide application
+            // menu crowds the bar, so the items are read again soon after such a switch. Any
+            // other switch can only have changed the activated app's items (an app may add its
+            // item as it comes to the front), so that app is asked alone, and the bar is read
+            // when its items differ (``ActivationReadCheck``).
             observerTasks.append(Task { [weak self] in
                 let center = NSWorkspace.shared.notificationCenter
-                for await _ in center.notifications(named: NSWorkspace.didActivateApplicationNotification) {
+                for await notification in center.notifications(named: NSWorkspace.didActivateApplicationNotification) {
+                    let application = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                    self?.lastActivatedPID = application?.processIdentifier
                     // The menu bar takes about a second to move (measured).
                     self?.activationDebouncer.schedule { [weak self] in
                         guard let self else {
                             return
                         }
                         Task {
-                            await self.cacheItemsIfNeeded()
+                            await self.readItemsAfterActivation()
                             // On another display the notch cover and the relayout for a roomier
                             // bar are worked out at once, not at the next concealment change.
                             if #available(macOS 27.0, *) {
@@ -292,6 +301,22 @@ final class MenuBarItemManager {
                     await self.readItemList(for: scope)
                 }
             }
+        }
+    }
+
+    /// Reads the items again after an application became active, as far as the switch can have
+    /// changed them: the whole bar when the backend says so or the activated app is unknown,
+    /// otherwise only when that app's items differ from the last full read.
+    private func readItemsAfterActivation() async {
+        if
+            let appState,
+            !backend.needsReadAfterActivation(appState: appState),
+            let pid = lastActivatedPID,
+            await !backend.ownersChanged([pid])
+        {
+            backend.itemListRefreshSkipped()
+        } else {
+            await cacheItemsIfNeeded()
         }
     }
 

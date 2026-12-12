@@ -64,6 +64,11 @@ protocol MenuBarBackend: AnyObject {
     /// backend that cannot tell answers `true`.
     func ownersChanged(_ pids: Set<pid_t>) async -> Bool
 
+    /// Whether the switch to another application can have changed the bar as a whole, so
+    /// that it has to be read again. Otherwise asking the activated app is enough. A backend
+    /// that cannot tell answers `true`.
+    func needsReadAfterActivation(appState: AppState) -> Bool
+
     /// Called when a refresh found the item list unchanged and did not rebuild the cache,
     /// so work that rides on the refreshes can run anyway.
     func itemListRefreshSkipped()
@@ -102,6 +107,8 @@ extension MenuBarBackend {
     var reordersItems: Bool { canMoveItems }
 
     func ownersChanged(_ pids: Set<pid_t>) async -> Bool { true }
+
+    func needsReadAfterActivation(appState: AppState) -> Bool { true }
 }
 
 /// A tap that `HIDEventManager` starts and stops with its other monitors.

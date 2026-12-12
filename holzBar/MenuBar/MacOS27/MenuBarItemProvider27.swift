@@ -132,6 +132,9 @@ nonisolated enum MenuBarItemProvider27 {
         var unseenChangePIDs = Set<pid_t>()
         var lastItems: [MenuBarItem]?
         var lastReadAt: TimeInterval = 0
+        /// The display with the active menu bar at the last full read and whether the overflow
+        /// control was on it, `nil` before the first one (``activationSnapshot()``).
+        var lastFullRead: (displayID: CGDirectDisplayID?, controlPresent: Bool)?
 
         /// Everything the edge of the items area is built from, besides the item cache.
         var itemsAreaInputs: ItemsAreaInputs27 {
@@ -218,6 +221,22 @@ nonisolated enum MenuBarItemProvider27 {
 
     /// How long a finished read stands in for the next one.
     private static let freshInterval: TimeInterval = 0.12
+
+    /// What the last full read held of the things an application switch can disturb, `nil`
+    /// before the first one (``ActivationReadCheck``).
+    static func activationSnapshot() -> ActivationReadCheck.LastRead? {
+        withState { state in
+            guard let read = state.lastFullRead else {
+                return nil
+            }
+            return ActivationReadCheck.LastRead(
+                displayID: read.displayID,
+                showedOverflowControl: read.controlPresent,
+                foldedCount: state.foldedMemory.folded.count,
+                itemsLeftEdge: read.displayID.flatMap { state.lastLeftEdges[$0] }.map { Double($0) }
+            )
+        }
+    }
 
     /// Returns the current frame of the item with the given synthetic identifier.
     ///
@@ -605,6 +624,7 @@ nonisolated enum MenuBarItemProvider27 {
             if let activeDisplayID, let leftEdge {
                 state.lastLeftEdges[activeDisplayID] = leftEdge
             }
+            state.lastFullRead = (activeDisplayID, controlPresent)
         }
         return items
     }
