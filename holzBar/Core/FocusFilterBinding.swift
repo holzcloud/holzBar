@@ -18,6 +18,34 @@ nonisolated struct FocusFilterBinding: Equatable, Sendable {
     /// The profile that was active before the filter applied its own.
     private(set) var previous: String?
 
+    /// What a call of the filter asks of the profiles.
+    struct Change: Equatable, Sendable {
+        /// The profile to apply, or `nil` for none.
+        var profile: String?
+        /// Whether the profile that waits to be applied is dropped.
+        var dropsWaiting = false
+    }
+
+    /// Records the call of the filter while a profile may still wait to be applied.
+    ///
+    /// The waiting profile is the one that is about to be the current one. When the Focus
+    /// ends while its own profile still waits, the wait is dropped, and only a profile
+    /// from before the Focus that is not the current one yet is applied in its place.
+    ///
+    /// - Parameters:
+    ///   - requested: The profile of the filter, or `nil` when its Focus turned off.
+    ///   - current: The profile that is applied now.
+    ///   - waiting: The profile that waits to be applied, or `nil` for none.
+    mutating func change(requested: String?, current: String?, waiting: String?) -> Change {
+        guard requested == nil, let waiting, waiting == applied else {
+            return Change(profile: profileToApply(requested: requested, current: waiting ?? current))
+        }
+        let before = previous
+        applied = nil
+        previous = nil
+        return Change(profile: before == current ? nil : before, dropsWaiting: true)
+    }
+
     /// Records the call of the filter and says which profile to apply, if any.
     ///
     /// - Parameters:

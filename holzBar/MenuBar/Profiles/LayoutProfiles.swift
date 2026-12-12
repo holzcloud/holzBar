@@ -41,8 +41,12 @@ final class LayoutProfiles {
     /// Receives the changes of the active Space.
     @ObservationIgnored private var spaceTask: Task<Void, Never>?
 
-    /// The apply that waits for its before hooks. A newer apply cancels it.
+    /// The apply that waits for the launch work or for its before hooks. A newer apply
+    /// cancels it.
     @ObservationIgnored private var pendingApply: Task<Void, Never>?
+
+    /// The name of the profile that waits for the launch work.
+    @ObservationIgnored private var pendingProfileName: String?
 
     /// Loads the stored profiles and notes the connected displays, without registering an
     /// observer: automation reads the current profile's name before the items are read.
@@ -288,10 +292,20 @@ final class LayoutProfiles {
     /// A Shortcut's Set Focus action can switch a Focus and so this filter, so the apply is one
     /// from outside holzBar: it runs no hooks and is no profile-change event.
     func focusFilterChanged(to name: String?) {
-        guard let target = focusBinding.profileToApply(requested: name, current: currentProfileName) else {
-            return
+        let change = focusBinding.change(requested: name, current: currentProfileName, waiting: pendingProfileName)
+        if change.dropsWaiting {
+            cancelPendingApply()
         }
-        apply(named: target, runsHooks: false)
+        if let target = change.profile {
+            apply(named: target, runsHooks: false)
+        }
+    }
+
+    /// Drops the apply that still waits, if any.
+    private func cancelPendingApply() {
+        pendingApply?.cancel()
+        pendingApply = nil
+        pendingProfileName = nil
     }
 
     /// Applies the given profile.
@@ -306,17 +320,18 @@ final class LayoutProfiles {
         guard let appState else {
             return
         }
-        pendingApply?.cancel()
-        pendingApply = nil
+        cancelPendingApply()
         // A profile moves items, which must not race the launch restore: one asked for during
         // the launch (a hotkey, a URL command, the menu) is applied once that ended.
         guard appState.itemManager.isLaunchWorkDone else {
+            pendingProfileName = profile.name
             pendingApply = Task { [weak self] in
                 await appState.itemManager.waitUntilLaunchWorkEnds()
                 guard !Task.isCancelled, let self else {
                     return
                 }
                 pendingApply = nil
+                pendingProfileName = nil
                 apply(profile, runsHooks: runsHooks, undoPlace: undoPlace)
             }
             return

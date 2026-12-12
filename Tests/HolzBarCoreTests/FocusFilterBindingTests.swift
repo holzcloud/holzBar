@@ -51,6 +51,52 @@ struct FocusFilterBindingTests {
         #expect(binding.profileToApply(requested: nil, current: "Sleep") == "Home")
     }
 
+    @Test("A Focus that ends while its profile waits drops it")
+    func endsWhileWaiting() {
+        var binding = FocusFilterBinding()
+        let start = binding.change(requested: "Work", current: "Home", waiting: nil)
+        #expect(start == FocusFilterBinding.Change(profile: "Work"))
+        let end = binding.change(requested: nil, current: "Home", waiting: "Work")
+        #expect(end == FocusFilterBinding.Change(dropsWaiting: true))
+        #expect(binding.applied == nil)
+        #expect(binding.previous == nil)
+    }
+
+    @Test("A Focus without a profile from before drops its waiting profile")
+    func endsWhileWaitingWithoutPrevious() {
+        var binding = FocusFilterBinding()
+        _ = binding.change(requested: "Work", current: nil, waiting: nil)
+        let end = binding.change(requested: nil, current: nil, waiting: "Work")
+        #expect(end == FocusFilterBinding.Change(dropsWaiting: true))
+    }
+
+    @Test("The profile that waited before the Focus comes back when the Focus ends")
+    func restoresTheWaitingProfileFromBefore() {
+        var binding = FocusFilterBinding()
+        _ = binding.change(requested: "Work", current: "Home", waiting: "Travel")
+        #expect(binding.previous == "Travel")
+        let end = binding.change(requested: nil, current: "Home", waiting: "Work")
+        #expect(end == FocusFilterBinding.Change(profile: "Travel", dropsWaiting: true))
+    }
+
+    @Test("A Focus asking for the current profile replaces the waiting one of the Focus before")
+    func focusReplacesWaitingFocus() {
+        var binding = FocusFilterBinding()
+        _ = binding.change(requested: "Work", current: "Home", waiting: nil)
+        let replacement = binding.change(requested: "Home", current: "Home", waiting: "Work")
+        #expect(replacement == FocusFilterBinding.Change(profile: "Home"))
+        let end = binding.change(requested: nil, current: "Home", waiting: "Home")
+        #expect(end == FocusFilterBinding.Change(dropsWaiting: true))
+    }
+
+    @Test("A profile the user asked for meanwhile still waits when the Focus ends")
+    func keepsTheWaitingProfileOfTheUser() {
+        var binding = FocusFilterBinding()
+        _ = binding.change(requested: "Work", current: "Home", waiting: nil)
+        let end = binding.change(requested: nil, current: "Home", waiting: "Travel")
+        #expect(end == FocusFilterBinding.Change())
+    }
+
     @Test("Nothing to go back to when no profile was applied before")
     func noPreviousProfile() {
         var binding = FocusFilterBinding()
