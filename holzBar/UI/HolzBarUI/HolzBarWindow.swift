@@ -43,17 +43,25 @@ struct HolzBarWindow<Content: View>: Scene {
             // dismisses holzBar's windows through them.
             appState.setWindowActions(open: openWindow, dismiss: dismissWindow)
 
-            // SwiftUI waits to create the underlying NSWindow until the scene
-            // is first presented. We may need a valid window reference before
-            // that point, so we open the window and immediately dismiss it.
+            // On macOS 15 and later the scene is suppressed at launch, and its
+            // window is built when it is first opened. The dismiss only closes a
+            // window that state restoration may have brought back.
+            //
+            // On macOS 14 each window's content dismisses itself the first time
+            // it appears (`windowSceneLegacy`), so a first opening would close
+            // at once. There the window is opened and dismissed once at launch.
             //
             // - Note: Both actions are called during the same run loop cycle,
             //   so the window isn't actually opened. They run after the
             //   current scene update: on macOS 14, calling them while SwiftUI
             //   updates the scene is a fatal exclusive access conflict.
             Task {
-                openWindow(id: id)
-                dismissWindow(id: id)
+                if #available(macOS 15.0, *) {
+                    dismissWindow(id: id)
+                } else {
+                    openWindow(id: id)
+                    dismissWindow(id: id)
+                }
             }
         }
     }
