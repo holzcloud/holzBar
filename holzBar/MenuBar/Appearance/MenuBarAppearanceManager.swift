@@ -402,6 +402,8 @@ final class MenuBarAppearanceManager {
     /// The panels are rebuilt when the screens changed or a panel found no menu bar;
     /// otherwise they are drawn again with a fresh wallpaper.
     func systemActivityDidSettle() {
+        // AppKit may have dropped the click monitor while the Mac slept.
+        mouseUpMonitor?.restart()
         guard needsOverlayPanels(for: configuration) else {
             return
         }
