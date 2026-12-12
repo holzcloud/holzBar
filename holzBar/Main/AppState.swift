@@ -451,6 +451,8 @@ final class AppState {
         // Automation reads the current profile's name; the profiles' observers, which may apply
         // a profile, wait for the restore.
         profiles.prepare(with: self)
+        // An undo recorded before the snapshots are set up reads the arrangement through them.
+        snapshots.prepare(with: self)
         Signposts.measure("setup.layoutEditor") { layoutEditor.performSetup(with: self) }
         Signposts.measure("setup.layoutUndo") { layoutUndo.performSetup(with: self) }
         // Before macOS 27 holzBar moves items, and a status item that appears while the launch

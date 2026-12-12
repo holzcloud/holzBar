@@ -30,7 +30,7 @@ final class LayoutSnapshots {
     /// The snapshots, newest first.
     private(set) var snapshots = [LayoutSnapshot]()
 
-    /// Whether the setup ran. Before it there is no arrangement to take.
+    /// Whether the setup ran. Before it no snapshot is taken.
     private(set) var isSetUp = false
 
     /// Whether the history is kept. On by default.
@@ -75,8 +75,14 @@ final class LayoutSnapshots {
             .appending(path: "Snapshots", directoryHint: .isDirectory)
     }()
 
-    func performSetup(with appState: AppState) {
+    /// Takes the app state, before the setup: an undo recorded from then on reads the
+    /// arrangement. No snapshot is taken or read until ``performSetup(with:)``.
+    func prepare(with appState: AppState) {
         self.appState = appState
+    }
+
+    func performSetup(with appState: AppState) {
+        prepare(with: appState)
         isSetUp = true
         isLoading = true
         isEnabled = !Defaults.bool(forKey: .layoutSnapshotsDisabled)
@@ -118,7 +124,7 @@ final class LayoutSnapshots {
     /// taken.
     func take(_ reason: SnapshotReason) {
         // Before the setup there is neither an arrangement to take nor the stored setting.
-        guard let appState, isEnabled else {
+        guard isSetUp, let appState, isEnabled else {
             return
         }
         // A cache filled from a read with a divider right of the Clock has every item in Hidden.
