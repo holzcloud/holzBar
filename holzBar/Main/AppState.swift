@@ -437,8 +437,9 @@ final class AppState {
             mayStartAutomaticMove = true
             makeRoomModeDidChange()
         }
+        itemManager.prepare(with: self)
         let itemManagerSignpost = Signposts.begin("setup.itemManager")
-        await itemManager.performSetup(with: self)
+        await itemManager.performLaunchRead()
         Signposts.end(itemManagerSignpost)
         Signposts.measure("setup.imageCache") { imageCache.performSetup(with: self) }
         Signposts.measure("setup.itemIconStore") { itemIconStore.performSetup(with: self) }

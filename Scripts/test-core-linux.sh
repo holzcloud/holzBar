@@ -117,6 +117,7 @@ sources=(
   ItemScanRoster
   ItemSpacingAvailability
   ItemTimer
+  LaunchReadGate
   LayoutDraft
   LayoutList
   LayoutProfile
@@ -315,6 +316,7 @@ tests=(
   ItemScanRosterTests
   ItemSpacingAvailabilityTests
   ItemTimerTests
+  LaunchReadGateTests
   LayoutDraftTests
   LayoutListTests
   LayoutProfileListTests

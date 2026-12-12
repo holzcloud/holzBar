@@ -326,6 +326,14 @@ extension MenuBarItemManager {
             pendingReconciliation = nil
             await reconcileSections(wanted: pending.wanted, trigger: pending.trigger)
         }
+        // The launch waits here: its restore may have run behind another reconciliation.
+        if !isReconcilingSections {
+            let waiters = reconciliationWaiters
+            reconciliationWaiters.removeAll()
+            for waiter in waiters {
+                waiter.resume()
+            }
+        }
     }
 
     /// Restores the saved sections and order once, after an automatic move pushed other items

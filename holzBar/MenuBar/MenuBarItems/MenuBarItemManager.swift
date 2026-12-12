@@ -148,19 +148,86 @@ final class MenuBarItemManager {
     /// The shared app state.
     @ObservationIgnored private(set) weak var appState: AppState?
 
-    /// Sets up the manager.
-    func performSetup(with appState: AppState) async {
+    /// Records the events that arrive while the first read and the restore of the launch run.
+    @ObservationIgnored private var launchGate = LaunchReadGate()
+
+    /// The callers that wait for the launch work, in the order they came.
+    @ObservationIgnored private var launchWaiters = [CheckedContinuation<Void, Never>]()
+
+    /// The callers that wait for the reconciliations to end (see `SectionRestore.swift`).
+    @ObservationIgnored var reconciliationWaiters = [CheckedContinuation<Void, Never>]()
+
+    /// Whether the first read and the restore of the launch ended.
+    var isLaunchWorkDone: Bool {
+        launchGate.isLaunchWorkDone
+    }
+
+    /// Takes the app state and registers the observers, before the first read: what they see
+    /// while ``performLaunchRead()`` runs is recorded and read once afterwards.
+    func prepare(with appState: AppState) {
         self.appState = appState
         titleChangingOwners = ItemIdentity.titleChangingOwners(
             learned: Set(Defaults.array(forKey: .titleChangingItemOwners) as? [String] ?? [])
         )
+        configureObservers(with: appState)
+    }
+
+    /// Reads the items for the first time and restores their sections, then runs the one
+    /// follow-up that the events recorded meanwhile ask for.
+    func performLaunchRead() async {
         let firstReadSignpost = Signposts.begin("setup.firstRead")
         await cacheItemsRegardless()
         Signposts.end(firstReadSignpost)
         let restoreSignpost = Signposts.begin("setup.restore")
         await reconcileSections(trigger: .launch)
+        // The first read asks for a reconciliation of its own, behind which the restore of the
+        // launch then waits: the launch work ends only once its moves ended too.
+        await waitUntilReconciliationEnds()
         Signposts.end(restoreSignpost)
-        configureObservers(with: appState)
+        finishLaunchWork()
+    }
+
+    /// Returns once the first read and the restore of the launch ended, at once afterwards.
+    func waitUntilLaunchWorkEnds() async {
+        guard !isLaunchWorkDone else {
+            return
+        }
+        await withCheckedContinuation { continuation in
+            launchWaiters.append(continuation)
+        }
+    }
+
+    /// Returns once no reconciliation runs, at once when none does.
+    private func waitUntilReconciliationEnds() async {
+        guard isReconcilingSections else {
+            return
+        }
+        await withCheckedContinuation { continuation in
+            reconciliationWaiters.append(continuation)
+        }
+    }
+
+    /// Ends the launch work: resumes who waited for it and runs the follow-up.
+    private func finishLaunchWork() {
+        let followUp = launchGate.finishLaunch()
+        let waiters = launchWaiters
+        launchWaiters.removeAll()
+        for waiter in waiters {
+            waiter.resume()
+        }
+        Signposts.event("launch.followUpRead", followUp.readsItems ? 1 : 0)
+        if followUp.readsItems {
+            Task {
+                // Layout lists every item, so every process is asked when it was shown.
+                let context: ItemReadContext = followUp.asksEveryone ? .everyone : .standard
+                await ItemReadContext.$current.withValue(context) {
+                    _ = await cacheItemsRegardless()
+                }
+            }
+        }
+        if followUp.restoresLaunchedApps {
+            applicationDidLaunch()
+        }
     }
 
     /// Configures the internal observers for the manager.
@@ -220,7 +287,7 @@ final class MenuBarItemManager {
                 guard let self else {
                     return
                 }
-                if self.appState?.systemActivityMonitor.isPaused != true {
+                if self.appState?.systemActivityMonitor.isPaused != true, self.launchGate.note(.items) {
                     round += 1
                     let context: ItemReadContext = ItemScanRoster.fallbackAsksEveryone(round: round)
                         ? .everyoneInBackground
@@ -238,7 +305,7 @@ final class MenuBarItemManager {
         settingsPaneObserver = ObservationLoop.observe {
             navigationState.isSettingsPresented && navigationState.settingsNavigationIdentifier == .menuBarLayout
         } onChange: { [weak self] isLayoutShown in
-            guard let self, isLayoutShown else {
+            guard let self, isLayoutShown, launchGate.note(.layoutShown) else {
                 return
             }
             Task {
@@ -255,7 +322,10 @@ final class MenuBarItemManager {
             observerTasks.append(Task { [weak self] in
                 let center = NSWorkspace.shared.notificationCenter
                 for await _ in center.notifications(named: NSWorkspace.didLaunchApplicationNotification) {
-                    self?.applicationDidLaunch()
+                    guard let self, launchGate.note(.applicationLaunch) else {
+                        continue
+                    }
+                    applicationDidLaunch()
                 }
             })
         }
@@ -305,6 +375,10 @@ final class MenuBarItemManager {
         if appState?.systemActivityMonitor.isPaused == true {
             return
         }
+        // A helper's event reads nothing (the cadence ignores it), so it asks for no follow-up.
+        guard source == .helper || launchGate.note(.items) else {
+            return
+        }
         switch itemChangeCadence.noteEvent(source, at: ProcessInfo.processInfo.systemUptime) {
         case .ignore:
             break
@@ -332,6 +406,9 @@ final class MenuBarItemManager {
     private func readItemsAfterActivation() async {
         // Taken before the first wait: a later activation belongs to the next read.
         let pids = activatedApps.take()
+        guard launchGate.note(.items) else {
+            return
+        }
         if
             let appState,
             !backend.needsReadAfterActivation(appState: appState),
