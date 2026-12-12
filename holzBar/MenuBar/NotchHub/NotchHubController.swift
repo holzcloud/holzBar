@@ -1158,27 +1158,36 @@ final class NotchHubController: HubHost {
         updateZones()
     }
 
-    /// Feeds one mouse event of another app to the watch and applies what it asks for. The cost
-    /// is an integer read per event; the pasteboard is asked for file URLs once per drag, and the
-    /// zones are tested only while a file drag is known. Nothing is stored or logged.
+    /// Feeds one mouse event of another app to the watch and applies what it asks for. A drag
+    /// event costs a rectangle test against the zones; the pasteboard is asked only near the
+    /// notch, while the hub is open, a file drag is known or an open is pending
+    /// (``FileDragWatch/wantsReading(pointerInZone:hubIsOpen:hasPendingOpen:)``), and once per
+    /// press for the baseline. Whether it holds file URLs is asked once per drag. Nothing is
+    /// stored or logged.
     private func dragEvent(_ type: NSEvent.EventType) {
         guard dragWatch != nil, let pasteboard = dragPasteboard else {
             return
         }
-        let count = pasteboard.changeCount
         var outcome: FileDragWatch.Outcome?
         var zoneScreenID: CGDirectDisplayID?
         switch type {
         case .leftMouseDown:
-            dragWatch?.pressed(changeCount: count)
+            dragWatch?.pressed(changeCount: pasteboard.changeCount)
         case .leftMouseDragged:
+            let pointer: NotchHubPolicy.Pointer
+            (pointer, zoneScreenID) = pointerPlacement()
+            let wantsReading = dragWatch?.wantsReading(
+                pointerInZone: pointer.isInZone,
+                hubIsOpen: isOpen,
+                hasPendingOpen: dragOwnsPending && hoverSchedule.pending != nil
+            )
+            guard wantsReading == true else {
+                return
+            }
+            let count = pasteboard.changeCount
             let needsInspection = dragWatch?.needsInspection(changeCount: count) ?? false
             let hasFileURLs = needsInspection
                 && pasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
-            var pointer = NotchHubPolicy.Pointer(isInZone: false, isInHub: false)
-            if hasFileURLs || dragWatch?.isFileDrag == true {
-                (pointer, zoneScreenID) = pointerPlacement()
-            }
             outcome = dragWatch?.dragged(
                 changeCount: count,
                 hasFileURLs: hasFileURLs,
