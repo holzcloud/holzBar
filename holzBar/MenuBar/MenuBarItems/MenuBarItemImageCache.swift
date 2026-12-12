@@ -399,10 +399,34 @@ final class MenuBarItemImageCache {
                 continue
             }
 
-            result.images[item.tag] = CapturedImage(cgImage: image, scale: actualScale)
+            result.images[item.tag] = CapturedImage(cgImage: Self.ownedCopy(of: image), scale: actualScale)
         }
 
         return result
+    }
+
+    /// A copy of a cropped picture with pixels of its own.
+    ///
+    /// A crop keeps all of its parent's pixels alive, so without the copy a cached picture
+    /// would hold the whole composite capture. Returns the crop itself when no bitmap of its
+    /// kind can be made.
+    private nonisolated static func ownedCopy(of image: CGImage) -> CGImage {
+        guard
+            let colorSpace = image.colorSpace,
+            let context = CGContext(
+                data: nil,
+                width: image.width,
+                height: image.height,
+                bitsPerComponent: image.bitsPerComponent,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: image.bitmapInfo.rawValue
+            )
+        else {
+            return image
+        }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage() ?? image
     }
 
     /// Captures an image of the given item on its own and returns the result.
