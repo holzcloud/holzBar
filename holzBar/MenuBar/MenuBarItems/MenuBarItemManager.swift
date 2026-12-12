@@ -261,7 +261,8 @@ final class MenuBarItemManager {
     /// Reads the item list again once the events that may have changed it pause for 1 s,
     /// or 5 s after the first of them while they keep coming; an item owner whose elements
     /// change every moment (on macOS 27) forces such a read at most every 30 s
-    /// (``ItemChangeCadence``).
+    /// (``ItemChangeCadence``). The launch or quit of a process that cannot own an item reads
+    /// nothing.
     ///
     /// Nothing is read while the screen is locked, the Mac sleeps or the session is away;
     /// the list is read once the bar has settled afterwards.
@@ -272,21 +273,31 @@ final class MenuBarItemManager {
             return
         }
         switch itemChangeCadence.noteEvent(source, at: ProcessInfo.processInfo.systemUptime) {
-        case .readNow:
+        case .ignore:
+            break
+        case .readNow(let scope):
             itemListDebouncer.cancel()
             Task {
-                await cacheItemsIfNeeded()
+                await readItemList(for: scope)
             }
         case .waitForQuiet:
             itemListDebouncer.schedule { [weak self] in
                 guard let self else {
                     return
                 }
-                itemChangeCadence.didRead()
+                let scope = itemChangeCadence.didRead()
                 Task {
-                    await self.cacheItemsIfNeeded()
+                    await self.readItemList(for: scope)
                 }
             }
+        }
+    }
+
+    /// Reads the item list again as far as the events behind the read call for.
+    private func readItemList(for scope: ItemChangeCadence.Scope) async {
+        switch scope {
+        case .owners, .everything:
+            await cacheItemsIfNeeded()
         }
     }
 
@@ -294,9 +305,9 @@ final class MenuBarItemManager {
     ///
     /// On macOS 27 a process that cannot own an item itself (``AgentLaunches27/mayOwnItem(bundlePath:policy:)``:
     /// a browser's or an Electron app's renderer and service helpers, which come and go with its
-    /// tabs and windows) is a helper: it never forces the read that a busy app's own events may
-    /// not. Everything else, a process without a bundle included, and every change before
-    /// macOS 27, where a read costs little, keeps the 5 s rule.
+    /// tabs and windows) is a helper: its launch or quit reads nothing. Every other launch or
+    /// quit, a process without a bundle included, and every change before macOS 27, where a
+    /// read costs little, keeps the 5 s rule.
     nonisolated private static func itemChangeSource(launchedOrQuit applications: [NSRunningApplication]) -> ItemChangeCadence.Source {
         guard #available(macOS 27.0, *), !applications.isEmpty else {
             return .system

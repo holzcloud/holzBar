@@ -158,6 +158,7 @@ sources=(
   OverflowAutoMove
   OwnArrangedItem
   OwnBundle
+  OwnerReadCheck
   PauseState
   PermissionListing
   PinnedSystemItems
@@ -347,6 +348,7 @@ tests=(
   OverflowAutoMoveTests
   OwnArrangedItemTests
   OwnBundleTests
+  OwnerReadCheckTests
   PauseStateTests
   PermissionListingTests
   PinnedSystemItemsTests

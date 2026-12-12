@@ -12,16 +12,17 @@ import Foundation
 ///
 /// The list is read again once the events pause for a second; while they keep coming, a read is
 /// forced ``forcedAfter`` seconds after the first event of the burst, so they cannot hold it up.
-/// On macOS 27 every read asks every running process through Accessibility, and an item owner
+/// On macOS 27 a full read asks every running process through Accessibility, and an item owner
 /// that creates or destroys elements all the time (a busy Electron app such as Slack) would
 /// force one every few seconds. So an app whose event would force a read can do so at most once
 /// every ``forcedGapPerApp`` seconds; its events still wait for a quiet second, and the slow
 /// fallback read still catches what they held back. Events without an app (a launch, a change
 /// of space or screens) keep the 5 s rule, and so does another app that has not forced a read
 /// lately. A process that launches or quits but cannot own an item itself, such as the helper
-/// of a browser or an Electron app, which come and go with its tabs and windows, keeps the 5 s
-/// rule too, except while an app of the burst is held back: it never forces the read the busy
-/// app may not. The burst is shared, as before: a read reads every app.
+/// of a browser or an Electron app, which come and go with its tabs and windows, reads nothing.
+/// The burst is shared, and its ``Scope`` says what the read has to look at: a burst of app
+/// events only names those apps, so they can be asked alone first; anything else means the
+/// whole bar.
 ///
 /// Times are seconds of a monotonic clock, passed in, so the rules can be tested.
 nonisolated struct ItemChangeCadence: Sendable {
@@ -42,12 +43,22 @@ nonisolated struct ItemChangeCadence: Sendable {
         case helper
     }
 
+    /// Which items a read has to look at.
+    enum Scope: Equatable, Sendable {
+        /// Only the items of these apps, by process identifier, can have changed.
+        case owners(Set<Int32>)
+        /// The items of any app can have changed.
+        case everything
+    }
+
     /// What to do about one event.
     enum Decision: Equatable, Sendable {
         /// Read once the events pause for a second.
         case waitForQuiet
         /// Read now.
-        case readNow
+        case readNow(Scope)
+        /// Read nothing: the event cannot have changed the items.
+        case ignore
     }
 
     /// When the first event since the last read came, `nil` while none waits.
@@ -58,6 +69,9 @@ nonisolated struct ItemChangeCadence: Sendable {
 
     /// The apps whose elements changed in this burst.
     private var burstApps = Set<Int32>()
+
+    /// Whether an event of this burst may have changed the items of any app.
+    private var burstHasSystemEvent = false
 
     /// When each app last forced a read, by process identifier; only the last
     /// ``forcedGapPerApp`` seconds are kept.
@@ -89,35 +103,31 @@ nonisolated struct ItemChangeCadence: Sendable {
     /// - Parameters:
     ///   - source: Where the event comes from.
     ///   - now: When the event came.
-    /// - Returns: Whether to read now or once the events pause.
+    /// - Returns: Whether to read now, once the events pause, or not at all.
     mutating func noteEvent(_ source: Source, at now: TimeInterval) -> Decision {
+        // A helper's event neither starts, extends nor forces a burst.
+        if source == .helper {
+            return .ignore
+        }
         lastForcedReads = lastForcedReads.filter { now - $0.value < Self.forcedGapPerApp }
         let start = burstStart ?? now
         if case .app(let pid) = source {
             burstApps.insert(pid)
+        } else {
+            burstHasSystemEvent = true
         }
         guard now - start >= Self.forcedAfter else {
             burstStart = start
             return .waitForQuiet
         }
-        switch source {
-        case .app(let pid):
+        if case .app(let pid) = source {
             guard lastForcedReads[pid] == nil else {
                 return holdBack(start: start)
             }
             lastForcedReads[pid] = now
-        case .helper:
-            // A busy app of this burst may not force yet: neither may the helpers that come and
-            // go with it.
-            guard !burstApps.contains(where: { lastForcedReads[$0] != nil }) else {
-                return holdBack(start: start)
-            }
-        case .system:
-            break
         }
         forcedReads += 1
-        didRead()
-        return .readNow
+        return .readNow(didRead())
     }
 
     /// Holds a forced read back; the burst goes on, and it is counted once.
@@ -130,10 +140,17 @@ nonisolated struct ItemChangeCadence: Sendable {
         return .waitForQuiet
     }
 
-    /// Notes that the list was read once the events paused, which ends the burst.
-    mutating func didRead() {
+    /// Notes that the list is read once the events paused, which ends the burst.
+    ///
+    /// - Returns: What the read has to look at: the apps of a burst of app events only,
+    ///   everything for a burst with any other event or without an app.
+    @discardableResult
+    mutating func didRead() -> Scope {
+        let scope: Scope = burstHasSystemEvent || burstApps.isEmpty ? .everything : .owners(burstApps)
         burstStart = nil
         burstHeldBack = false
+        burstHasSystemEvent = false
         burstApps.removeAll()
+        return scope
     }
 }
