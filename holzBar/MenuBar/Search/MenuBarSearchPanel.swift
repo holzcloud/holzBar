@@ -184,6 +184,7 @@ final class MenuBarSearchPanel: NSPanel {
     override func close() {
         super.close()
         contentView = nil
+        model.releaseContent()
         mouseDownMonitor.stop()
         keyDownMonitor.stop()
         appState?.navigationState.isSearchPresented = false

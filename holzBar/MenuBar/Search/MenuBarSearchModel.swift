@@ -86,6 +86,17 @@ final class MenuBarSearchModel {
         return image
     }
 
+    /// Lets go of the list, the categories, what was learned about the applications and the
+    /// trimmed pictures: called when the panel closes. The typed text and the held colour
+    /// stay.
+    func releaseContent() {
+        displayedItems = []
+        presentCategories = []
+        facts = ItemFactsReader()
+        trimmedImages = [:]
+        colorTask?.cancel()
+    }
+
     private func updateAverageColorInfo(for screen: NSScreen) {
         // On macOS 27 a capture lights the recording indicator, so the search stands on the
         // flat colour of the bar, as the Shelf does.
