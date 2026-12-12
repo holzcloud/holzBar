@@ -332,7 +332,12 @@ final class LayoutProfiles {
                 }
                 pendingApply = nil
                 pendingProfileName = nil
-                apply(profile, runsHooks: runsHooks, undoPlace: undoPlace)
+                // The profile may have been saved again, renamed or deleted meanwhile.
+                guard let current = self.profile(named: profile.name) else {
+                    logger.notice("The layout profile is gone; it is not applied")
+                    return
+                }
+                apply(current, runsHooks: runsHooks, undoPlace: undoPlace)
             }
             return
         }
