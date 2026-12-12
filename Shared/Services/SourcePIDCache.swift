@@ -247,12 +247,14 @@ actor SourcePIDCache {
     /// scanned again for ``SourcePIDLookupSchedule/failedLookupInterval``, or until
     /// an app the scan skipped can be asked: every scan asks every running app
     /// through Accessibility (jordanbaird/Ice#911). Starts empty whenever a process
-    /// that may own an item launches, as it may own the window.
+    /// that may own an item launches, as it may own the window, and loses the misses
+    /// that an app which quit may have caused.
     private var failedLookups = [CGWindowID: FailedLookup]()
 
     /// Windows without a source process that the next read looks up again: their lookup
-    /// could not run (no permission, bounds still changing) or did not finish, or a
-    /// process that may own an item launched since it failed.
+    /// could not run (no permission, bounds still changing) or did not finish, a process
+    /// that may own an item launched since it failed, or an app that may have caused the
+    /// miss quit.
     private var unsettledWindows = Set<CGWindowID>()
 
     /// Which apps ran into the timeout, and until when they are not asked.
@@ -368,6 +370,7 @@ actor SourcePIDCache {
         // Prefer the cached apps, as they may have already done the work to
         // initialize their extras menu bars.
         // A terminated app's process identifier may already belong to a new process.
+        let quitApps = apps.filter { $0.isTerminated || !runningPIDs.contains($0.processIdentifier) }
         let cachedApps = Dictionary(apps.lazy.filter { !$0.isTerminated }.map { ($0.processIdentifier, $0) }) { first, _ in first }
         apps = runningApps.map { cachedApps[$0.processIdentifier] ?? CachedApplication($0) }
         pids = windowIDs.reduce(into: [:]) { result, windowID in
@@ -377,7 +380,8 @@ actor SourcePIDCache {
         }
         // A new process that may own an item may own a window that a scan without it missed, so
         // the misses are looked up again, also while the window list stays the same. A helper
-        // cannot, and a quit leaves no new owner, so the misses then stay.
+        // cannot, so its launch keeps the misses. A quit leaves no new owner, but voids the
+        // misses the app may have caused.
         let added = running.filter { cachedApps[$0.app.processIdentifier] == nil }
         if AgentLaunches27.anyMayOwnItem(added.map { ($0.bundlePath, $0.policy) }) {
             unsettledWindows = unsettledWindows.union(failedLookups.keys).intersection(windowIDs)
@@ -386,9 +390,31 @@ actor SourcePIDCache {
             let existing = Set(windowIDs)
             unsettledWindows.formIntersection(existing)
             failedLookups = failedLookups.filter { existing.contains($0.key) }
+            voidMisses(afterQuitOf: quitApps)
         }
         unfinishedScan = nil
         schedule.retain(running: runningPIDs)
+    }
+
+    /// Has the windows looked up again whose miss one of these apps, which quit, may have
+    /// caused (``SourcePIDLookupSchedule/quitVoidsMiss(skipped:quit:quitAppHadBar:)``).
+    private func voidMisses(afterQuitOf quitApps: [CachedApplication]) {
+        guard !quitApps.isEmpty else {
+            return
+        }
+        let quit = Set(quitApps.map(\.processIdentifier))
+        let quitAppHadBar = quitApps.contains(where: \.hasExtrasMenuBar)
+        let voided = failedLookups.filter { _, failure in
+            SourcePIDLookupSchedule.quitVoidsMiss(
+                skipped: failure.skippedApps.map(\.processIdentifier),
+                quit: quit,
+                quitAppHadBar: quitAppHadBar
+            )
+        }
+        for windowID in voided.keys {
+            failedLookups[windowID] = nil
+            unsettledWindows.insert(windowID)
+        }
     }
 
     /// Returns the centres of the given windows once their bounds are stable
