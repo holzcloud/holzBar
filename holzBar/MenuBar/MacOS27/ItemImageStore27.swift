@@ -60,9 +60,12 @@ final class ItemImageStore27 {
     /// The margin left on each side of a glyph, in points, so items are spaced evenly and
     /// with the menu bar's own rhythm: its glyphs sit 18 to 29 points apart, median 22
     /// (measured on macOS 27.0), which is twice this margin.
-    private static let glyphMargin: CGFloat = 11
+    nonisolated private static let glyphMargin: CGFloat = 11
 
-    private let logger = Logger(category: "ItemImageStore27")
+    /// The logger of the tile cutting, which runs off the main actor.
+    nonisolated private static let tileLogger = Logger(category: "ItemImageStore27")
+
+    private let logger = ItemImageStore27.tileLogger
     private let directory = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
         .appending(path: "\(Constants.bundleIdentifier)/ItemImages", directoryHint: .isDirectory)
 
@@ -81,10 +84,16 @@ final class ItemImageStore27 {
     /// Remembers the last clean pass, so a capture of an unchanged bar ends early.
     private var passes = ItemImagePass27()
 
-    /// A captured strip on its way to the concurrent hash. The image is immutable and only
-    /// its pixels are read there.
-    nonisolated private struct Strip: @unchecked Sendable {
+    /// An image on its way off the main actor or back: the captured strip, and the glyphs
+    /// cut from it. A `CGImage` is immutable, and only its pixels are read on the other side.
+    nonisolated private struct ImageBox: @unchecked Sendable {
         let image: CGImage
+    }
+
+    /// The glyph cut from one tile, and the hash of its pixels.
+    nonisolated private struct Glyph: Sendable {
+        let box: ImageBox
+        let hash: UInt64?
     }
 
     /// The capture under way, so captures follow one another instead of overlapping.
@@ -307,7 +316,7 @@ final class ItemImageStore27 {
         }
         // A bar that looks and stands as at the last clean pass would give the same pictures
         // again, so the pass ends here: no second read, no tile work, nothing written.
-        let stripHash = await Self.stripHash(Strip(image: strip))
+        let stripHash = await Self.stripHash(ImageBox(image: strip))
         let fingerprint = stripHash.map { hash in
             ItemImagePass27.Fingerprint(
                 stripHash: hash,
@@ -337,35 +346,40 @@ final class ItemImageStore27 {
             logger.debug("Menu bar capture: the bar left the screen during the capture")
             return
         }
-        var skipped = 0
-        var stored = 0
-        // MenuBarAgent draws every glyph on a bar in one colour, white or black. Deciding which
-        // for the whole strip, rather than tile by tile, keeps a dark patch of wallpaper behind
-        // one item from passing for its glyph (see `ItemImages27.toneVotes`).
-        var votes = (light: 0, dark: 0)
         // A widget is drawn by holzBar itself (`MenuBarWidgets`), so it is never photographed.
-        for item in items where item.isOnScreen && !item.isControlItem && !item.isOwnArrangedItem && !concealedPIDs.contains(item.ownerPID) {
-            guard
-                settled.contains(item.tag.description),
-                let rect = ItemImages27.cropRect(itemFrame: item.bounds, stripFrame: stripFrame, scale: scale),
-                let crop = strip.cropping(to: rect),
-                let pixels = Self.pixels(of: crop)
-            else {
-                continue
-            }
-            let tileVotes = ItemImages27.toneVotes(pixels: pixels, width: crop.width, height: crop.height)
-            votes.light += tileVotes.light
-            votes.dark += tileVotes.dark
-        }
+        let drawn = items.filter { $0.isOnScreen && !$0.isControlItem && !$0.isOwnArrangedItem && !concealedPIDs.contains($0.ownerPID) }
         // Two items drawn over one another cannot both be where they say: neither gets a
         // picture, and a stored one of either is dropped, so no tile shows another item's glyph.
-        let drawn = items.filter { $0.isOnScreen && !$0.isControlItem && !$0.isOwnArrangedItem && !concealedPIDs.contains($0.ownerPID) }
         let overlapping = ItemImages27.overlappingTags(frames: frames(drawn))
-        let tone: ItemImages27.GlyphTone? = votes.light + votes.dark == 0 ? nil : (votes.light >= votes.dark ? .light : .dark)
+        // The frames of the tiles to cut, by the item's place in `drawn`.
+        var candidates = [Int: CGRect]()
+        for (place, item) in drawn.enumerated() {
+            let key = item.tag.description
+            if settled.contains(key), !overlapping.contains(key) {
+                candidates[place] = item.bounds
+            }
+        }
+        var glyphs = [Int: Glyph]()
+        if !candidates.isEmpty {
+            glyphs = await Self.cutGlyphs(
+                from: ImageBox(image: strip),
+                stripFrame: stripFrame,
+                scale: scale,
+                colour: Self.glyphColor(),
+                voters: drawn.filter { settled.contains($0.tag.description) }.map(\.bounds),
+                candidates: candidates
+            )
+            // The appearance switched while the tiles were cut: they are tinted for the one before it.
+            guard generation == imageGeneration else {
+                return
+            }
+        }
+        var skipped = 0
+        var stored = 0
         // The tiles on the bar in this capture: a stored tile equal to a new glyph whose item is
         // not among them cannot be its own (see `ItemImages27.duplicateGlyph`).
         let onBar = Set(items.filter { $0.isOnScreen && !concealedPIDs.contains($0.ownerPID) }.map(\.tag.description))
-        for item in items where item.isOnScreen && !item.isControlItem && !item.isOwnArrangedItem && !concealedPIDs.contains(item.ownerPID) {
+        for (place, item) in drawn.enumerated() {
             if overlapping.contains(item.tag.description) {
                 forget(key: item.tag.description)
                 skipped += 1
@@ -375,19 +389,14 @@ final class ItemImageStore27 {
                 skipped += 1
                 continue
             }
-            guard
-                let rect = ItemImages27.cropRect(itemFrame: item.bounds, stripFrame: stripFrame, scale: scale),
-                let image = strip.cropping(to: rect),
-                let glyph = withoutBackground(image, scale: scale, tone: tone)
-            else {
+            guard let glyph = glyphs[place] else {
                 continue
             }
             let key = item.tag.description
             // Two applications never draw the same glyph: one of the two tiles was taken from the
             // wrong place while the bar was still moving. With both on the bar now it may be this
             // one; with the other app away, it is the stored one, which goes (issue #130).
-            let hash = Self.pixelHash(of: glyph)
-            if let hash, let owner = tileShowing(hash: hash, besides: key) {
+            if let hash = glyph.hash, let owner = tileShowing(hash: hash, besides: key) {
                 switch ItemImages27.duplicateGlyph(otherIsOnBar: onBar.contains(owner)) {
                 case .refuse:
                     skipped += 1
@@ -398,7 +407,7 @@ final class ItemImageStore27 {
                     forget(key: owner)
                 }
             }
-            if store(glyph, scale: scale, key: key, hash: hash) {
+            if store(glyph.box.image, scale: scale, key: key, hash: glyph.hash) {
                 stored += 1
             }
         }
@@ -551,8 +560,49 @@ final class ItemImageStore27 {
     /// The hash of a captured strip's pixels, computed off the main actor; `nil` when they
     /// cannot be read.
     @concurrent
-    private nonisolated static func stripHash(_ strip: Strip) async -> UInt64? {
+    private nonisolated static func stripHash(_ strip: ImageBox) async -> UInt64? {
         pixelHash(of: strip.image)
+    }
+
+    /// Cuts the glyph out of every candidate tile of the strip, off the main actor, and
+    /// returns the ones found under the candidate's key.
+    ///
+    /// MenuBarAgent draws every glyph on a bar in one colour, white or black. Deciding which
+    /// for the whole strip, from every voting tile rather than tile by tile, keeps a dark patch
+    /// of wallpaper behind one item from passing for its glyph (see `ItemImages27.toneVotes`).
+    @concurrent
+    private nonisolated static func cutGlyphs(
+        from strip: ImageBox,
+        stripFrame: CGRect,
+        scale: CGFloat,
+        colour: (r: UInt8, g: UInt8, b: UInt8),
+        voters: [CGRect],
+        candidates: [Int: CGRect]
+    ) async -> [Int: Glyph] {
+        var votes = (light: 0, dark: 0)
+        for frame in voters {
+            guard
+                let rect = ItemImages27.cropRect(itemFrame: frame, stripFrame: stripFrame, scale: scale),
+                let crop = strip.image.cropping(to: rect),
+                let pixels = pixels(of: crop)
+            else {
+                continue
+            }
+            let tileVotes = ItemImages27.toneVotes(pixels: pixels, width: crop.width, height: crop.height)
+            votes.light += tileVotes.light
+            votes.dark += tileVotes.dark
+        }
+        let tone: ItemImages27.GlyphTone? = votes.light + votes.dark == 0 ? nil : (votes.light >= votes.dark ? .light : .dark)
+        return candidates.compactMapValues { frame in
+            guard
+                let rect = ItemImages27.cropRect(itemFrame: frame, stripFrame: stripFrame, scale: scale),
+                let crop = strip.image.cropping(to: rect),
+                let glyph = withoutBackground(crop, scale: scale, tone: tone, colour: colour)
+            else {
+                return nil
+            }
+            return Glyph(box: ImageBox(image: glyph), hash: pixelHash(of: glyph))
+        }
     }
 
     /// The image's pixels, four bytes each, as the image rules expect them.
@@ -578,7 +628,12 @@ final class ItemImageStore27 {
 
     /// The image with the menu bar behind the glyph made transparent, the glyph recoloured
     /// for the panel, and the bar's own padding replaced by an even margin.
-    private func withoutBackground(_ image: CGImage, scale: CGFloat, tone: ItemImages27.GlyphTone?) -> CGImage? {
+    private nonisolated static func withoutBackground(
+        _ image: CGImage,
+        scale: CGFloat,
+        tone: ItemImages27.GlyphTone?,
+        colour: (r: UInt8, g: UInt8, b: UInt8)
+    ) -> CGImage? {
         let width = image.width
         let height = image.height
         let count = width * height * 4
@@ -607,14 +662,14 @@ final class ItemImageStore27 {
         // later, standing still. This comes before faint marks are dropped, or a faded glyph
         // would be dropped whole and stored as an empty tile.
         if ItemImages27.isFaded(pixels: removed, width: width, height: height) {
-            logger.debug("Refusing a tile of an item caught mid-fade")
+            tileLogger.debug("Refusing a tile of an item caught mid-fade")
             return nil
         }
         // Wallpaper detail in the glyph's own colour survives the colour test; marks that
         // never reach solid are dropped whole, so the trim below does not keep them either.
         var keyed = ItemImages27.tinted(
             pixels: ItemImages27.droppingFaintMarks(pixels: removed, width: width, height: height),
-            colour: Self.glyphColor()
+            colour: colour
         )
         // The bitmap holds premultiplied colours, so each channel follows the new opacity.
         for index in stride(from: 0, to: count, by: 4) {
@@ -638,7 +693,7 @@ final class ItemImageStore27 {
         }
         // The glyph is drawn into a fresh tile rather than cropped with margins, because a
         // capture often ends right at the glyph's edge and then cropping has no room left.
-        let margin = Int((Self.glyphMargin * scale).rounded())
+        let margin = Int((glyphMargin * scale).rounded())
         let glyphWidth = columns.upperBound - columns.lowerBound + 1
         let paddedWidth = glyphWidth + margin * 2
         guard
@@ -716,11 +771,13 @@ final class ItemImageStore27 {
         glyphHashes[key] = hash
         index[key] = IndexEntry(fileName: fileName, scale: scale, pixelHash: hash)
         indexIsDirty = true
-        guard let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
-            return false
-        }
+        let tile = ImageBox(image: image)
         let directory = directory
         performFileOperation {
+            // One representation for each picture, made and used on this thread only.
+            guard let data = NSBitmapImageRep(cgImage: tile.image).representation(using: .png, properties: [:]) else {
+                return
+            }
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try? data.write(to: directory.appending(path: fileName), options: .atomic)
         }
