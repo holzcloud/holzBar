@@ -6,6 +6,9 @@
 //  SPDX-License-Identifier: GPL-3.0-only
 //
 
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 import Foundation
 
 /// Which input monitors the current settings need.
@@ -71,6 +74,33 @@ nonisolated enum InputMonitors {
         var dragsWithoutCommand = false
         /// Whether the usage suggestions count clicks on items.
         var countsUsage = false
+    }
+
+    /// A screen's frame and the lower edge of its menu bar strip, in AppKit's coordinates.
+    nonisolated struct ScreenStrip: Equatable, Sendable {
+        let frame: CGRect
+        let visibleMaxY: CGFloat
+    }
+
+    /// Whether the point lies in the menu bar strip of one of the screens, edges included.
+    ///
+    /// The bounds are those of the first check of the menu bar's hit test
+    /// (`HIDEventManager.isMouseInsideMenuBar`), so the strip is never tighter than it: the top row
+    /// of an auto-hidden bar counts.
+    static func isInMenuBarStrip(_ point: CGPoint, screens: [ScreenStrip]) -> Bool {
+        screens.contains { screen in
+            point.x >= screen.frame.minX
+                && point.x <= screen.frame.maxX
+                && point.y >= screen.visibleMaxY
+                && point.y <= screen.frame.maxY
+        }
+    }
+
+    /// Whether a mouse move can make show on hover do anything. This covers every branch of the
+    /// hover handler: showing needs empty menu bar space, which lies in the strip; a pending action
+    /// must be able to be cancelled or replaced; and hiding needs the reveal that hover owns.
+    static func hoverMayAct(pointerInStrip: Bool, hasPendingAction: Bool, hoverOwnsReveal: Bool) -> Bool {
+        pointerInStrip || hasPendingAction || hoverOwnsReveal
     }
 
     /// The monitors the given settings need.

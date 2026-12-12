@@ -180,9 +180,20 @@ final class HIDEventManager {
         placement: .tailAppendEventTap,
         option: .listenOnly
     ) { [weak self] _, event in
-        if let self, isEnabled, let appState, let screen = bestScreen(appState: appState) {
-            handleShowOnHover(appState: appState, screen: screen)
+        // A move far from the menu bar leaves show on hover nothing to do, so it is turned away
+        // before any screen lookup.
+        guard
+            let self, isEnabled, let appState,
+            InputMonitors.hoverMayAct(
+                pointerInStrip: pointerIsInMenuBarStrip(),
+                hasPendingAction: hoverSchedule.pending != nil,
+                hoverOwnsReveal: appState.menuBarManager.revealOwnership.hoverOwns
+            ),
+            let screen = bestScreen(appState: appState)
+        else {
+            return event
         }
+        handleShowOnHover(appState: appState, screen: screen)
         return event
     }
 
@@ -190,10 +201,20 @@ final class HIDEventManager {
     @ObservationIgnored private(set) lazy var scrollWheelMonitor = EventMonitor.universal(
         for: .scrollWheel
     ) { [weak self] event in
-        if let self, isEnabled, let appState, let screen = bestScreen(appState: appState) {
+        // Show on scroll acts in the menu bar only.
+        if let self, isEnabled, let appState, pointerIsInMenuBarStrip(), let screen = bestScreen(appState: appState) {
             handleShowOnScroll(with: event, appState: appState, screen: screen)
         }
         return event
+    }
+
+    /// Whether the pointer is in the menu bar strip of a screen. Asks nothing of the window server
+    /// beyond the pointer's location.
+    private func pointerIsInMenuBarStrip() -> Bool {
+        InputMonitors.isInMenuBarStrip(
+            NSEvent.mouseLocation,
+            screens: NSScreen.screens.map { InputMonitors.ScreenStrip(frame: $0.frame, visibleMaxY: $0.visibleFrame.maxY) }
+        )
     }
 
     /// The tap of the Drag in the Menu Bar module. It is created when the module is first on and

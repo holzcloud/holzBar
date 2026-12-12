@@ -1,6 +1,10 @@
 // SPDX-FileCopyrightText: 2026 holzcloud
 // SPDX-License-Identifier: GPL-3.0-only
 
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
+import Foundation
 import Testing
 @testable import HolzBarCore
 
@@ -213,6 +217,57 @@ struct InputMonitorsTests {
     func defaultSettingsNeedNoMonitor() {
         #expect(InputMonitors.needed(for: InputMonitors.Settings()).isEmpty)
         #expect(!InputMonitors.Settings().setsSectionOnCommandDrag)
+    }
+
+    /// A 1440 x 900 screen whose menu bar takes the top 25 points.
+    private static let screen = InputMonitors.ScreenStrip(
+        frame: CGRect(x: 0, y: 0, width: 1440, height: 900),
+        visibleMaxY: 875
+    )
+
+    @Test("The menu bar strip reaches from the visible frame to the top edge, edges included")
+    func stripReachesFromTheVisibleFrameToTheTop() {
+        let points = [CGPoint(x: 700, y: 875), CGPoint(x: 700, y: 900), CGPoint(x: 0, y: 880), CGPoint(x: 1440, y: 880)]
+        for point in points {
+            #expect(InputMonitors.isInMenuBarStrip(point, screens: [Self.screen]), "\(point)")
+        }
+    }
+
+    @Test("A point below the strip, above or beside the screen, or without a screen is outside")
+    func pointsOffTheStripAreOutside() {
+        let points = [CGPoint(x: 700, y: 874), CGPoint(x: 700, y: 901), CGPoint(x: -1, y: 880), CGPoint(x: 1441, y: 880)]
+        for point in points {
+            #expect(!InputMonitors.isInMenuBarStrip(point, screens: [Self.screen]), "\(point)")
+        }
+        #expect(!InputMonitors.isInMenuBarStrip(CGPoint(x: 700, y: 880), screens: []))
+    }
+
+    @Test("The top row of an auto-hidden menu bar is in the strip")
+    func topRowOfAnAutoHiddenBarIsInTheStrip() {
+        let hidden = InputMonitors.ScreenStrip(frame: Self.screen.frame, visibleMaxY: 900)
+        #expect(InputMonitors.isInMenuBarStrip(CGPoint(x: 700, y: 900), screens: [hidden]))
+        #expect(!InputMonitors.isInMenuBarStrip(CGPoint(x: 700, y: 899), screens: [hidden]))
+    }
+
+    @Test("The strip of a second screen counts as well")
+    func stripOfASecondScreenCounts() {
+        let second = InputMonitors.ScreenStrip(
+            frame: CGRect(x: 1440, y: 0, width: 1920, height: 1080),
+            visibleMaxY: 1055
+        )
+        let screens = [Self.screen, second]
+        #expect(InputMonitors.isInMenuBarStrip(CGPoint(x: 2000, y: 1060), screens: screens))
+        #expect(InputMonitors.isInMenuBarStrip(CGPoint(x: 700, y: 880), screens: screens))
+        #expect(!InputMonitors.isInMenuBarStrip(CGPoint(x: 700, y: 1060), screens: screens))
+        #expect(!InputMonitors.isInMenuBarStrip(CGPoint(x: 2000, y: 880), screens: screens))
+    }
+
+    @Test("Show on hover acts in the strip, while an action waits or while hover owns the reveal")
+    func hoverActsOnlyWhereItCan() {
+        #expect(InputMonitors.hoverMayAct(pointerInStrip: true, hasPendingAction: false, hoverOwnsReveal: false))
+        #expect(InputMonitors.hoverMayAct(pointerInStrip: false, hasPendingAction: true, hoverOwnsReveal: false))
+        #expect(InputMonitors.hoverMayAct(pointerInStrip: false, hasPendingAction: false, hoverOwnsReveal: true))
+        #expect(!InputMonitors.hoverMayAct(pointerInStrip: false, hasPendingAction: false, hoverOwnsReveal: false))
     }
 
     @Test("The space click monitor runs only where a click can change the space")
