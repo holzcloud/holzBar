@@ -31,6 +31,7 @@ struct UsageSuggestionsSection: View {
                         Button("Move to Hidden") {
                             usage.hide(item)
                         }
+                        .disabled(!appState.canEditLayout)
                         Button("Keep") {
                             usage.keep(item)
                         }
@@ -112,6 +113,7 @@ struct UsageSuggestionsSection: View {
                         answerTidyUp()
                         appState.navigationState.isTidyUpPresented = true
                     }
+                    .disabled(!appState.canEditLayout)
                     Button("Not Now") {
                         answerTidyUp()
                     }

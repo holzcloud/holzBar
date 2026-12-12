@@ -142,7 +142,7 @@ final class LayoutEditor {
 
     /// Whether the list's pop-up and the tile may move the item now.
     func canMoveFromPane(_ item: MenuBarItem) -> Bool {
-        !item.isControlItem && !isApplying && paneMoveRefusal(for: item) == nil
+        !item.isControlItem && !isApplying && paneMoveRefusal(for: item) == nil && appState?.canEditLayout == true
     }
 
     /// Moves an item to a section from the pane, the one path of the tiles, their VoiceOver
@@ -152,7 +152,7 @@ final class LayoutEditor {
     /// - Returns: `false` if the move was refused.
     @discardableResult
     func moveFromPane(_ item: MenuBarItem, to section: MenuBarSection.Name) -> Bool {
-        guard let appState else {
+        guard let appState, appState.canEditLayout else {
             return false
         }
         if recordsChanges {
@@ -293,7 +293,7 @@ final class LayoutEditor {
 
     /// Lays the bar out as the drawing says, in one pass.
     func apply() {
-        guard let appState, let pending = draft, !isApplying, pending.isChanged else {
+        guard let appState, appState.canEditLayout, let pending = draft, !isApplying, pending.isChanged else {
             return
         }
         let before = appState.layoutUndo.beforeSnapshot()

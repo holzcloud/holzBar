@@ -129,10 +129,7 @@ final class LayoutUndo {
         unregister(change.id)
         let place = toast?.place ?? .settings
         setToast(nil)
-        Task {
-            let isRestored = await change.perform()
-            report(isRestored: isRestored, place: place)
-        }
+        run(change, place: place)
     }
 
     /// Hides the toast with the given identifier, if it still shows.
@@ -335,7 +332,14 @@ final class LayoutUndo {
                 setToast(ToastContent(id: UUID(), sentence: inverse.sentence, isFailure: false, place: resolved(place)))
             }
         }
+        run(change, place: place)
+    }
+
+    /// Does the undo of a change, once the launch work ended: an undo from the toast or ⌘Z
+    /// moves items, which must not race the launch restore.
+    private func run(_ change: Change, place: Place) {
         Task {
+            await appState?.itemManager.waitUntilLaunchWorkEnds()
             let isRestored = await change.perform()
             report(isRestored: isRestored, place: place)
         }

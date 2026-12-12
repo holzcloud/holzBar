@@ -110,6 +110,7 @@ struct MenuBarLayoutSettingsPane: View {
             Button("Tidy Up…", systemImage: "wand.and.stars") {
                 appState.navigationState.isTidyUpPresented = true
             }
+            .disabled(!appState.canEditLayout)
             .id(SettingsEntry.layoutTidyUp.id)
             if let info = SettingsEntry.layoutTidyUp.info {
                 SettingsInfoButton(Text(info))
@@ -117,7 +118,7 @@ struct MenuBarLayoutSettingsPane: View {
             Button("Undo", systemImage: "arrow.uturn.backward") {
                 appState.layoutUndo.undo()
             }
-            .disabled(!appState.layoutUndo.canUndo)
+            .disabled(!appState.layoutUndo.canUndo || !appState.canEditLayout)
             .help(Text("Undo the last change"))
             .id(SettingsEntry.layoutUndo.id)
         }
@@ -269,7 +270,7 @@ struct MenuBarLayoutSettingsPane: View {
                     }
                 }
             }
-            .settingsDependent(on: hasItems)
+            .settingsDependent(on: hasItems && appState.canEditLayout)
         }
     }
 }

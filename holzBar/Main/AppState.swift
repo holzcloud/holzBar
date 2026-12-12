@@ -30,6 +30,13 @@ final class AppState {
         hidEventManager.isDraggingMenuBarItem
     }
 
+    /// Whether the arrangement may be changed from the Layout pane. Not while the first read and
+    /// the restore of the launch run: the arrangement an undo goes back to is not read yet, and
+    /// a move would race the restore.
+    var canEditLayout: Bool {
+        itemManager.isLaunchWorkDone
+    }
+
     /// Model for the app's settings.
     let settings = AppSettings()
 
