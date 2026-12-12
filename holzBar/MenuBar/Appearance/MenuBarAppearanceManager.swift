@@ -89,6 +89,16 @@ final class MenuBarAppearanceManager {
     /// The currently managed menu bar overlay panels.
     @ObservationIgnored private(set) var overlayPanels = Set<MenuBarOverlayPanel>()
 
+    /// The one monitor of left clicks for all overlay panels, kept while there are panels.
+    ///
+    /// One click refreshes the application menu frames once, whatever the number of displays.
+    /// It watches on one display too: an application can change its own menus without any
+    /// workspace notification, and then a click is the only sign of it.
+    @ObservationIgnored private var mouseUpMonitor: EventMonitor?
+
+    /// Reads the application menu frames again 0.05 s after a click settles.
+    @ObservationIgnored private let applicationMenuDebouncer = Debouncer(delay: .milliseconds(50))
+
     /// The rounded screen corners.
     @ObservationIgnored private let screenCorners = ScreenCorners()
 
@@ -383,6 +393,7 @@ final class MenuBarAppearanceManager {
         if Set(overlayPanels.map { $0.owningScreen }) != Set(NSScreen.screens) {
             configureOverlayPanels(with: configuration)
         }
+        updateMouseUpMonitor()
     }
 
     /// Restores the appearance once the bar has settled after the screen was locked, the
@@ -441,6 +452,7 @@ final class MenuBarAppearanceManager {
             while let panel = overlayPanels.popFirst() {
                 panel.close()
             }
+            updateMouseUpMonitor()
             return
         }
 
@@ -466,5 +478,32 @@ final class MenuBarAppearanceManager {
         }
 
         self.overlayPanels = overlayPanels
+        updateMouseUpMonitor()
+    }
+
+    /// Starts the click monitor while there are overlay panels, and drops it without them.
+    private func updateMouseUpMonitor() {
+        guard !overlayPanels.isEmpty else {
+            mouseUpMonitor?.stop()
+            mouseUpMonitor = nil
+            return
+        }
+        let monitor = mouseUpMonitor ?? EventMonitor.passive(for: .leftMouseUp, scope: .universal) { [weak self] _ in
+            self?.scheduleApplicationMenuFrameRefresh()
+        }
+        // Does nothing while it runs; a monitor that could not be installed is tried again.
+        monitor.start()
+        mouseUpMonitor = monitor
+    }
+
+    /// Reads the application menu frames again once a click settles, off the main thread,
+    /// while any overlay panel is on the active space.
+    private func scheduleApplicationMenuFrameRefresh() {
+        guard overlayPanels.contains(where: { $0.isOnActiveSpace }) else {
+            return
+        }
+        applicationMenuDebouncer.schedule { [weak self] in
+            self?.appState?.applicationMenuFrames.refresh(reason: "click", settling: false)
+        }
     }
 }

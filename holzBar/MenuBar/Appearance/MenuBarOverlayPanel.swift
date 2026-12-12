@@ -143,17 +143,11 @@ final class MenuBarOverlayPanel: NSPanel {
     /// Updates the wallpaper 0.1 s after the appearance stops changing.
     private let themeDebouncer = Debouncer(delay: .milliseconds(100))
 
-    /// Reads the application menu frame again 0.05 s after a click settles.
-    private let applicationMenuDebouncer = Debouncer(delay: .milliseconds(50))
-
     /// Tasks that observe notifications and the wallpaper fallback.
     private var observerTasks = [Task<Void, Never>]()
 
     /// Key-value observers of the workspace and the panel.
     private var keyValueObservations = [NSKeyValueObservation]()
-
-    /// The mouse-up monitor for clicks into another space.
-    private var mouseUpMonitor: EventMonitor?
 
     /// Observes whether the system hides the menu bar.
     private var menuBarHiddenObserver: ObservationLoop?
@@ -197,6 +191,14 @@ final class MenuBarOverlayPanel: NSPanel {
                         try await Task.sleep(for: .seconds(30), tolerance: .seconds(5))
                     } catch {
                         return
+                    }
+                    // The settle after a pause and the space change after stepping aside capture again.
+                    guard
+                        let appState = self?.appState,
+                        !appState.systemActivityMonitor.isPaused,
+                        !Self.stepsAside(appState)
+                    else {
+                        continue
                     }
                     self?.insertUpdateFlag(.desktopWallpaper)
                 }
@@ -289,7 +291,8 @@ final class MenuBarOverlayPanel: NSPanel {
             }
         }
 
-        // Special cases for when the user drags an app onto or clicks into another space.
+        // Special case for when the user drags an app onto another space. Clicks are watched
+        // once for all panels, by `MenuBarAppearanceManager`.
         keyValueObservations.append(
             observe(\.isOnActiveSpace, options: [.initial, .new]) { [weak self] _, _ in
                 Task { @MainActor in
@@ -297,14 +300,6 @@ final class MenuBarOverlayPanel: NSPanel {
                 }
             }
         )
-        let mouseUpMonitor = EventMonitor.passive(for: .leftMouseUp, scope: .universal) { [weak self] _ in
-            guard let self, isOnActiveSpace else {
-                return
-            }
-            scheduleApplicationMenuFrameRefresh()
-        }
-        mouseUpMonitor.start()
-        self.mouseUpMonitor = mouseUpMonitor
 
         // Update the desktop wallpaper when the space or the screens change, on the
         // distributed notification "com.apple.desktop" (posted for some wallpaper changes)
@@ -400,13 +395,6 @@ final class MenuBarOverlayPanel: NSPanel {
                 self?.insertUpdateFlag(.desktopWallpaper)
                 try await Task.sleep(for: .seconds(1))
             }
-        }
-    }
-
-    /// Reads the application menu frame again once a click settles, off the main thread.
-    private func scheduleApplicationMenuFrameRefresh() {
-        applicationMenuDebouncer.schedule { [weak self] in
-            self?.appState?.applicationMenuFrames.refresh(reason: "click", settling: false)
         }
     }
 
