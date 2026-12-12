@@ -118,7 +118,9 @@ nonisolated enum MenuBarItemProvider27 {
 
     /// Runs the block on `queue`: at user-initiated priority, or at utility priority when
     /// nobody waits for the read. Not the background class: such a block can be held back for
-    /// minutes under load, and a read a user waits for would queue behind it.
+    /// minutes under load, and a read a user waits for would queue behind it. A read nobody
+    /// waits for does all its work on `queue` itself (``ItemAskRule``), so a caller that queues
+    /// behind it raises it.
     private static func dispatch(_ context: ItemReadContext, _ block: @escaping @Sendable () -> Void) {
         if context.inBackground {
             queue.async(qos: .utility, flags: .enforceQoS, execute: block)
@@ -127,7 +129,7 @@ nonisolated enum MenuBarItemProvider27 {
         }
     }
 
-    /// How many processes a full read asks at once, after MenuBarAgent.
+    /// How many processes a side-by-side read asks at once, after MenuBarAgent.
     ///
     /// Asked one by one, a read takes the sum of the waits for every slow process: the first
     /// read at launch was measured at 12.7 s. Six at a time, it takes about a sixth of that sum,
@@ -135,15 +137,9 @@ nonisolated enum MenuBarItemProvider27 {
     /// threads and send MenuBarAgent and the apps more requests at once.
     private static let askWidth = 6
 
-    /// How long after a concealment change landed a read still asks one process after another.
-    /// MenuBarAgent animates the bar for about 250 ms then, and several requests at once on top
-    /// of that might make it stutter. Whether they do is still to be measured by recording the
-    /// bar during reads; the result decides whether this rule stays, or the width shrinks.
-    private static let settleWindow: TimeInterval = 0.4
-
-    /// Where the requests of a side-by-side read run: at user-initiated priority, also for a
-    /// read nobody waits for. A click or another read someone waits for queues behind it on
-    /// `queue`, and waiting for workers there raises only the thread that waits, not them.
+    /// Where the requests of a side-by-side read run, which only a read somebody waits for makes
+    /// (``ItemAskRule``). It has a priority of its own because the wait for the workers on
+    /// `queue` raises only the thread that waits, not them.
     private static let askQueue = DispatchQueue(
         label: "com.holzcloud.holzBar.MenuBarItemProvider27.asks",
         qos: .userInitiated,
@@ -286,7 +282,7 @@ nonisolated enum MenuBarItemProvider27 {
     private static let freshInterval: TimeInterval = 0.12
 
     /// Tells the provider that a concealment change just moved the bar, so a read that starts
-    /// in the next moments asks one process after another.
+    /// in the next moments asks one process after another (``ItemAskRule``).
     static func noteBarChange() {
         let now = ProcessInfo.processInfo.systemUptime
         withState { $0.lastBarChangeAt = now }
@@ -694,10 +690,15 @@ nonisolated enum MenuBarItemProvider27 {
             asksEveryone = true
         }
         let requests = others.compactMap(request(for:))
-        // While MenuBarAgent moves the bar the others are asked one by one. A change that
-        // landed after this read began, such as during MenuBarAgent's answer, counts too.
-        let isSettling = started - withState { $0.lastBarChangeAt } < Self.settleWindow
-        if requests.count > 1, !isSettling {
+        // A change that landed after this read began, such as during MenuBarAgent's answer,
+        // counts too.
+        let (hasFullRead, lastBarChangeAt) = withState { ($0.lastFullRead != nil, $0.lastBarChangeAt) }
+        let asksSideBySide = ItemAskRule.asksSideBySide(
+            context: context,
+            hasFullRead: hasFullRead,
+            sinceBarChange: started - lastBarChangeAt
+        )
+        if requests.count > 1, asksSideBySide {
             // The workers only ask; what they answer is merged here, in order.
             let answers = SideBySide.map(count: requests.count, width: Self.askWidth, on: Self.askQueue) { index in
                 let request = requests[index]

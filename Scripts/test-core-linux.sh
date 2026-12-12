@@ -105,6 +105,7 @@ sources=(
   InputMonitors
   InputSourceLabel
   InterfaceWindowRule
+  ItemAskRule
   ItemCategory
   ItemChangeCadence
   ItemClassifier
@@ -302,6 +303,7 @@ tests=(
   InputMonitorsTests
   InputSourceLabelTests
   InterfaceWindowRuleTests
+  ItemAskRuleTests
   ItemCategoryTests
   ItemChangeCadenceTests
   ItemClassifierTests

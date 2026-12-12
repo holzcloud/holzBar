@@ -116,7 +116,8 @@ nonisolated struct BarElementMemory<Element: Hashable> {
 nonisolated struct ItemReadContext: Equatable, Sendable {
     /// Whether no process is left out (``ItemScanRoster``).
     let asksEveryone: Bool
-    /// Whether nobody waits for the read, so it runs at utility priority.
+    /// Whether nobody waits for the read, so it runs at utility priority and asks one process
+    /// after another (``ItemAskRule``).
     let inBackground: Bool
 
     /// A read someone may be waiting for.
