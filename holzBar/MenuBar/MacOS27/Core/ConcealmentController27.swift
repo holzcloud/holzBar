@@ -109,7 +109,10 @@ final class ConcealmentController27 {
     ///
     /// If an activation fails, the assertions activated during this call are
     /// released, the previous ones stay live, and the error is rethrown.
-    func apply(target: [Set<String>], running: Set<String>) async throws {
+    ///
+    /// - Returns: Whether any assertion was activated or released.
+    @discardableResult
+    func apply(target: [Set<String>], running: Set<String>) async throws -> Bool {
         try await transition(target: target, running: running, reusingLive: true, name: "apply")
     }
 
@@ -123,13 +126,16 @@ final class ConcealmentController27 {
     /// assertions combine as a union of allowlists, every concealed app stays concealed
     /// throughout. If an activation fails, the old assertions stay live and the error is
     /// rethrown.
-    func renew(target: [Set<String>], running: Set<String>) async throws {
+    ///
+    /// - Returns: Whether any assertion was activated or released.
+    @discardableResult
+    func renew(target: [Set<String>], running: Set<String>) async throws -> Bool {
         try await transition(target: target, running: running, reusingLive: false, name: "renew")
     }
 
-    private func transition(target: [Set<String>], running: Set<String>, reusingLive: Bool, name: String) async throws {
+    private func transition(target: [Set<String>], running: Set<String>, reusingLive: Bool, name: String) async throws -> Bool {
         guard !isTerminating else {
-            return
+            return false
         }
         // Timed: every change has MenuBarAgent lay the bar out again, and that animation is
         // what a stutter of the bar would be made of.
@@ -171,12 +177,13 @@ final class ConcealmentController27 {
             for token in activated {
                 backend.invalidate(token)
             }
-            return
+            return false
         }
         for old in remaining {
             backend.invalidate(old.token)
         }
         live = next
+        return !activated.isEmpty || !remaining.isEmpty
     }
 
     /// Releases every live assertion as the app quits and keeps later or in-flight

@@ -165,6 +165,24 @@ struct ConcealmentController27Tests {
         #expect(backend.activationCount == 1)
     }
 
+    @Test("The first apply reports a change, an equal one none")
+    func applyReportsChanges() async throws {
+        let backend = FakeConcealmentBackend(universe: running)
+        let controller = ConcealmentController27(backend: backend)
+        #expect(try await controller.apply(target: allHidden, running: running))
+        #expect(try await !controller.apply(target: allHidden, running: running))
+    }
+
+    @Test("An apply after a target change reports a change, also when it only releases")
+    func applyAfterTargetChangeReportsAChange() async throws {
+        let backend = FakeConcealmentBackend(universe: running)
+        let controller = ConcealmentController27(backend: backend)
+        try await controller.apply(target: allHidden, running: running)
+        #expect(try await controller.apply(target: hiddenRevealed, running: running))
+        #expect(try await controller.apply(target: [], running: running))
+        #expect(try await !controller.apply(target: [], running: running))
+    }
+
     @Test("A launched app is allowed without exposing concealed apps")
     func launchedApp() async throws {
         let backend = FakeConcealmentBackend(universe: running.union(["new.app"]))
@@ -293,6 +311,14 @@ struct ConcealmentController27Tests {
         let during = backend.history.dropFirst(historyBefore)
         #expect(!during.isEmpty)
         #expect(during.allSatisfy { $0.isSuperset(of: ["hidden.app", "always.app"]) })
+    }
+
+    @Test("A renewal of an unchanged target reports a change")
+    func renewReportsAChange() async throws {
+        let backend = FakeConcealmentBackend(universe: running)
+        let controller = ConcealmentController27(backend: backend)
+        try await controller.apply(target: allHidden, running: running)
+        #expect(try await controller.renew(target: allHidden, running: running))
     }
 
     @Test("A renewal with an unchanged target still activates, unlike apply")
