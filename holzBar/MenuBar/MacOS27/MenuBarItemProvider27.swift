@@ -94,6 +94,8 @@ nonisolated enum MenuBarItemProvider27 {
         let application: AXUIElement
         /// How many children the bar returned, `nil` when no bar with children was returned.
         let childCount: Int?
+        /// The children of MenuBarAgent's bar, empty for every other process.
+        let barChildren: [AXUIElement]
         /// The items of the children that have a frame.
         let items: [RawItem]
         /// The frame of the system overflow control, which only MenuBarAgent has.
@@ -171,6 +173,8 @@ nonisolated enum MenuBarItemProvider27 {
         var scanSchedule = AccessibilityScanSchedule27()
         /// The processes a read may leave out. Only used on `queue`.
         var roster = ItemScanRoster()
+        /// What MenuBarAgent listed for the bar at the last full read. Only used on `queue`.
+        var barElements = BarElementMemory<AXUIElement>()
         /// What each process reported at its last read, and how many reads in a row its answer
         /// has been carried over since. Only used on `queue`.
         var lastRawByPID = [pid_t: [RawItem]]()
@@ -506,6 +510,9 @@ nonisolated enum MenuBarItemProvider27 {
         var roster = withState { $0.roster }
         roster.retain(running: runningPIDs)
         var skipped = 0
+        var asksEveryone = context.asksEveryone
+        // What MenuBarAgent lists for the bar now, `nil` while it could not be read.
+        var agentElements: Set<AXUIElement>?
 
         // Whether the process is asked and how long it is waited for, `nil` to leave it out.
         // Nothing of one process's answer changes this for another.
@@ -519,7 +526,7 @@ nonisolated enum MenuBarItemProvider27 {
             if
                 pid != ownPID,
                 bundleID != menuBarAgentBundleID,
-                roster.skips(pid: pid, asksEveryone: context.asksEveryone, isConcealed: concealedPIDs.contains(pid))
+                roster.skips(pid: pid, asksEveryone: asksEveryone, isConcealed: concealedPIDs.contains(pid))
             {
                 skipped += 1
                 return nil
@@ -562,7 +569,8 @@ nonisolated enum MenuBarItemProvider27 {
                     hasItems: hasItems,
                     // Only asked of the bundle when it has none.
                     mayOwnItem: !hasItems && Self.mayOwnItem(app),
-                    isConcealed: concealedPIDs.contains(pid)
+                    isConcealed: concealedPIDs.contains(pid),
+                    at: now
                 )
             }
             guard let childCount = answer.childCount else {
@@ -625,9 +633,14 @@ nonisolated enum MenuBarItemProvider27 {
                 // items within the span they occupy (measured on macOS 27.0: 237 points from the
                 // leftmost of them to the clock's right edge).
                 var framesByDisplay = [CGDirectDisplayID: [CGRect]]()
-                for window in elements(answer.application, kAXWindowsAttribute) ?? [] {
+                // The elements of the bar, from its own list and from the windows that draw it.
+                let windows = elements(answer.application, kAXWindowsAttribute)
+                var listed = Set(answer.barChildren)
+                for window in windows ?? [] {
                     for child in elements(window, kAXChildrenAttribute) ?? [] {
                         let hosted = elements(child, kAXChildrenAttribute)?.first ?? child
+                        listed.insert(child)
+                        listed.insert(hosted)
                         guard let itemFrame = frame(of: hosted) else {
                             continue
                         }
@@ -640,6 +653,7 @@ nonisolated enum MenuBarItemProvider27 {
                         framesByDisplay[display, default: []].append(itemFrame)
                     }
                 }
+                agentElements = windows == nil ? nil : listed
                 let perDisplay = framesByDisplay.compactMapValues { frames -> [CGRect]? in
                     guard let clock = frames.max(by: { $0.width < $1.width }), clock.width > 80 else {
                         return nil
@@ -671,6 +685,12 @@ nonisolated enum MenuBarItemProvider27 {
         }
 
         agents.compactMap(request(for:)).forEach(askAndMerge)
+        // An element that came to the bar or left it may be the item of a process that reads
+        // leave out, so this read asks everyone (``BarElementMemory``).
+        var barElements = withState { $0.barElements }
+        if barElements.note(agentElements) {
+            asksEveryone = true
+        }
         let requests = others.compactMap(request(for:))
         // While MenuBarAgent moves the bar the others are asked one by one. A change that
         // landed after this read began, such as during MenuBarAgent's answer, counts too.
@@ -697,6 +717,7 @@ nonisolated enum MenuBarItemProvider27 {
         withState {
             $0.scanSchedule = scanSchedule
             $0.roster = roster
+            $0.barElements = barElements
             $0.lastRawByPID = lastRawByPID
             $0.carriedReads = carriedReads
             $0.unseenChangePIDs.formUnion(changedPIDs)
@@ -785,7 +806,14 @@ nonisolated enum MenuBarItemProvider27 {
             CFGetTypeID(barValue) == AXUIElementGetTypeID(),
             let children = elements(barValue as! AXUIElement, kAXChildrenAttribute) // swiftlint:disable:this force_cast
         else {
-            return ProcessAnswer(result: result, application: application, childCount: nil, items: [], chevronFrame: nil)
+            return ProcessAnswer(
+                result: result,
+                application: application,
+                childCount: nil,
+                barChildren: [],
+                items: [],
+                chevronFrame: nil
+            )
         }
         var chevronFrame: CGRect?
         var ownerItems = [(element: AXUIElement, identifier: String, index: Int)]()
@@ -830,6 +858,7 @@ nonisolated enum MenuBarItemProvider27 {
             result: result,
             application: application,
             childCount: children.count,
+            barChildren: bundleID == menuBarAgentBundleID ? children : [],
             items: items,
             chevronFrame: chevronFrame
         )
