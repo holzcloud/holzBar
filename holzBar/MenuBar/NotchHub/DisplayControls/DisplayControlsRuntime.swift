@@ -582,10 +582,23 @@ final class DisplayControlsRuntime: HubModuleRuntime {
 
     /// Moves the level by steps of 5 percent, for the keyboard and VoiceOver.
     func adjustVolume(by steps: Int) {
+        // With a read still out the level held may be that of another device.
+        if isVolumeReadPending {
+            refreshVolume()
+        }
         guard let volume else {
             return
         }
         setVolume(DisplayControlsLevel.stepped(volume, by: steps))
+    }
+
+    /// Mutes the output when it is not muted, and unmutes it when it is.
+    func toggleMute() {
+        // With a read still out the state held may be that of another device.
+        if isVolumeReadPending {
+            refreshVolume()
+        }
+        setMuted(!isMuted)
     }
 
     /// Mutes or unmutes the output. The state shown afterwards is the one read back.
