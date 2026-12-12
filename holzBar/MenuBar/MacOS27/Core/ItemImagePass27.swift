@@ -17,7 +17,8 @@ import Foundation
 ///
 /// A pass is clean when no item was left out of it: none had moved, was drawn over another or
 /// was refused as another application's glyph. Such an item needs another pass, even of a bar
-/// that looks the same.
+/// that looks the same. A tile in which no glyph is found does not count: the same capture gives
+/// the same tile, so another pass would find none either.
 nonisolated struct ItemImagePass27: Equatable, Sendable {
     /// Everything a pass makes its pictures from.
     nonisolated struct Fingerprint: Equatable, Sendable {
