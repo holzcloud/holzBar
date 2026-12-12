@@ -617,11 +617,17 @@ final class AppState {
 
         // No capture of every section at launch: images are taken when a view that
         // shows them opens (Settings here; the Shelf, search and groups on their own).
+        // In Settings only the Layout pane shows item pictures (its sheets sit on that
+        // pane), so the other panes capture nothing. The value turns true when the
+        // Layout pane is entered, by opening Settings on it or by switching to it,
+        // which gives the pane current pictures at once.
         // Combine throttled this by 0.1 s; the loop already reports a burst of changes
         // once, with the last value.
         observers.append(
             ObservationLoop.observe { [navigationState] in
-                navigationState.isAppFrontmost && navigationState.isSettingsPresented
+                navigationState.isAppFrontmost
+                    && navigationState.isSettingsPresented
+                    && navigationState.settingsNavigationIdentifier == .menuBarLayout
             } onChange: { [weak self] shouldUpdate in
                 guard let self, shouldUpdate else {
                     return

@@ -210,15 +210,20 @@ final class MenuBarManager {
             }
         )
 
-        // The average colour is shown only in Settings, so it is updated every
-        // 5 seconds only while the Settings window is visible (and once when it shows).
+        // Only the bars of the Layout pane use the average colour, so it is updated
+        // every 5 seconds only while that pane is visible (and once when it shows).
         if let navigationState = appState?.navigationState {
             observers.append(
-                ObservationLoop.observe { navigationState.isSettingsPresented } onChange: { [weak self] isVisible in
-                    self?.updateAverageColorTimer(isSettingsVisible: isVisible)
+                ObservationLoop.observe {
+                    navigationState.isSettingsPresented && navigationState.settingsNavigationIdentifier == .menuBarLayout
+                } onChange: { [weak self] isVisible in
+                    self?.updateAverageColorTimer(isLayoutVisible: isVisible)
                 }
             )
-            updateAverageColorTimer(isSettingsVisible: navigationState.isSettingsPresented)
+            updateAverageColorTimer(
+                isLayoutVisible: navigationState.isSettingsPresented
+                    && navigationState.settingsNavigationIdentifier == .menuBarLayout
+            )
         }
 
         // Hide application menus when a section is shown (if applicable).
@@ -291,11 +296,11 @@ final class MenuBarManager {
         }
     }
 
-    /// Starts or stops the 5 s average colour update with the Settings window's visibility.
-    private func updateAverageColorTimer(isSettingsVisible: Bool) {
+    /// Starts or stops the 5 s average colour update with the Layout pane's visibility.
+    private func updateAverageColorTimer(isLayoutVisible: Bool) {
         averageColorTask?.cancel()
         averageColorTask = nil
-        guard isSettingsVisible else {
+        guard isLayoutVisible else {
             return
         }
         averageColorTask = Task { [weak self] in
