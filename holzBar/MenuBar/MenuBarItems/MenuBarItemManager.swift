@@ -169,7 +169,8 @@ final class MenuBarItemManager {
         // The events are debounced by 1 s, as the Combine pipeline was, but wait 5 s at
         // most, and an item owner that keeps changing its elements forces a read at most
         // every 30 s (ItemChangeCadence); the fallback reads at once, so events that never
-        // pause cannot hold it up.
+        // pause cannot hold it up. A helper's launch or quit reads nothing, an app whose
+        // elements changed is asked alone first, and everything else reads the whole bar.
         runningApplicationsObservation = NSWorkspace.shared.observe(\.runningApplications, options: [.old, .new]) { [weak self] _, change in
             // Reads only properties of the changed applications, which NSRunningApplication
             // returns atomically, and keeps no reference to them.
@@ -262,7 +263,8 @@ final class MenuBarItemManager {
     /// or 5 s after the first of them while they keep coming; an item owner whose elements
     /// change every moment (on macOS 27) forces such a read at most every 30 s
     /// (``ItemChangeCadence``). The launch or quit of a process that cannot own an item reads
-    /// nothing.
+    /// nothing. Apps whose elements changed are asked alone first; any other event reads the
+    /// whole bar.
     ///
     /// Nothing is read while the screen is locked, the Mac sleeps or the session is away;
     /// the list is read once the bar has settled afterwards.
@@ -293,10 +295,19 @@ final class MenuBarItemManager {
         }
     }
 
-    /// Reads the item list again as far as the events behind the read call for.
+    /// Reads the item list again as far as the events behind the read call for. Apps whose
+    /// elements changed are asked alone, and the bar is read only when their items differ
+    /// from the last full read.
     private func readItemList(for scope: ItemChangeCadence.Scope) async {
         switch scope {
-        case .owners, .everything:
+        case .owners(let pids):
+            if await backend.ownersChanged(pids) {
+                await cacheItemsIfNeeded()
+            } else {
+                // Failed observer registrations are retried as after an unchanged full read.
+                backend.itemListRefreshSkipped()
+            }
+        case .everything:
             await cacheItemsIfNeeded()
         }
     }

@@ -172,5 +172,6 @@ nonisolated private func itemChangeObserverCallback(
     _ context: UnsafeMutableRawPointer?
 ) {
     let pid = context.map { pid_t(truncatingIfNeeded: Int(bitPattern: $0)) } ?? 0
+    Signposts.event("itemChange", Int(pid))
     NotificationCenter.default.post(name: .menuBarItemsMayHaveChanged27, object: nil, userInfo: ["pid": pid])
 }

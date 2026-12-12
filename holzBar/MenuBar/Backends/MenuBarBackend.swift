@@ -60,6 +60,10 @@ protocol MenuBarBackend: AnyObject {
     /// be asked now, is pending. A window that no app claims is not.
     func hasPendingItemLookups(in signature: [CGWindowID]) async -> Bool
 
+    /// Whether the items of these processes may have changed since the last full read. A
+    /// backend that cannot tell answers `true`.
+    func ownersChanged(_ pids: Set<pid_t>) async -> Bool
+
     /// Called when a refresh found the item list unchanged and did not rebuild the cache,
     /// so work that rides on the refreshes can run anyway.
     func itemListRefreshSkipped()
@@ -96,6 +100,8 @@ protocol MenuBarBackend: AnyObject {
 
 extension MenuBarBackend {
     var reordersItems: Bool { canMoveItems }
+
+    func ownersChanged(_ pids: Set<pid_t>) async -> Bool { true }
 }
 
 /// A tap that `HIDEventManager` starts and stops with its other monitors.

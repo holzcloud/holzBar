@@ -127,6 +127,9 @@ nonisolated enum MenuBarItemProvider27 {
         /// has been carried over since. Only used on `queue`.
         var lastRawByPID = [pid_t: [RawItem]]()
         var carriedReads = [pid_t: Int]()
+        /// Processes whose answer a full read found changed since the item list's signature was
+        /// last read, so no owner check takes a change another read saw first for none.
+        var unseenChangePIDs = Set<pid_t>()
         var lastItems: [MenuBarItem]?
         var lastReadAt: TimeInterval = 0
 
@@ -162,7 +165,10 @@ nonisolated enum MenuBarItemProvider27 {
     /// while MenuBarAgent was animating the bar. The window is short on purpose — the
     /// before-and-after reads that decide which items sat still for a capture are further
     /// apart than this, so they still see the bar twice.
-    static func items() async -> [MenuBarItem] {
+    ///
+    /// - Parameter markingChangesSeen: Whether the caller reads the item list's signature, so
+    ///   the changes the full reads found reach the item cache.
+    static func items(markingChangesSeen: Bool = false) async -> [MenuBarItem] {
         // Read on the main actor, where AppKit changes the list: read on the queue, it races
         // an app launching or quitting, which crashed holzBar's macOS 26 lookup (SourcePIDCache).
         let runningApplications = await MainActor.run {
@@ -180,6 +186,9 @@ nonisolated enum MenuBarItemProvider27 {
                     return items
                 }
                 if let fresh {
+                    if markingChangesSeen {
+                        withState { $0.unseenChangePIDs.removeAll() }
+                    }
                     logger.debug("Item scan: answered from the read just finished")
                     Signposts.event("itemScan.reused")
                     continuation.resume(returning: fresh)
@@ -190,6 +199,9 @@ nonisolated enum MenuBarItemProvider27 {
                 let areaChanged = withState { state in
                     state.lastItems = items
                     state.lastReadAt = ProcessInfo.processInfo.systemUptime
+                    if markingChangesSeen {
+                        state.unseenChangePIDs.removeAll()
+                    }
                     return state.itemsAreaInputs != inputsBefore
                 }
                 // A concealed item keeps reporting its old frame and the items right of it do
@@ -390,7 +402,8 @@ nonisolated enum MenuBarItemProvider27 {
         // The schedule is only used on `queue`, so a copy is read here and written back below.
         var scanSchedule = withState { $0.scanSchedule }
         scanSchedule.retain(running: Set(applications.map(\.processIdentifier)))
-        var lastRawByPID = withState { $0.lastRawByPID }
+        let previousRawByPID = withState { $0.lastRawByPID }
+        var lastRawByPID = previousRawByPID
         var carriedReads = withState { $0.carriedReads }
         let runningPIDs = Set(runningApplications.map(\.processIdentifier))
         let concealedPIDs = withState { $0.concealedPIDs }
@@ -518,10 +531,14 @@ nonisolated enum MenuBarItemProvider27 {
             }
         }
 
+        let changedPIDs = lastRawByPID.filter { pid, items in
+            hasChanged(previous: previousRawByPID[pid], answer: .items(comparable(items)), isConcealed: false)
+        }.keys
         withState {
             $0.scanSchedule = scanSchedule
             $0.lastRawByPID = lastRawByPID
             $0.carriedReads = carriedReads
+            $0.unseenChangePIDs.formUnion(changedPIDs)
         }
 
         if retryIfMenuBarMoves, Bridging.getActiveMenuBarDisplayID() != activeDisplayID {
@@ -773,6 +790,92 @@ nonisolated enum MenuBarItemProvider27 {
         withState { $0.entries[windowID] = entry }
         Signposts.end(ownerSignpost, 1)
         return item
+    }
+
+    // MARK: Checking Owners
+
+    /// Whether the items of these processes may have changed since the last full read, asking
+    /// only them.
+    ///
+    /// `true` leaves it to a full read: also when one of them cannot be asked alone (holzBar's
+    /// own process, MenuBarAgent, one that quit, has no bundle identifier or is skipped by the
+    /// scan schedule), or when another full read found its items changed and the item list has
+    /// not caught up. Nothing is written: the full reads stay the only writers of what they keep.
+    static func ownersChanged(_ pids: Set<pid_t>) async -> Bool {
+        // Read on the main actor, as in `items()`.
+        let runningApplications = await MainActor.run {
+            NSWorkspace.shared.runningApplications
+        }
+        return await withCheckedContinuation { continuation in
+            queue.async {
+                let ownerSignpost = Signposts.begin("itemScan.owner", pids.count)
+                let changed = askedOwnersChanged(pids, runningApplications: runningApplications)
+                Signposts.end(ownerSignpost, changed ? 1 : 0)
+                logger.debug("Owner check: \(pids.count, privacy: .public) processes, changed: \(changed, privacy: .public)")
+                continuation.resume(returning: changed)
+            }
+        }
+    }
+
+    private static func askedOwnersChanged(_ pids: Set<pid_t>, runningApplications: [NSRunningApplication]) -> Bool {
+        let (unseen, lastRawByPID, concealedPIDs) = withState {
+            ($0.unseenChangePIDs, $0.lastRawByPID, $0.concealedPIDs)
+        }
+        guard unseen.isDisjoint(with: pids) else {
+            return true
+        }
+        let ownPID = ProcessInfo.processInfo.processIdentifier
+        // Every process has to be one that can be asked alone before any of them is asked.
+        var owners = [(pid: pid_t, bundleID: String, timeout: Float)]()
+        for pid in pids {
+            guard
+                pid != ownPID,
+                let app = runningApplications.first(where: { $0.processIdentifier == pid }),
+                let bundleID = app.bundleIdentifier,
+                bundleID != menuBarAgentBundleID,
+                let timeout = currentTimeout(for: pid, ownPID: ownPID)
+            else {
+                return true
+            }
+            owners.append((pid, bundleID, timeout))
+        }
+        return owners.contains { owner in
+            let answer = ask(pid: owner.pid, bundleID: owner.bundleID, timeout: owner.timeout)
+            let compared: OwnerReadCheck.Answer<AXUIElement> = switch answer.result {
+            case .success: .items(comparable(answer.items))
+            case .cannotComplete: .failed(timedOut: true)
+            default: .failed(timedOut: false)
+            }
+            return hasChanged(previous: lastRawByPID[owner.pid], answer: compared, isConcealed: concealedPIDs.contains(owner.pid))
+        }
+    }
+
+    private static func comparable(_ items: [RawItem]) -> [OwnerReadCheck.Item<AXUIElement>] {
+        items.map { item in
+            OwnerReadCheck.Item(
+                element: item.element,
+                identifier: item.identifier,
+                index: item.index,
+                minX: item.frame.minX,
+                minY: item.frame.minY,
+                width: item.frame.width,
+                height: item.frame.height
+            )
+        }
+    }
+
+    /// ``OwnerReadCheck`` for what one process answered before, `nil` when it was not read.
+    private static func hasChanged(
+        previous: [RawItem]?,
+        answer: OwnerReadCheck.Answer<AXUIElement>,
+        isConcealed: Bool
+    ) -> Bool {
+        OwnerReadCheck.hasChanged(
+            previous: previous.map(comparable),
+            answer: answer,
+            isConcealed: isConcealed,
+            sameElement: { CFEqual($0, $1) }
+        )
     }
 
     private static func tag(for raw: RawItem, ownPID: pid_t) -> MenuBarItemTag? {
