@@ -499,7 +499,10 @@ final class AppState {
         }
         appearanceManager.systemActivityDidSettle()
         Task {
-            await itemManager.cacheItemsRegardless()
+            // Anything may have changed meanwhile, so every process is asked.
+            await ItemReadContext.$current.withValue(.everyone) {
+                _ = await itemManager.cacheItemsRegardless()
+            }
             // Items that macOS put elsewhere while the displays changed go back.
             await itemManager.reconcileSections(trigger: .settle)
             await itemManager.retryPausedRehide()

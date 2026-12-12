@@ -113,6 +113,7 @@ sources=(
   ItemOrder
   ItemPlaceholder
   ItemRuleMemory
+  ItemScanRoster
   ItemSpacingAvailability
   ItemTimer
   LayoutDraft

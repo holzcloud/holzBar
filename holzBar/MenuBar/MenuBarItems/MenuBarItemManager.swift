@@ -201,7 +201,10 @@ final class MenuBarItemManager {
                 }
             }
         }
+        // The fallback asks nobody who has no item and cannot own one, except every 10th round,
+        // and runs at utility priority (``ItemScanRoster``, ``ItemReadContext``).
         observerTasks.append(Task { [weak self] in
+            var round = 0
             while true {
                 do {
                     try await Task.sleep(for: .seconds(60), tolerance: .seconds(10))
@@ -212,7 +215,13 @@ final class MenuBarItemManager {
                     return
                 }
                 if self.appState?.systemActivityMonitor.isPaused != true {
-                    await cacheItemsIfNeeded()
+                    round += 1
+                    let context: ItemReadContext = ItemScanRoster.fallbackAsksEveryone(round: round)
+                        ? .everyoneInBackground
+                        : .background
+                    await ItemReadContext.$current.withValue(context) {
+                        await cacheItemsIfNeeded()
+                    }
                 }
             }
         })
@@ -223,7 +232,10 @@ final class MenuBarItemManager {
                 return
             }
             Task {
-                await self.cacheItemsRegardless()
+                // Layout lists every item, so every process is asked.
+                await ItemReadContext.$current.withValue(.everyone) {
+                    _ = await self.cacheItemsRegardless()
+                }
             }
         }
 
@@ -322,18 +334,20 @@ final class MenuBarItemManager {
 
     /// Reads the item list again as far as the events behind the read call for. Apps whose
     /// elements changed are asked alone, and the bar is read only when their items differ
-    /// from the last full read.
+    /// from the last full read. Nobody waits for such a read, so it runs at utility priority.
     private func readItemList(for scope: ItemChangeCadence.Scope) async {
-        switch scope {
-        case .owners(let pids):
-            if await backend.ownersChanged(pids) {
+        await ItemReadContext.$current.withValue(.background) {
+            switch scope {
+            case .owners(let pids):
+                if await backend.ownersChanged(pids) {
+                    await cacheItemsIfNeeded()
+                } else {
+                    // Failed observer registrations are retried as after an unchanged full read.
+                    backend.itemListRefreshSkipped()
+                }
+            case .everything:
                 await cacheItemsIfNeeded()
-            } else {
-                // Failed observer registrations are retried as after an unchanged full read.
-                backend.itemListRefreshSkipped()
             }
-        case .everything:
-            await cacheItemsIfNeeded()
         }
     }
 
@@ -694,22 +708,12 @@ extension MenuBarItemManager {
                 return
             }
 
-            if let appState, let cache = backend.cacheFromLayout(items: items, displayID: displayID, appState: appState) {
-                // On macOS 27 the saved layout, not the order on the bar, places items in sections
-                // (see `AccessibilityBackend27`). The items are keyed together, so several
-                // items of one app keep apart (`ItemIdentity`); titles are not learned here.
-                identityKeysByWindow = identityKeys(for: items)
-                if itemCache != cache {
-                    itemCache = cache
-                    logger.info(
-                        """
-                        macOS 27 cache: \
-                        visible=\(cache[.visible].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
-                        hidden=\(cache[.hidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
-                        alwaysHidden=\(cache[.alwaysHidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash))
-                        """
-                    )
-                }
+            // What reacts to the new cache, the concealer's follow-up reads among it, inherits
+            // task-local values, so it must not take the priority of the read that led here.
+            let isCachedFromLayout = ItemReadContext.$current.withValue(.standard) {
+                cacheFromSavedLayout(items: items, displayID: displayID)
+            }
+            if isCachedFromLayout {
                 return
             }
 
@@ -810,6 +814,30 @@ extension MenuBarItemManager {
             }
         }
         return itemReadCount != readsBefore
+    }
+
+    /// Builds the cache from the saved layout where the backend does that (macOS 27), and
+    /// returns whether it did.
+    private func cacheFromSavedLayout(items: [MenuBarItem], displayID: CGDirectDisplayID?) -> Bool {
+        guard let appState, let cache = backend.cacheFromLayout(items: items, displayID: displayID, appState: appState) else {
+            return false
+        }
+        // On macOS 27 the saved layout, not the order on the bar, places items in sections
+        // (see `AccessibilityBackend27`). The items are keyed together, so several
+        // items of one app keep apart (`ItemIdentity`); titles are not learned here.
+        identityKeysByWindow = identityKeys(for: items)
+        if itemCache != cache {
+            itemCache = cache
+            logger.info(
+                """
+                macOS 27 cache: \
+                visible=\(cache[.visible].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
+                hidden=\(cache[.hidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
+                alwaysHidden=\(cache[.alwaysHidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash))
+                """
+            )
+        }
+        return true
     }
 
     /// Caches the current menu bar items, if the items have changed

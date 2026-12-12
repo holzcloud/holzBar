@@ -97,8 +97,21 @@ nonisolated enum MenuBarItemProvider27 {
     private static let maximumCarriedReads = 4
 
     /// Accessibility calls block, so they run on their own queue, off the Swift
-    /// concurrency pool (see `MenuBarItemImageCache.captureQueue`).
-    private static let queue = DispatchQueue(label: "com.holzcloud.holzBar.MenuBarItemProvider27", qos: .userInitiated)
+    /// concurrency pool (see `MenuBarItemImageCache.captureQueue`). It has no priority of its
+    /// own, which would be the lowest any of its blocks runs at; ``dispatch(_:_:)`` gives each
+    /// block its priority.
+    private static let queue = DispatchQueue(label: "com.holzcloud.holzBar.MenuBarItemProvider27")
+
+    /// Runs the block on `queue`: at user-initiated priority, or at utility priority when
+    /// nobody waits for the read. Not the background class: such a block can be held back for
+    /// minutes under load, and a read a user waits for would queue behind it.
+    private static func dispatch(_ context: ItemReadContext, _ block: @escaping @Sendable () -> Void) {
+        if context.inBackground {
+            queue.async(qos: .utility, flags: .enforceQoS, execute: block)
+        } else {
+            queue.async(qos: .userInitiated, flags: .enforceQoS, execute: block)
+        }
+    }
 
     /// The provider's mutable state, read from any thread and written on `queue`.
     private struct State {
@@ -123,6 +136,8 @@ nonisolated enum MenuBarItemProvider27 {
         var foldedMemory = FoldedItemMemory27<Folded>()
         /// Only used on `queue`.
         var scanSchedule = AccessibilityScanSchedule27()
+        /// The processes a read may leave out. Only used on `queue`.
+        var roster = ItemScanRoster()
         /// What each process reported at its last read, and how many reads in a row its answer
         /// has been carried over since. Only used on `queue`.
         var lastRawByPID = [pid_t: [RawItem]]()
@@ -169,18 +184,25 @@ nonisolated enum MenuBarItemProvider27 {
     /// before-and-after reads that decide which items sat still for a capture are further
     /// apart than this, so they still see the bar twice.
     ///
+    /// Whom a new read asks and at which priority follows ``ItemReadContext/current``. A read
+    /// that has to ask everyone is never answered from the one just finished, which may have
+    /// left processes out.
+    ///
     /// - Parameter markingChangesSeen: Whether the caller reads the item list's signature, so
     ///   the changes the full reads found reach the item cache.
     static func items(markingChangesSeen: Bool = false) async -> [MenuBarItem] {
+        // Read here: a task-local value does not follow a block to the queue.
+        let context = ItemReadContext.current
         // Read on the main actor, where AppKit changes the list: read on the queue, it races
         // an app launching or quitting, which crashed holzBar's macOS 26 lookup (SourcePIDCache).
         let runningApplications = await MainActor.run {
             NSWorkspace.shared.runningApplications
         }
         return await withCheckedContinuation { continuation in
-            queue.async {
+            dispatch(context) {
                 let fresh: [MenuBarItem]? = withState { state in
                     guard
+                        !context.asksEveryone,
                         let items = state.lastItems,
                         ProcessInfo.processInfo.systemUptime - state.lastReadAt < freshInterval
                     else {
@@ -198,7 +220,7 @@ nonisolated enum MenuBarItemProvider27 {
                     return
                 }
                 let inputsBefore = withState { $0.itemsAreaInputs }
-                let items = readItems(runningApplications: runningApplications)
+                let items = readItems(runningApplications: runningApplications, context: context)
                 let areaChanged = withState { state in
                     state.lastItems = items
                     state.lastReadAt = ProcessInfo.processInfo.systemUptime
@@ -389,8 +411,18 @@ nonisolated enum MenuBarItemProvider27 {
         )
     }
 
+    /// Whether the process may own an item by its bundle's place
+    /// (``AgentLaunches27/mayOwnItem(bundlePath:policy:)``). A process without a bundle path
+    /// counts: nothing tells it apart from an app that owns one.
+    private static func mayOwnItem(_ app: NSRunningApplication) -> Bool {
+        AgentLaunches27.anyMayOwnItem([
+            (bundlePath: app.bundleURL?.path(percentEncoded: false), policy: AgentLaunches27.Policy(app.activationPolicy)),
+        ])
+    }
+
     private static func readItems(
         runningApplications: [NSRunningApplication],
+        context: ItemReadContext,
         retryIfMenuBarMoves: Bool = true
     ) -> [MenuBarItem] {
         // Timed: a scan that runs while MenuBarAgent is animating the bar is a suspect for
@@ -428,12 +460,25 @@ nonisolated enum MenuBarItemProvider27 {
         let concealedPIDs = withState { $0.concealedPIDs }
         lastRawByPID = lastRawByPID.filter { runningPIDs.contains($0.key) }
         carriedReads = carriedReads.filter { runningPIDs.contains($0.key) }
+        var roster = withState { $0.roster }
+        roster.retain(running: runningPIDs)
+        var skipped = 0
 
         for app in applications {
             guard let bundleID = app.bundleIdentifier else {
                 continue
             }
             let pid = app.processIdentifier
+            // Processes without an item that cannot own one are left out (``ItemScanRoster``).
+            // holzBar and MenuBarAgent are always asked.
+            if
+                pid != ownPID,
+                bundleID != menuBarAgentBundleID,
+                roster.skips(pid: pid, asksEveryone: context.asksEveryone, isConcealed: concealedPIDs.contains(pid))
+            {
+                skipped += 1
+                continue
+            }
             let timeout: Float
             if pid == ownPID {
                 timeout = Self.ownTimeout
@@ -452,6 +497,22 @@ nonisolated enum MenuBarItemProvider27 {
                 // for every process at every read.
                 let isYoung = timedOut && Self.isYoung(app)
                 scanSchedule.record(pid: pid, timedOut: timedOut, now: now, isYoung: isYoung)
+            }
+            // Only an answer says something about the process's items, not a timeout or an error,
+            // and not a bar whose children could not be read.
+            let isAnswer = result == .noValue || result == .attributeUnsupported
+                || (result == .success && answer.childCount != nil)
+            if isAnswer, pid != ownPID, bundleID != menuBarAgentBundleID {
+                // An owner is not left out after one answer without items: its bar can be
+                // missing from a read while it still runs.
+                let hasItems = (answer.childCount ?? 0) > 0 || previousRawByPID[pid]?.isEmpty == false
+                roster.noteAnswer(
+                    pid: pid,
+                    hasItems: hasItems,
+                    // Only asked of the bundle when it has none.
+                    mayOwnItem: !hasItems && Self.mayOwnItem(app),
+                    isConcealed: concealedPIDs.contains(pid)
+                )
             }
             guard let childCount = answer.childCount else {
                 // macOS 27.2 can leave holzBar's own bar out of a read; holzBar still runs, so
@@ -555,14 +616,17 @@ nonisolated enum MenuBarItemProvider27 {
         }.keys
         withState {
             $0.scanSchedule = scanSchedule
+            $0.roster = roster
             $0.lastRawByPID = lastRawByPID
             $0.carriedReads = carriedReads
             $0.unseenChangePIDs.formUnion(changedPIDs)
         }
 
         if retryIfMenuBarMoves, Bridging.getActiveMenuBarDisplayID() != activeDisplayID {
-            return readItems(runningApplications: runningApplications, retryIfMenuBarMoves: false)
+            return readItems(runningApplications: runningApplications, context: context, retryIfMenuBarMoves: false)
         }
+        Signposts.event("itemScan.skipped", skipped)
+        logger.debug("Item scan: skipped \(skipped, privacy: .public) processes without items")
         let (items, newEntries) = build(
             rawItems.sorted { $0.frame.minX < $1.frame.minX },
             ownPID: ownPID,
@@ -739,12 +803,13 @@ nonisolated enum MenuBarItemProvider27 {
     /// that a press and ``currentBounds(for:)`` use this read's element and frame. Everything
     /// else the full reads keep stays as they left it.
     static func drawnItem(windowID: CGWindowID, ownerPID: pid_t) async -> MenuBarItem? {
+        let context = ItemReadContext.current
         // Read on the main actor, as in `items()`.
         let runningApplications = await MainActor.run {
             NSWorkspace.shared.runningApplications
         }
         return await withCheckedContinuation { continuation in
-            queue.async {
+            dispatch(context) {
                 let item = readItem(windowID: windowID, ownerPID: ownerPID, runningApplications: runningApplications)
                 continuation.resume(returning: item)
             }
@@ -820,16 +885,25 @@ nonisolated enum MenuBarItemProvider27 {
     /// `true` leaves it to a full read: also when one of them cannot be asked alone (holzBar's
     /// own process, MenuBarAgent, one that quit, has no bundle identifier or is skipped by the
     /// scan schedule), or when another full read found its items changed and the item list has
-    /// not caught up. Nothing is written: the full reads stay the only writers of what they keep.
+    /// not caught up. The full reads stay the only writers of what they keep; on a change the
+    /// processes are only taken off the list of those a read may leave out, so that read asks them.
     static func ownersChanged(_ pids: Set<pid_t>) async -> Bool {
+        let context = ItemReadContext.current
         // Read on the main actor, as in `items()`.
         let runningApplications = await MainActor.run {
             NSWorkspace.shared.runningApplications
         }
         return await withCheckedContinuation { continuation in
-            queue.async {
+            dispatch(context) {
                 let ownerSignpost = Signposts.begin("itemScan.owner", pids.count)
                 let changed = askedOwnersChanged(pids, runningApplications: runningApplications)
+                if changed {
+                    withState { state in
+                        for pid in pids {
+                            state.roster.forget(pid: pid)
+                        }
+                    }
+                }
                 Signposts.end(ownerSignpost, changed ? 1 : 0)
                 logger.debug("Owner check: \(pids.count, privacy: .public) processes, changed: \(changed, privacy: .public)")
                 continuation.resume(returning: changed)
