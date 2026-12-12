@@ -591,8 +591,13 @@ final class MenuBarItemImageCache {
             }
             let store = appState.itemImageStore27
             hasUsedStore27 = true
+            // What is held shows first, then what the capture and each photograph bring.
+            showStoredImages(for: sections)
             await store.captureActiveMenuBar(appState: appState)
-            await store.photographMissing(items: items, appState: appState)
+            showStoredImages(for: sections)
+            await store.photographMissing(items: items, appState: appState) { [weak self] in
+                self?.showStoredImages(for: sections)
+            }
             var newImages = [MenuBarItemTag: CapturedImage]()
             for item in items {
                 if let image = store.image(for: item) {
@@ -665,6 +670,28 @@ final class MenuBarItemImageCache {
         let currentTags = Set(appState.itemManager.itemCache.managedItems.map(\.tag))
         images.merge(newImages) { (_, new) in new }
         prune(keeping: currentTags)
+    }
+
+    /// Puts the stored pictures of the items in the given sections into ``images`` (macOS 27).
+    /// The views that show item pictures call it before they are built, so their first frame
+    /// shows what is held. Before macOS 27 the pictures stay in ``images`` until the release.
+    func showStoredImages(for sections: [MenuBarSection.Name]) {
+        // Without Screen Recording the views show app icons, also while older pictures are stored.
+        guard #available(macOS 27.0, *), let appState, appState.hasPermission(.screenRecording) else {
+            return
+        }
+        let store = appState.itemImageStore27
+        // The store keeps the pictures read here until the release.
+        hasUsedStore27 = true
+        var storedImages = [MenuBarItemTag: CapturedImage]()
+        for section in sections {
+            for item in appState.itemManager.itemCache[section] {
+                if let image = store.image(for: item) {
+                    storedImages[item.tag] = image
+                }
+            }
+        }
+        assignChangedImages(storedImages)
     }
 
     /// Writes into ``images`` only the entries that differ, so the views that show them are
@@ -756,18 +783,27 @@ final class MenuBarItemImageCache {
             isShelfPresented,
             let section = appState.menuBarManager.shelfPanel.currentSection
         {
-            sectionsNeedingDisplay.append(section)
-            // Items covered by the notch are shown along with the hidden section.
-            if section == .hidden, appState.settings.general.showsNotchOverflowInShelf {
-                sectionsNeedingDisplay.append(.visible)
-            }
-            // The always-hidden items are listed once the Shelf's fold is open.
-            if appState.menuBarManager.shelfPanel.listsAlwaysHidden {
-                sectionsNeedingDisplay.append(.alwaysHidden)
-            }
+            sectionsNeedingDisplay = shelfSections(
+                for: section,
+                listsAlwaysHidden: appState.menuBarManager.shelfPanel.listsAlwaysHidden
+            )
         }
 
         await updateCache(sections: sectionsNeedingDisplay)
+    }
+
+    /// The sections whose items the Shelf of the given section lists.
+    func shelfSections(for section: MenuBarSection.Name, listsAlwaysHidden: Bool) -> [MenuBarSection.Name] {
+        var sections = [section]
+        // Items covered by the notch are shown along with the hidden section.
+        if section == .hidden, appState?.settings.general.showsNotchOverflowInShelf == true {
+            sections.append(.visible)
+        }
+        // The always-hidden items are listed once the Shelf's fold is open.
+        if listsAlwaysHidden {
+            sections.append(.alwaysHidden)
+        }
+        return sections
     }
 
     // MARK: Cache Failed

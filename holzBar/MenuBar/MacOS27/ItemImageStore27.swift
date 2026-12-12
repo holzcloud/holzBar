@@ -415,7 +415,10 @@ final class ItemImageStore27 {
     }
 
     /// Shows the applications of items that have no image for a moment, and captures them.
-    func photographMissing(items: [MenuBarItem], appState: AppState) async {
+    ///
+    /// - Parameter afterEach: Called after each capture taken for this, so the caller can show
+    ///   a new picture as soon as it is stored.
+    func photographMissing(items: [MenuBarItem], appState: AppState, afterEach: () -> Void = {}) async {
         guard !appState.systemActivityMonitor.isPaused else {
             return
         }
@@ -453,7 +456,9 @@ final class ItemImageStore27 {
             await ReleaseHold27.withHold(
                 begin: { await concealer.holdReleased() },
                 end: { concealer.endHoldReleased() },
-                body: { landed in await photographReleased(released, landed: landed, appState: appState) }
+                body: { landed in
+                    await photographReleased(released, landed: landed, appState: appState, afterEach: afterEach)
+                }
             )
         }
         for bundleID in pass where !unnameable.contains(bundleID) {
@@ -464,6 +469,7 @@ final class ItemImageStore27 {
                 // Forced: this capture is the point of having shown the application at all, so
                 // it must not be answered by one taken before the item appeared.
                 await captureActiveMenuBar(appState: appState, force: true)
+                afterEach()
             } else {
                 logger.debug("Photographing an item skipped, its application was not shown in time")
             }
@@ -481,11 +487,12 @@ final class ItemImageStore27 {
 
     /// Photographs the applications whose items a release of every concealment drew, in one
     /// capture, once the release has landed.
-    private func photographReleased(_ bundleIDs: [String], landed: Bool, appState: AppState) async {
+    private func photographReleased(_ bundleIDs: [String], landed: Bool, appState: AppState, afterEach: () -> Void) async {
         if landed {
             // A released item is drawn 0.4–0.6 s after the change lands (measured).
             try? await Task.sleep(for: .milliseconds(600))
             await captureActiveMenuBar(appState: appState, force: true)
+            afterEach()
         } else {
             logger.debug("Photographing items skipped, the release did not land in time")
         }

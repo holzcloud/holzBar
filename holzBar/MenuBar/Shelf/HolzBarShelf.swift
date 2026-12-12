@@ -239,6 +239,11 @@ final class HolzBarShelfPanel: NSPanel {
         listsAlwaysHidden = section == .hidden
             && appState.settings.advanced.enableAlwaysHiddenSection
             && general.shelfAlwaysHiddenFold.opensFold(wasLeftOpen: general.shelfAlwaysHiddenFoldOpen)
+        // The pictures already stored are in place before the view is built. This is behind the
+        // lock for the hidden items: `MenuBarSection.show` asks it before it calls this.
+        appState.imageCache.showStoredImages(
+            for: appState.imageCache.shelfSections(for: section, listsAlwaysHidden: listsAlwaysHidden)
+        )
 
         if #available(macOS 27.0, *), !Defaults.bool(forKey: .macOS27ShelfWaitsForRefresh) {
             // Waiting for this refresh cannot help the bar that is about to open on macOS 27:
