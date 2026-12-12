@@ -76,7 +76,8 @@ enum ItemClicker27 {
         let baseline = Set(menuLevelWindows().map(\.windowID).map(Int.init))
         var drawn: MenuBarItem?
         if shown {
-            drawn = await MenuBarItemProvider27.items().first { $0.windowID == item.windowID && $0.isOnScreen }
+            drawn = await MenuBarItemProvider27.drawnItem(windowID: item.windowID, ownerPID: item.ownerPID)
+                .flatMap { $0.isOnScreen ? $0 : nil }
             Signposts.event("item.drawn", drawn == nil ? 0 : 1)
         }
         // How the item was opened: 1 clicked, 2 pressed, 0 failed.
@@ -172,7 +173,8 @@ enum ItemClicker27 {
         }
         var drawn: MenuBarItem?
         while true {
-            drawn = await MenuBarItemProvider27.items().first { $0.windowID == item.windowID && $0.isOnScreen }
+            drawn = await MenuBarItemProvider27.drawnItem(windowID: item.windowID, ownerPID: item.ownerPID)
+                .flatMap { $0.isOnScreen ? $0 : nil }
             if drawn != nil || ContinuousClock.now - landedAt >= drawBudget {
                 break
             }
