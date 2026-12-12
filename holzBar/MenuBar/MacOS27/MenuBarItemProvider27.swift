@@ -993,8 +993,8 @@ nonisolated enum MenuBarItemProvider27 {
     ///
     /// `true` leaves it to a full read: also when one of them cannot be asked alone (holzBar's
     /// own process, MenuBarAgent, one that quit, has no bundle identifier or is skipped by the
-    /// scan schedule), or when another full read found its items changed and the item list has
-    /// not caught up. The full reads stay the only writers of what they keep; on a change the
+    /// scan schedule), or when another full read found the items of any process changed and the
+    /// item list has not caught up. The full reads stay the only writers of what they keep; on a change the
     /// processes are only taken off the list of those a read may leave out, so that read asks them,
     /// and the read just finished no longer stands in for it: it may predate the change.
     static func ownersChanged(_ pids: Set<pid_t>) async -> Bool {
@@ -1026,7 +1026,8 @@ nonisolated enum MenuBarItemProvider27 {
         let (unseen, lastRawByPID, concealedPIDs) = withState {
             ($0.unseenChangePIDs, $0.lastRawByPID, $0.concealedPIDs)
         }
-        guard unseen.isDisjoint(with: pids) else {
+        // Also a change of another process: the answer "unchanged" would leave it out of the cache.
+        guard unseen.isEmpty else {
             return true
         }
         let ownPID = ProcessInfo.processInfo.processIdentifier
