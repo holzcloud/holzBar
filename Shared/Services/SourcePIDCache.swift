@@ -9,6 +9,7 @@
 
 @preconcurrency import ApplicationServices
 import Cocoa
+import os
 import OSLog
 
 /// A cache for the source process identifiers for menu bar item windows.
@@ -79,11 +80,18 @@ actor SourcePIDCache {
             runningApp.isTerminated
         }
 
+        /// Whether the app's code is signed by Apple, or `nil` while its signature has not
+        /// been read. The store may be handed to other threads, which read signatures side
+        /// by side.
+        let signature = OSAllocatedUnfairLock<Bool?>(initialState: nil)
+
         /// A Boolean value indicating whether the app's code is signed by Apple.
         ///
-        /// Read from the code signature once, the first time it is used, on the
-        /// cache's queue: the check blocks while it reads the signature.
-        private(set) lazy var isSignedByApple = CodeSignature.isSignedByApple(processIdentifier: processIdentifier)
+        /// Read from the code signature once, ahead of the first use or else then: the
+        /// check blocks while it reads the signature.
+        var isSignedByApple: Bool {
+            SourcePIDCache.readSignature(ofProcess: processIdentifier, into: signature)
+        }
 
         /// A Boolean value indicating whether the app may not have a user
         /// interface, and so has no items to ask about.
@@ -278,6 +286,55 @@ actor SourcePIDCache {
             }
         }
         await runningApplicationsDidChange()
+        // Most signatures are then read before the first scan needs them, without holding
+        // up setup.
+        let reads = missingSignatures()
+        DispatchQueue.global(qos: .utility).async {
+            Self.readSignatures(reads)
+        }
+    }
+
+    /// Returns the signature of the given process from its store, reading it first if the
+    /// store is empty.
+    ///
+    /// The lock is not held while the signature is read, as the read blocks. When two
+    /// threads read at the same moment, both get the value stored first.
+    @discardableResult
+    nonisolated private static func readSignature(
+        ofProcess pid: pid_t,
+        into store: OSAllocatedUnfairLock<Bool?>
+    ) -> Bool {
+        if let known = store.withLock({ $0 }) {
+            return known
+        }
+        let read = CodeSignature.isSignedByApple(processIdentifier: pid)
+        return store.withLock { stored in
+            let value = stored ?? read
+            stored = value
+            return value
+        }
+    }
+
+    /// Reads the given signatures side by side, and returns when all are stored.
+    nonisolated private static func readSignatures(_ reads: [(pid: pid_t, store: OSAllocatedUnfairLock<Bool?>)]) {
+        DispatchQueue.concurrentPerform(iterations: reads.count) { index in
+            readSignature(ofProcess: reads[index].pid, into: reads[index].store)
+        }
+    }
+
+    /// The signatures still to be read of the apps that ``partitionApps()`` checks.
+    private func missingSignatures() -> [(pid: pid_t, store: OSAllocatedUnfairLock<Bool?>)] {
+        apps.compactMap { app in
+            guard
+                !app.isTerminated,
+                !app.isProhibited,
+                !app.neverFinishesLaunching,
+                app.signature.withLock({ $0 }) == nil
+            else {
+                return nil
+            }
+            return (app.processIdentifier, app.signature)
+        }
     }
 
     /// Brings the cache in line with the running applications.
@@ -368,7 +425,12 @@ actor SourcePIDCache {
     /// Reorders the cached apps: those signed by Apple first, then the others, and in
     /// each group those that are confirmed to have an extras menu bar first. Apps that a
     /// scan leaves out anyway come last, without a signature check.
+    ///
+    /// The signatures not known yet are read side by side first, so every app is ordered
+    /// by its signature.
     private func partitionApps() {
+        Self.readSignatures(missingSignatures())
+
         func group(of app: CachedApplication) -> Int {
             if app.isTerminated || app.isProhibited || app.neverFinishesLaunching {
                 return 4
@@ -386,7 +448,8 @@ actor SourcePIDCache {
     ///
     /// The scan stops early, as not finished, once ``SourcePIDLookupSchedule/lookupBudget``
     /// is used up or the calling task is cancelled. The apps' code signatures are read
-    /// before, outside the budget.
+    /// side by side before, outside the budget, most of them already when the cache
+    /// started.
     private func scan(for centers: [CGWindowID: CGPoint]) -> SourcePIDScan<CachedApplication> {
         let start = ContinuousClock.now
         partitionApps()
