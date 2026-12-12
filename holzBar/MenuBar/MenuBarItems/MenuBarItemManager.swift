@@ -861,7 +861,11 @@ extension MenuBarItemManager {
     func cacheItemsIfNeeded() async {
         let signature = await backend.itemListSignature()
         if await cacheActor.cachedItemWindowIDs != signature {
-            await cacheItemsRegardless(signature)
+            // The signature read has asked everyone this context asks. The read that fills the
+            // cache takes its result, instead of asking everyone a second time.
+            await ItemReadContext.$current.withValue(ItemReadContext.current.following) {
+                _ = await cacheItemsRegardless(signature)
+            }
         } else if await backend.hasPendingItemLookups(in: signature) {
             logger.debug("Reading the unchanged menu bar items again for pending lookups")
             await cacheItemsRegardless(signature)

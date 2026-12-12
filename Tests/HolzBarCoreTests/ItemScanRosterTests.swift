@@ -130,6 +130,12 @@ struct ItemScanRosterTests {
         #expect(contexts.map(\.inBackground) == [false, true, false, true])
     }
 
+    @Test("The read that follows one asks nobody left out anew and keeps the priority")
+    func followingContexts() {
+        let contexts: [ItemReadContext] = [.standard, .background, .everyone, .everyoneInBackground]
+        #expect(contexts.map(\.following) == [.standard, .background, .standard, .background])
+    }
+
     @Test("A context holds for its operation and the tasks started in it")
     func taskLocalContext() async {
         #expect(ItemReadContext.current == .standard)

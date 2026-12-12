@@ -133,6 +133,12 @@ nonisolated struct ItemReadContext: Equatable, Sendable {
     /// The round of the idle fallback that asks everyone.
     static let everyoneInBackground = ItemReadContext(asksEveryone: true, inBackground: true)
 
+    /// The context of a read that only takes up what a read in this context just found: it
+    /// asks no one anew who was left out, so it can be answered from that read.
+    var following: ItemReadContext {
+        ItemReadContext(asksEveryone: false, inBackground: inBackground)
+    }
+
     /// The context of the current task.
     @TaskLocal static var current: ItemReadContext = .standard
 }
