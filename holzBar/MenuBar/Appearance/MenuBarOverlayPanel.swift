@@ -457,7 +457,7 @@ final class MenuBarOverlayPanel: NSPanel {
     ///
     /// The picture is read from its file (`DesktopPicture`), with no capture and no Screen
     /// Recording. Only a moving wallpaper has no file: before macOS 27 it is captured when
-    /// Screen Recording is already granted; on macOS 27 nothing is captured (a capture lights
+    /// Screen Recording is already granted and the Mac is in use; on macOS 27 nothing is captured (a capture lights
     /// the recording indicator) and the shape stands on the flat colour of the bar.
     private func updateDesktopWallpaper(for display: CGDirectDisplayID, with windows: [WindowInfo]) {
         guard
@@ -504,6 +504,12 @@ final class MenuBarOverlayPanel: NSPanel {
                 return
             }
             usesCaptureFallback = true
+            // Every update comes here, from an event as well as from the loop. Nothing is
+            // captured while the screen is locked, the Mac sleeps or the session is away: the
+            // picture stays, and the panels are drawn again once the bar has settled.
+            guard !appState.systemActivityMonitor.isPaused else {
+                return
+            }
             let wallpaper = ScreenCapture.captureWindow(with: wallpaperWindow.windowID, screenBounds: menuBarBounds)
             if desktopWallpaper?.dataProvider?.data != wallpaper?.dataProvider?.data {
                 desktopWallpaper = wallpaper
