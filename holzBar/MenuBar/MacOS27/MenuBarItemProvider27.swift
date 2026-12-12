@@ -995,7 +995,8 @@ nonisolated enum MenuBarItemProvider27 {
     /// own process, MenuBarAgent, one that quit, has no bundle identifier or is skipped by the
     /// scan schedule), or when another full read found its items changed and the item list has
     /// not caught up. The full reads stay the only writers of what they keep; on a change the
-    /// processes are only taken off the list of those a read may leave out, so that read asks them.
+    /// processes are only taken off the list of those a read may leave out, so that read asks them,
+    /// and the read just finished no longer stands in for it: it may predate the change.
     static func ownersChanged(_ pids: Set<pid_t>) async -> Bool {
         let context = ItemReadContext.current
         // Read on the main actor, as in `items()`.
@@ -1008,6 +1009,7 @@ nonisolated enum MenuBarItemProvider27 {
                 let changed = askedOwnersChanged(pids, runningApplications: runningApplications)
                 if changed {
                     withState { state in
+                        state.lastItems = nil
                         for pid in pids {
                             state.roster.forget(pid: pid)
                         }
