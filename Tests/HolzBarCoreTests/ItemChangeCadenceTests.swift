@@ -5,6 +5,24 @@ import Foundation
 import Testing
 @testable import HolzBarCore
 
+@Suite("ItemChangeCadence.Source")
+struct ItemChangeSourceTests {
+    @Test("The quit of a helper that had an item on the bar counts as a change of the bar")
+    func quitOfAnItemOwner() {
+        let helper = ItemChangeCadence.Source.helper
+        #expect(helper.counting(quit: [7, 8], itemOwners: [8]) == .system)
+        #expect(helper.counting(quit: [7], itemOwners: [8]) == .helper)
+        #expect(helper.counting(quit: [], itemOwners: [8]) == .helper)
+    }
+
+    @Test("Other events stay as they are")
+    func otherEvents() {
+        for source in [ItemChangeCadence.Source.system, .app(9)] {
+            #expect(source.counting(quit: [8], itemOwners: [8]) == source)
+        }
+    }
+}
+
 @Suite("ItemChangeCadence")
 struct ItemChangeCadenceTests {
     /// The times at which the events of one app, every 0.5 s from `start` to `end`, force a read.

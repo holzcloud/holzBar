@@ -41,6 +41,16 @@ nonisolated struct ItemChangeCadence: Sendable {
         case system
         /// A process that cannot own an item itself launched or quit.
         case helper
+
+        /// What a launch or quit is once it is known whose items are on the bar: the quit of
+        /// a process that had one there changes the bar, whatever its bundle's place says.
+        ///
+        /// - Parameters:
+        ///   - quit: The processes that quit.
+        ///   - itemOwners: The processes with an item on the bar at the last read.
+        func counting(quit: Set<Int32>, itemOwners: Set<Int32>) -> Source {
+            self == .helper && !quit.isDisjoint(with: itemOwners) ? .system : self
+        }
     }
 
     /// Which items a read has to look at.

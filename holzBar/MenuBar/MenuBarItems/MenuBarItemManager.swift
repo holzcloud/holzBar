@@ -173,16 +173,22 @@ final class MenuBarItemManager {
         // The events are debounced by 1 s, as the Combine pipeline was, but wait 5 s at
         // most, and an item owner that keeps changing its elements forces a read at most
         // every 30 s (ItemChangeCadence); the fallback reads at once, so events that never
-        // pause cannot hold it up. A helper's launch or quit reads nothing, an app whose
-        // elements changed is asked alone first, and everything else reads the whole bar.
+        // pause cannot hold it up. A helper's launch or quit reads nothing (unless the one
+        // that quit had an item), an app whose elements changed is asked alone first, and
+        // everything else reads the whole bar.
         runningApplicationsObservation = NSWorkspace.shared.observe(\.runningApplications, options: [.old, .new]) { [weak self] _, change in
             // Reads only properties of the changed applications, which NSRunningApplication
             // returns atomically, and keeps no reference to them.
             let source = Self.itemChangeSource(launchedOrQuit: (change.newValue ?? []) + (change.oldValue ?? []))
+            let quit = Set((change.oldValue ?? []).map(\.processIdentifier))
             Task { @MainActor in
                 // A launched application needs a moment to add its items.
                 try? await Task.sleep(for: .milliseconds(250))
-                self?.itemListMayHaveChanged(source: source)
+                guard let self else {
+                    return
+                }
+                let itemOwners = Set(self.itemCache.managedItems.map(\.ownerPID))
+                self.itemListMayHaveChanged(source: source.counting(quit: quit, itemOwners: itemOwners))
             }
         }
         let notifications: [(NotificationCenter, Notification.Name)] = [
@@ -288,7 +294,7 @@ final class MenuBarItemManager {
     /// or 5 s after the first of them while they keep coming; an item owner whose elements
     /// change every moment (on macOS 27) forces such a read at most every 30 s
     /// (``ItemChangeCadence``). The launch or quit of a process that cannot own an item reads
-    /// nothing. Apps whose elements changed are asked alone first; any other event reads the
+    /// nothing, unless it had one on the bar and quit. Apps whose elements changed are asked alone first; any other event reads the
     /// whole bar.
     ///
     /// Nothing is read while the screen is locked, the Mac sleeps or the session is away;
