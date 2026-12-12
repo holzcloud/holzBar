@@ -160,10 +160,9 @@ final class MenuBarItemManager {
     /// The callers that wait for the reconciliations to end (see `SectionRestore.swift`).
     @ObservationIgnored var reconciliationWaiters = [CheckedContinuation<Void, Never>]()
 
-    /// Whether the first read and the restore of the launch ended.
-    var isLaunchWorkDone: Bool {
-        launchGate.isLaunchWorkDone
-    }
+    /// Whether the first read and the restore of the launch ended. Observed, so what is decided
+    /// from it is decided again then.
+    private(set) var isLaunchWorkDone = false
 
     /// Takes the app state and registers the observers, before the first read: what they see
     /// while ``performLaunchRead()`` runs is recorded and read once afterwards.
@@ -215,6 +214,7 @@ final class MenuBarItemManager {
     /// Ends the launch work: resumes who waited for it and runs the follow-up.
     private func finishLaunchWork() {
         let followUp = launchGate.finishLaunch()
+        isLaunchWorkDone = true
         let waiters = launchWaiters
         launchWaiters.removeAll()
         for waiter in waiters {
