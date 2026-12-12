@@ -24,7 +24,8 @@ nonisolated enum SideBySide {
     ///   - count: How many jobs there are.
     ///   - width: How many of them may run at once; at least one does.
     ///   - queue: A concurrent queue for the jobs. Its blocks take the caller's priority when the
-    ///     queue has none of its own.
+    ///     queue has none of its own. Waiting here raises no job's priority, so a queue for a
+    ///     caller that others wait on needs one of its own.
     ///   - job: The job for an index.
     static func map<Result: Sendable>(
         count: Int,

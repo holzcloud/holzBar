@@ -141,10 +141,12 @@ nonisolated enum MenuBarItemProvider27 {
     /// bar during reads; the result decides whether this rule stays, or the width shrinks.
     private static let settleWindow: TimeInterval = 0.4
 
-    /// Where the requests of a side-by-side read run. It has no priority of its own, so its
-    /// blocks carry the read's (see `queue`).
+    /// Where the requests of a side-by-side read run: at user-initiated priority, also for a
+    /// read nobody waits for. A click or another read someone waits for queues behind it on
+    /// `queue`, and waiting for workers there raises only the thread that waits, not them.
     private static let askQueue = DispatchQueue(
         label: "com.holzcloud.holzBar.MenuBarItemProvider27.asks",
+        qos: .userInitiated,
         attributes: .concurrent
     )
 
