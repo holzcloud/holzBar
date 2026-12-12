@@ -457,6 +457,9 @@ final class MenuBarOverlayPanel: NSPanel {
             appState.appearanceManager.configuration.shapeKind != .noShape,
             let menuBarWindow = WindowInfo.menuBarWindow(from: windows, for: display)
         else {
+            // A read still under way must not hand a panel without a shape its strip.
+            wallpaperTask?.cancel()
+            wallpaperTask = nil
             usesCaptureFallback = false
             if desktopWallpaper != nil {
                 desktopWallpaper = nil

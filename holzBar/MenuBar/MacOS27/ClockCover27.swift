@@ -27,6 +27,8 @@ final class ClockCover27 {
 
     /// Puts the cover over the concealed part of the active bar. Does nothing when that part
     /// cannot be told.
+    ///
+    /// The cover keeps the strip of its display, because it draws only one already decoded.
     func show(appState: AppState) {
         hideTask?.cancel()
         hideTask = nil
@@ -66,7 +68,7 @@ final class ClockCover27 {
         panel.orderFrontRegardless()
         // The next cover finds the picture ready.
         Task {
-            _ = await DesktopPicture.strip(for: screen, height: menuBarHeight)
+            _ = await DesktopPicture.strip(for: screen, height: menuBarHeight, keptForClockCover: true)
         }
     }
 
@@ -80,6 +82,9 @@ final class ClockCover27 {
                 return
             }
             self?.panel?.orderOut(nil)
+            // The view holds no strip between clicks; `DesktopPicture` keeps the one the next
+            // cover draws.
+            (self?.panel?.contentView as? CoverView)?.strip = nil
         }
     }
 

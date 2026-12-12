@@ -396,16 +396,13 @@ final class MenuBarAppearanceManager {
         }
     }
 
-    /// Takes the overlay panels down and rebuilds them for the current screens.
+    /// Closes the overlay panels and rebuilds them for the current screens, and drops the
+    /// wallpaper strips of displays that are gone.
     private func screenParametersDidChange() {
-        while let panel = overlayPanels.popFirst() {
-            panel.orderOut(self)
-        }
-        if Set(overlayPanels.map { $0.owningScreen }) != Set(NSScreen.screens) {
-            configureOverlayPanels(with: configuration)
-        }
+        configureOverlayPanels(with: configuration)
         updateMouseUpMonitor()
         updateWallpaperWatch()
+        DesktopPicture.prune(keepingDisplays: Set(NSScreen.screens.map(\.displayID)))
     }
 
     /// Restores the appearance once the bar has settled after the screen was locked, the
@@ -505,12 +502,15 @@ final class MenuBarAppearanceManager {
 
     /// Watches for a new wallpaper only while an overlay panel uses it: the wallpaper store's
     /// index (`DesktopPictureWatcher`) and the distributed notification "com.apple.desktop",
-    /// which is posted for some wallpaper changes.
+    /// which is posted for some wallpaper changes. While none does, the strips the panels
+    /// used are released.
     private func updateWallpaperWatch() {
         guard overlaysUseWallpaper else {
             desktopPictureWatcher.stop()
             desktopPictureTask?.cancel()
             desktopPictureTask = nil
+            // Cheap while nothing is cached.
+            DesktopPicture.releaseOverlayStrips()
             return
         }
         desktopPictureWatcher.onChange = { [weak self] in

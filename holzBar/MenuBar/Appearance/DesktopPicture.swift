@@ -58,6 +58,9 @@ enum DesktopPicture {
     /// The decode under way for each display, with the layout it is made for.
     private static var decodes = [CGDirectDisplayID: (layout: Layout, task: Task<DecodedStrip, Never>)]()
 
+    /// The displays whose strip the clock cover keeps, on macOS 27.
+    private static var clockCoverDisplays = Set<CGDirectDisplayID>()
+
     private static let logger = Logger(category: "DesktopPicture")
 
     /// Returns the strip of the desktop picture under the menu bar of the given screen, or
@@ -70,11 +73,16 @@ enum DesktopPicture {
     /// - Parameters:
     ///   - screen: The screen.
     ///   - height: The height of the menu bar, in points.
-    static func strip(for screen: NSScreen, height: CGFloat) async -> CGImage? {
+    ///   - keptForClockCover: Whether the display's strip stays when no overlay panel uses the
+    ///     wallpaper, until the display goes.
+    static func strip(for screen: NSScreen, height: CGFloat, keptForClockCover: Bool = false) async -> CGImage? {
         guard let layout = layout(for: screen, height: height) else {
             return nil
         }
         let displayID = screen.displayID
+        if keptForClockCover {
+            clockCoverDisplays.insert(displayID)
+        }
         if let cached = cache[displayID], cached.layout == layout {
             return cached.strip
         }
@@ -180,6 +188,23 @@ enum DesktopPicture {
     static func invalidate() {
         cache.removeAll()
         decodes.removeAll()
+    }
+
+    /// Drops the strips, and the decodes under way, of every display not in the given set, so
+    /// a display that is gone leaves nothing behind. The strips of the given displays stay.
+    static func prune(keepingDisplays displays: Set<CGDirectDisplayID>) {
+        cache = cache.filter { displays.contains($0.key) }
+        decodes = decodes.filter { displays.contains($0.key) }
+        clockCoverDisplays.formIntersection(displays)
+    }
+
+    /// Releases the strips of the overlay panels, when none draws or follows the wallpaper.
+    ///
+    /// The clock cover's strips stay, because it draws only a strip already decoded at the
+    /// moment of a click. A decode under way for a dropped display hands its result to its
+    /// callers and writes nothing.
+    static func releaseOverlayStrips() {
+        prune(keepingDisplays: clockCoverDisplays)
     }
 
     // MARK: Private
