@@ -238,13 +238,13 @@ actor SourcePIDCache {
     /// Windows whose source process a finished scan did not find. A miss is not
     /// scanned again for ``SourcePIDLookupSchedule/failedLookupInterval``, or until
     /// an app the scan skipped can be asked: every scan asks every running app
-    /// through Accessibility (jordanbaird/Ice#911). Starts empty whenever the
-    /// running applications change, as a new app may own the window.
+    /// through Accessibility (jordanbaird/Ice#911). Starts empty whenever a process
+    /// that may own an item launches, as it may own the window.
     private var failedLookups = [CGWindowID: FailedLookup]()
 
     /// Windows without a source process that the next read looks up again: their lookup
-    /// could not run (no permission, bounds still changing) or did not finish, or the
-    /// running applications changed since it failed.
+    /// could not run (no permission, bounds still changing) or did not finish, or a
+    /// process that may own an item launched since it failed.
     private var unsettledWindows = Set<CGWindowID>()
 
     /// Which apps ran into the timeout, and until when they are not asked.
@@ -294,9 +294,17 @@ actor SourcePIDCache {
     private func runningApplicationsDidChange() async {
         logger.debug("Received new running applications")
 
-        let runningApps = await MainActor.run {
-            NSWorkspace.shared.runningApplications
+        // Each app's bundle and policy are read on the main actor too, for the added ones.
+        let running = await MainActor.run {
+            NSWorkspace.shared.runningApplications.map { app in
+                (
+                    app: app,
+                    bundlePath: app.bundleURL?.path(percentEncoded: false),
+                    policy: AgentLaunches27.Policy(app.activationPolicy)
+                )
+            }
         }
+        let runningApps = running.map(\.app)
         let windowIDs = Bridging.getMenuBarWindowList(option: .itemsOnly)
         let runningPIDs = Set(runningApps.map(\.processIdentifier))
 
@@ -310,10 +318,18 @@ actor SourcePIDCache {
                 result[windowID] = pid
             }
         }
-        // A new app may own a window that a scan without it missed, so the misses are looked
-        // up again, also while the window list stays the same.
-        unsettledWindows = unsettledWindows.union(failedLookups.keys).intersection(windowIDs)
-        failedLookups.removeAll()
+        // A new process that may own an item may own a window that a scan without it missed, so
+        // the misses are looked up again, also while the window list stays the same. A helper
+        // cannot, and a quit leaves no new owner, so the misses then stay.
+        let added = running.filter { cachedApps[$0.app.processIdentifier] == nil }
+        if AgentLaunches27.anyMayOwnItem(added.map { ($0.bundlePath, $0.policy) }) {
+            unsettledWindows = unsettledWindows.union(failedLookups.keys).intersection(windowIDs)
+            failedLookups.removeAll()
+        } else {
+            let existing = Set(windowIDs)
+            unsettledWindows.formIntersection(existing)
+            failedLookups = failedLookups.filter { existing.contains($0.key) }
+        }
         unfinishedScan = nil
         schedule.retain(running: runningPIDs)
     }
