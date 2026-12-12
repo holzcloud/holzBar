@@ -90,6 +90,17 @@ final class AccessoryAlertsRuntime: HubModuleRuntime {
     @ObservationIgnored private var lowGate = AccessoryLowBatteryGate()
     @ObservationIgnored private var isRunning = true
 
+    /// The number of hub openings so far: a read that waits for the first frame runs only for
+    /// the opening it was asked in.
+    @ObservationIgnored private var hubOpening = 0
+
+    /// The one-shot wait before the devices are read for an opening, while it runs.
+    @ObservationIgnored private var deviceRefreshTask: Task<Void, Never>?
+
+    /// One frame at 60 Hz: how long the device read waits, so that the hub's first frame is on
+    /// screen with the devices held before the main actor is busy.
+    private static let firstFrameDelay = Duration.seconds(1.0 / 60)
+
     /// Starts following the connected devices through the devices service. The Bluetooth
     /// question is asked here, once, when macOS has not been asked yet; it is the only place that
     /// asks.
@@ -249,17 +260,40 @@ final class AccessoryAlertsRuntime: HubModuleRuntime {
         AnyView(AccessoryAlertsBodyView(runtime: self))
     }
 
-    /// Reads the permission and the devices again when the hub opens or closes. An unchanged
-    /// snapshot raises nothing.
-    func hubVisibilityDidChange(isOpen _: Bool) {
-        appState?.connectedDevices.refresh()
+    /// Reads the permission and the devices again when the hub opens or closes. An opening reads
+    /// them one frame later, so that reading the paired devices does not hold back the hub's
+    /// first frame, which shows the devices held; a closing reads at once. An unchanged snapshot
+    /// raises nothing.
+    func hubVisibilityDidChange(isOpen: Bool) {
+        if isOpen {
+            hubOpening += 1
+            refreshDevicesAfterFirstFrame()
+        } else {
+            deviceRefreshTask?.cancel()
+            deviceRefreshTask = nil
+            appState?.connectedDevices.refresh()
+        }
     }
 
     /// The Accessories tab came on screen: it needs the devices and their levels for as long as
-    /// it shows.
+    /// it shows. They are read one frame later, behind the ones held.
     func devicesListDidAppear() {
         appState?.connectedDevices.begin(Self.hubDevicesConsumer, wantsDevices: true)
-        appState?.connectedDevices.refresh()
+        refreshDevicesAfterFirstFrame()
+    }
+
+    /// Reads the devices one frame from now, in the same opening only (the hub closing cancels
+    /// the wait). A newer request replaces one that still waits.
+    private func refreshDevicesAfterFirstFrame() {
+        deviceRefreshTask?.cancel()
+        let opening = hubOpening
+        deviceRefreshTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.firstFrameDelay)
+            guard !Task.isCancelled, let self, self.hubOpening == opening else {
+                return
+            }
+            self.appState?.connectedDevices.refresh()
+        }
     }
 
     /// The Accessories tab went off screen.
@@ -278,6 +312,8 @@ final class AccessoryAlertsRuntime: HubModuleRuntime {
     /// battery and alert.
     func shutDown() {
         isRunning = false
+        deviceRefreshTask?.cancel()
+        deviceRefreshTask = nil
         devicesLoop?.cancel()
         devicesLoop = nil
         batteriesLoop?.cancel()
