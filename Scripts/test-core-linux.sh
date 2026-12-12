@@ -307,6 +307,7 @@ tests=(
   ItemOrderTests
   ItemPlaceholderTests
   ItemRuleMemoryTests
+  ItemScanRosterTests
   ItemSpacingAvailabilityTests
   ItemTimerTests
   LayoutDraftTests
