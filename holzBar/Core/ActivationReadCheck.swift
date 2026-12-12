@@ -60,3 +60,30 @@ nonisolated enum ActivationReadCheck {
         return applicationMenuMaxX + menuMargin >= leftEdge
     }
 }
+
+/// The processes activated since the last read that followed an activation.
+///
+/// That read waits for a pause, and several apps may be activated meanwhile, each of which may
+/// have added its item as it came to the front, so all of them are asked.
+nonisolated struct ActivatedApps: Sendable {
+    private var pids = Set<Int32>()
+
+    /// Whether a process that is not known was activated.
+    private var hasUnknown = false
+
+    /// Records an activation, `nil` when the activated process is not known.
+    mutating func note(_ pid: Int32?) {
+        if let pid {
+            pids.insert(pid)
+        } else {
+            hasUnknown = true
+        }
+    }
+
+    /// The processes to ask, and starts over. `nil` when there is none or one of them is not
+    /// known, which calls for a read of the whole bar.
+    mutating func take() -> Set<Int32>? {
+        defer { self = ActivatedApps() }
+        return hasUnknown || pids.isEmpty ? nil : pids
+    }
+}

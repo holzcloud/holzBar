@@ -4,6 +4,29 @@
 import Testing
 @testable import HolzBarCore
 
+@Suite("ActivatedApps")
+struct ActivatedAppsTests {
+    /// Notes each activation and returns what is taken after them, and what is taken next.
+    private static func taken(_ activations: [Int32?]) -> [Set<Int32>?] {
+        var apps = ActivatedApps()
+        for pid in activations {
+            apps.note(pid)
+        }
+        return [apps.take(), apps.take()]
+    }
+
+    @Test("Every process activated since the last read is asked, once")
+    func everyActivatedProcess() {
+        #expect(Self.taken([7, 8, 7]) == [[7, 8], nil])
+    }
+
+    @Test("Without an activation, or with an unknown one among them, the whole bar is read")
+    func unknownActivation() {
+        #expect(Self.taken([]) == [nil, nil])
+        #expect(Self.taken([7, nil, 8]) == [nil, nil])
+    }
+}
+
 @Suite("ActivationReadCheck")
 struct ActivationReadCheckTests {
     private static func lastRead(
