@@ -113,7 +113,7 @@ final class MenuBarItemManager {
     /// Observes the running applications.
     @ObservationIgnored private var runningApplicationsObservation: NSKeyValueObservation?
 
-    /// Observes the Settings pane that is shown.
+    /// Observes whether the Settings window shows the Layout pane.
     @ObservationIgnored private var settingsPaneObserver: ObservationLoop?
 
     /// Reads the item list again 1 s after the last event that may have changed it.
@@ -227,8 +227,12 @@ final class MenuBarItemManager {
         })
 
         let navigationState = appState.navigationState
-        settingsPaneObserver = ObservationLoop.observe { navigationState.settingsNavigationIdentifier } onChange: { [weak self] identifier in
-            guard let self, identifier == .menuBarLayout else {
+        // Whether the pane is on screen, not which one is chosen: closing the window keeps the
+        // choice, so opening it again on Layout changes only the visibility.
+        settingsPaneObserver = ObservationLoop.observe {
+            navigationState.isSettingsPresented && navigationState.settingsNavigationIdentifier == .menuBarLayout
+        } onChange: { [weak self] isLayoutShown in
+            guard let self, isLayoutShown else {
                 return
             }
             Task {
