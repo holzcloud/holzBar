@@ -366,16 +366,16 @@ nonisolated enum MenuBarItemProvider27 {
         }
     }
 
-    /// The concealed processes that no read has ever shown an item of.
-    ///
-    /// A concealed process may report no items, so one that was concealed before its first read
-    /// (holzBar relaunched while it ran) has nothing to fall back on and drops out of the list.
     /// How many timeouts of young processes that may own an item were asked again at the next
     /// read instead of being paused (``AccessibilityScanSchedule27/youngAge``). For diagnostics.
     static var youngRetries: Int {
         withState { $0.scanSchedule.youngRetries }
     }
 
+    /// The concealed processes that no read has ever shown an item of.
+    ///
+    /// A concealed process may report no items, so one that was concealed before its first read
+    /// (holzBar relaunched while it ran) has nothing to fall back on and drops out of the list.
     static func unreadConcealedPIDs() -> Set<pid_t> {
         withState { state in
             state.concealedPIDs.filter { state.lastRawByPID[$0]?.isEmpty ?? true }

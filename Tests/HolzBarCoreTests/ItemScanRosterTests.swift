@@ -31,7 +31,6 @@ struct ItemScanRosterTests {
         let roster = Self.roster()
         #expect(Self.skips(roster))
         #expect(!roster.skips(pid: 7, asksEveryone: true, isConcealed: false))
-        #expect(roster.skippable == 1)
     }
 
     @Test("A process that was never heard is asked")
@@ -44,7 +43,6 @@ struct ItemScanRosterTests {
     func neverSkipped() {
         for roster in [Self.roster(hasItems: true), Self.roster(mayOwnItem: true), Self.roster(isConcealed: true)] {
             #expect(!Self.skips(roster))
-            #expect(roster.skippable == 0)
         }
     }
 
@@ -77,7 +75,6 @@ struct ItemScanRosterTests {
         var roster = Self.roster()
         roster.noteAnswer(pid: 7, hasItems: true, mayOwnItem: false, isConcealed: false, at: Self.later)
         #expect(!Self.skips(roster))
-        #expect(roster.skippable == 0)
     }
 
     @Test("A process whose items changed when asked alone is asked again")
@@ -96,7 +93,6 @@ struct ItemScanRosterTests {
         roster.retain(running: [8])
         #expect(!Self.skips(roster))
         #expect(Self.skips(roster, pid: 8))
-        #expect(roster.skippable == 1)
     }
 
     /// Notes each listing in turn and returns which of them counted as a change.

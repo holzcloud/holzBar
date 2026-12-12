@@ -37,11 +37,6 @@ nonisolated struct ItemScanRoster: Sendable {
     /// When each process first answered.
     private var firstAnswers = [Int32: TimeInterval]()
 
-    /// How many processes a read that does not ask everyone may leave out. For diagnostics.
-    var skippable: Int {
-        quiet.count
-    }
-
     /// Records what a process answered.
     ///
     /// - Parameters:
