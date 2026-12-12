@@ -907,7 +907,9 @@ nonisolated enum MenuBarItemProvider27 {
     }
 
     /// Returns the item with the given synthetic identifier, asking only its owner and
-    /// MenuBarAgent, or `nil` when the owner quit, did not answer or does not list it.
+    /// MenuBarAgent, or `nil` when the owner did not answer or does not list it. When the owner
+    /// is no longer running, the whole bar is read instead: the identifier stays the same for
+    /// the process that took its place, such as after a relaunch.
     ///
     /// The two are all a click needs: the item's frame comes from its owner, and whether it is
     /// drawn from MenuBarAgent's overflow control. Only the returned item's entry is stored, so
@@ -918,6 +920,13 @@ nonisolated enum MenuBarItemProvider27 {
         // Read on the main actor, as in `items()`.
         let runningApplications = await MainActor.run {
             NSWorkspace.shared.runningApplications
+        }
+        guard runningApplications.contains(where: { $0.processIdentifier == ownerPID }) else {
+            // Never answered from the read just finished, which may still hold the old process.
+            let items = await ItemReadContext.$current.withValue(.everyone) {
+                await items()
+            }
+            return items.first { $0.windowID == windowID }
         }
         return await withCheckedContinuation { continuation in
             dispatch(context) {

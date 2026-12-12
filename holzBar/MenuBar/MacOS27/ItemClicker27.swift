@@ -70,7 +70,6 @@ enum ItemClicker27 {
             logger.notice("\(item.logString, privacy: .private(mask: .hash)) was not shown in time, pressing it through Accessibility")
         }
 
-        let ownerPID = item.ownerPID
         // Every window at a menu's level that is on screen before the click, of any height, is
         // no menu the click opened.
         let baseline = Set(menuLevelWindows().map(\.windowID).map(Int.init))
@@ -80,6 +79,9 @@ enum ItemClicker27 {
                 .flatMap { $0.isOnScreen ? $0 : nil }
             Signposts.event("item.drawn", drawn == nil ? 0 : 1)
         }
+        // The process whose menu is watched: the one the item was read from now, which differs
+        // after a relaunch.
+        let ownerPID = drawn?.ownerPID ?? item.ownerPID
         // How the item was opened: 1 clicked, 2 pressed, 0 failed.
         let outcome: Int
         if let drawn {
@@ -197,7 +199,7 @@ enum ItemClicker27 {
             return
         }
         Signposts.event("item.drawn", 1)
-        let ownerPID = item.ownerPID
+        let ownerPID = drawn.ownerPID
         let baseline = Set(menuLevelWindows().map(\.windowID).map(Int.init))
         postClick(at: CGPoint(x: drawn.bounds.midX, y: drawn.bounds.midY), mouseButton: mouseButton)
         Signposts.event("item.clicked", 3)
