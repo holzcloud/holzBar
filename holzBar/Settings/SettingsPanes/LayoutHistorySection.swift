@@ -57,6 +57,7 @@ struct LayoutHistorySection: View {
                 Button("Take Snapshot Now") {
                     snapshots.take(.manual)
                 }
+                .disabled(!snapshots.isSetUp)
             }
             .settingsDependent(on: snapshots.isEnabled)
             SettingsButtonRow {

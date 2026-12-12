@@ -30,6 +30,9 @@ final class LayoutSnapshots {
     /// The snapshots, newest first.
     private(set) var snapshots = [LayoutSnapshot]()
 
+    /// Whether the setup ran. Before it there is no arrangement to take.
+    private(set) var isSetUp = false
+
     /// Whether the history is kept. On by default.
     var isEnabled = true {
         didSet {
@@ -74,6 +77,7 @@ final class LayoutSnapshots {
 
     func performSetup(with appState: AppState) {
         self.appState = appState
+        isSetUp = true
         isLoading = true
         isEnabled = !Defaults.bool(forKey: .layoutSnapshotsDisabled)
         let storedLimit = Defaults.integer(forKey: .layoutSnapshotsLimit)
@@ -110,13 +114,15 @@ final class LayoutSnapshots {
 
     /// Takes a snapshot of the arrangement now, unless it is turned off or nothing changed
     /// since the newest one. One asked for while the files are still read holds the
-    /// arrangement of that moment and is kept once they are read.
+    /// arrangement of that moment and is kept once they are read. Before the setup nothing is
+    /// taken.
     func take(_ reason: SnapshotReason) {
-        guard isEnabled else {
+        // Before the setup there is neither an arrangement to take nor the stored setting.
+        guard let appState, isEnabled else {
             return
         }
         // A cache filled from a read with a divider right of the Clock has every item in Hidden.
-        guard appState?.itemManager.isCacheFromImplausibleRead != true else {
+        guard !appState.itemManager.isCacheFromImplausibleRead else {
             logger.notice("Not taking a snapshot (\(reason.rawValue, privacy: .public)): the items were read with a divider right of the Clock")
             return
         }
