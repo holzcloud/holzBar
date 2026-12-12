@@ -45,8 +45,18 @@ enum ControlItemImage: Codable, Hashable {
             let newSize = CGSize(width: originalWidth / ratio, height: originalHeight / ratio)
             return originalImage.resized(to: newSize)
         case .data(let data):
-            let image = Self.bitmapImage(from: data)
-            image?.isTemplate = appState.settings.general.customHolzBarIconIsTemplate
+            let decoded: CGImage
+            if let last = Self.lastCustomIcon, last.data == data {
+                decoded = last.image
+            } else if let icon = Self.bitmapCGImage(from: data) {
+                Self.lastCustomIcon = (data, icon)
+                decoded = icon
+            } else {
+                return nil
+            }
+            // A new image for every call, so the template setting applies each time.
+            let image = NSImage(cgImage: decoded, size: .zero)
+            image.isTemplate = appState.settings.general.customHolzBarIconIsTemplate
             return image
         }
     }
@@ -55,13 +65,24 @@ enum ControlItemImage: Codable, Hashable {
 // MARK: - Custom Icon Data
 
 extension ControlItemImage {
-    /// Decodes the data of a custom icon, only as a bitmap (`CustomIconData`).
+    /// The last custom icon decoded, with its data, so an icon update does not decode it again.
+    @MainActor private static var lastCustomIcon: (data: Data, image: CGImage)?
+
+    /// The image of a custom icon's data (``bitmapCGImage(from:)``).
+    nonisolated static func bitmapImage(from data: Data) -> NSImage? {
+        // A zero size takes the image's pixel size; the control item scales it to fit.
+        bitmapCGImage(from: data).map { NSImage(cgImage: $0, size: .zero) }
+    }
+
+    /// Decodes the data of a custom icon, only as a bitmap (`CustomIconData`), at no more
+    /// than `CustomIconData.storedPixelSize` pixels in either direction. ImageIO never
+    /// scales up, so a smaller icon keeps its size.
     ///
     /// The data comes from the settings, which an imported file can
     /// set. Unlike `NSImage(data:)`, which tries every parser AppKit has (PDF, EPS, SVG,
     /// …), this decodes the first image with ImageIO, and only when its format is one of
     /// the allowed bitmap formats and its byte and pixel sizes are within the limits.
-    nonisolated static func bitmapImage(from data: Data) -> NSImage? {
+    nonisolated static func bitmapCGImage(from data: Data) -> CGImage? {
         let options = [kCGImageSourceShouldCache: false] as CFDictionary
         guard
             let source = CGImageSourceCreateWithData(data as CFData, options),
@@ -70,20 +91,24 @@ extension ControlItemImage {
             let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, options) as? [CFString: Any],
             let width = properties[kCGImagePropertyPixelWidth] as? Int,
             let height = properties[kCGImagePropertyPixelHeight] as? Int,
-            CustomIconData.accepts(pixelWidth: width, pixelHeight: height),
-            let image = CGImageSourceCreateImageAtIndex(source, 0, options)
+            CustomIconData.accepts(pixelWidth: width, pixelHeight: height)
         else {
             return nil
         }
-        // A zero size takes the image's pixel size; the control item scales it to fit.
-        return NSImage(cgImage: image, size: .zero)
+        // Without the orientation transform, so the icon is oriented as it is stored.
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceThumbnailMaxPixelSize: CustomIconData.storedPixelSize,
+            kCGImageSourceShouldCacheImmediately: true,
+        ]
+        return CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary)
     }
 
     /// The image the user chose for a custom icon, scaled to at most
     /// `CustomIconData.storedPixelSize` pixels and encoded as PNG, the form it is stored in.
     ///
     /// The user chose the file, so any format ImageIO reads is accepted here; what is stored
-    /// is always a PNG, the format ``bitmapImage(from:)`` decodes at launch. `@concurrent`
+    /// is always a PNG, the format ``bitmapCGImage(from:)`` decodes at launch. `@concurrent`
     /// runs it on the concurrent pool, off the main actor.
     @concurrent
     nonisolated static func customIconPNG(from data: Data) async -> Data? {
