@@ -151,6 +151,9 @@ final class MenuBarItemManager {
     /// Records the events that arrive while the first read and the restore of the launch run.
     @ObservationIgnored private var launchGate = LaunchReadGate()
 
+    /// The first read of the launch, which every other read follows instead of replacing it.
+    @ObservationIgnored private let firstRead = LeadingRun()
+
     /// The callers that wait for the launch work, in the order they came.
     @ObservationIgnored private var launchWaiters = [CheckedContinuation<Void, Never>]()
 
@@ -176,7 +179,9 @@ final class MenuBarItemManager {
     /// follow-up that the events recorded meanwhile ask for.
     func performLaunchRead() async {
         let firstReadSignpost = Signposts.begin("setup.firstRead")
-        await cacheItemsRegardless()
+        await firstRead.run {
+            await self.replaceRunningRead()
+        }
         Signposts.end(firstReadSignpost)
         let restoreSignpost = Signposts.begin("setup.restore")
         await reconcileSections(trigger: .launch)
@@ -754,12 +759,21 @@ extension MenuBarItemManager {
     /// the hidden and always-hidden sections are correctly ordered,
     /// arranging them into valid positions if needed.
     ///
+    /// A read asked for while the first read of the launch runs follows it.
+    ///
     /// - Returns: Whether the bar was read. It is not while the Mac is not in use or within a
     ///   second of a move, when a newer read replaced this one, or when a divider read right of
     ///   the Clock (`DividerPlausibility`); the cache is then as old as before the call, or comes
     ///   from that bad read for the UI only (``isCacheFromImplausibleRead``).
     @discardableResult
     func cacheItemsRegardless(_ currentItemWindowIDs: [CGWindowID]? = nil) async -> Bool {
+        await firstRead.wait()
+        return await replaceRunningRead(currentItemWindowIDs)
+    }
+
+    /// The read behind ``cacheItemsRegardless(_:)``: it cancels the one that runs.
+    @discardableResult
+    private func replaceRunningRead(_ currentItemWindowIDs: [CGWindowID]? = nil) async -> Bool {
         let readsBefore = itemReadCount
         await cacheActor.runCacheTask { [weak self] in
             guard let self else {
@@ -936,6 +950,8 @@ extension MenuBarItemManager {
     /// the hidden and always-hidden sections are correctly ordered,
     /// arranging them into valid positions if needed.
     func cacheItemsIfNeeded() async {
+        // Compared with what the first read of the launch recorded, not with nothing.
+        await firstRead.wait()
         let signature = await backend.itemListSignature()
         if await cacheActor.cachedItemWindowIDs != signature {
             // The signature read has asked everyone this context asks. The read that fills the

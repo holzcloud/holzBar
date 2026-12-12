@@ -123,6 +123,7 @@ sources=(
   LayoutProfile
   LayoutProfileList
   LayoutSnapshot
+  LeadingRun
   LegacyRevealRules
   LiveActivity
   LiveActivityItem
@@ -322,6 +323,7 @@ tests=(
   LayoutProfileListTests
   LayoutProfileTests
   LayoutSnapshotTests
+  LeadingRunTests
   LegacyRevealRulesTests
   LiveActivityItemTests
   LossyJSONListTests

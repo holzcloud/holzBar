@@ -13,7 +13,8 @@ import Foundation
 ///
 /// A newer read cancels the running one, so the first read must not be overtaken: its observers
 /// are registered before it starts, record here that something changed, and one follow-up read
-/// runs once the launch work ended.
+/// runs once the launch work ended. A read that is asked for directly meanwhile follows the
+/// first read (``LeadingRun``).
 nonisolated struct LaunchReadGate: Equatable, Sendable {
     /// What happened.
     enum Event: Sendable {
