@@ -55,6 +55,13 @@ nonisolated struct ItemImagePass27: Equatable, Sendable {
         reference = nil
     }
 
+    /// Whether a freshly cut picture differs from the one held for its item, by the hash of
+    /// its pixels or by its scale, so it has to be stored. With no held picture both held
+    /// values are `nil`, and it does.
+    static func needsStore(newHash: UInt64, newScale: CGFloat, heldHash: UInt64?, heldScale: CGFloat?) -> Bool {
+        heldHash != newHash || heldScale != newScale
+    }
+
     /// A hash of an image's size and pixels: FNV-1a over both.
     ///
     /// Unlike a seeded hash, it is the same on every launch, so it can be stored and

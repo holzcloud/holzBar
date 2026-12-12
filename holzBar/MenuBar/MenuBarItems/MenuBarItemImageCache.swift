@@ -172,6 +172,9 @@ final class MenuBarItemImageCache {
     /// The macOS 27 capture passes that are running now.
     @ObservationIgnored private var activeCaptures27 = 0
 
+    /// Whether a capture has used the macOS 27 store, which then holds pictures to release.
+    @ObservationIgnored private var hasUsedStore27 = false
+
     /// Whether a capture has finished since launch. Until then an empty image list
     /// means the pictures are still on their way, not that capturing failed.
     private(set) var hasCaptured = false
@@ -587,6 +590,7 @@ final class MenuBarItemImageCache {
                 }
             }
             let store = appState.itemImageStore27
+            hasUsedStore27 = true
             await store.captureActiveMenuBar(appState: appState)
             await store.photographMissing(items: items, appState: appState)
             var newImages = [MenuBarItemTag: CapturedImage]()
@@ -686,11 +690,20 @@ final class MenuBarItemImageCache {
         }
     }
 
-    /// Releases every cached image. Runs a minute after the last view that shows item
-    /// images closed; the images are captured again when one opens.
+    /// Releases every cached image, and on macOS 27 the decoded pictures of the store. Runs
+    /// a minute after the last view that shows item images closed; the images are captured
+    /// or loaded again when one opens.
     func releaseAllImages() {
         // Once capture has stopped, these images are all there is until relaunch.
-        guard !images.isEmpty, !isCaptureStopped else {
+        guard !isCaptureStopped else {
+            return
+        }
+        // The store holds its pictures apart from `images`; one never used is not created
+        // for this.
+        if #available(macOS 27.0, *), hasUsedStore27 {
+            appState?.itemImageStore27.releaseLoaded()
+        }
+        guard !images.isEmpty else {
             return
         }
         images.removeAll()

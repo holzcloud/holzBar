@@ -32,6 +32,9 @@ final class ItemImageStore27 {
     private struct IndexEntry: Codable {
         let fileName: String
         let scale: CGFloat
+        /// ``ItemImagePass27/pixelHash(pixels:width:height:)`` of the picture. Missing in
+        /// files written before it was stored; computed again whenever the picture loads.
+        let pixelHash: UInt64?
     }
 
     /// Bumped when stored images change shape. Version 1 kept the menu bar behind the
@@ -68,8 +71,11 @@ final class ItemImageStore27 {
         .appending(path: "holzBar/ItemImages", directoryHint: .isDirectory)
     private var index = [String: IndexEntry]()
     private var loaded = [String: CapturedImage]()
-    /// A hash of each loaded glyph's pixels, to tell a glyph taken from another tile.
-    private var glyphHashes = [String: Int]()
+    /// A hash of each stored glyph's pixels, to tell a glyph taken from another tile and one
+    /// that did not change. Kept while the decoded pictures are released.
+    private var glyphHashes = [String: UInt64]()
+    /// Whether ``index`` differs from the written file.
+    private var indexIsDirty = false
     private var photoSchedule = PhotoSchedule27()
 
     /// Remembers the last clean pass, so a capture of an unchanged bar ends early.
@@ -136,6 +142,7 @@ final class ItemImageStore27 {
             let stored = try? JSONDecoder().decode([String: IndexEntry].self, from: data)
         {
             index = stored
+            glyphHashes = stored.compactMapValues(\.pixelHash)
         }
     }
 
@@ -154,6 +161,9 @@ final class ItemImageStore27 {
         passes.forget()
         loaded.removeAll()
         index.removeAll()
+        glyphHashes.removeAll()
+        // The whole folder goes, index file included, so there is nothing to write.
+        indexIsDirty = false
         photoSchedule = PhotoSchedule27()
         imageGeneration += 1
         let directory = directory
@@ -191,7 +201,21 @@ final class ItemImageStore27 {
         }
         let image = CapturedImage(cgImage: cgImage, scale: entry.scale)
         loaded[key] = image
+        // A fresh glyph is compared with the picture held, so the hash has to describe the
+        // file as it is: an entry written before hashes were stored gets one here, and one
+        // whose file was written without its index, when holzBar quit in between, is corrected.
+        if let hash = Self.pixelHash(of: cgImage), hash != entry.pixelHash {
+            glyphHashes[key] = hash
+            index[key] = IndexEntry(fileName: entry.fileName, scale: entry.scale, pixelHash: hash)
+            indexIsDirty = true
+        }
         return image
+    }
+
+    /// Lets go of the decoded pictures. The index and the hashes stay, so the next view
+    /// reloads the pictures from disk and a duplicate glyph is still found.
+    func releaseLoaded() {
+        loaded.removeAll()
     }
 
     /// Captures the active menu bar and stores the images of the items drawn on it.
@@ -362,7 +386,8 @@ final class ItemImageStore27 {
             // Two applications never draw the same glyph: one of the two tiles was taken from the
             // wrong place while the bar was still moving. With both on the bar now it may be this
             // one; with the other app away, it is the stored one, which goes (issue #130).
-            if let hash = Self.pixelHash(of: glyph), let owner = tileShowing(hash: hash, besides: key) {
+            let hash = Self.pixelHash(of: glyph)
+            if let hash, let owner = tileShowing(hash: hash, besides: key) {
                 switch ItemImages27.duplicateGlyph(otherIsOnBar: onBar.contains(owner)) {
                 case .refuse:
                     skipped += 1
@@ -373,8 +398,9 @@ final class ItemImageStore27 {
                     forget(key: owner)
                 }
             }
-            store(glyph, scale: scale, key: key)
-            stored += 1
+            if store(glyph, scale: scale, key: key, hash: hash) {
+                stored += 1
+            }
         }
         if !overlapping.isEmpty {
             logger.debug("Item images dropped for \(overlapping.count, privacy: .public) items drawn over one another")
@@ -519,10 +545,7 @@ final class ItemImageStore27 {
     /// cannot be read.
     @concurrent
     private nonisolated static func stripHash(_ strip: Strip) async -> UInt64? {
-        guard let data = pixels(of: strip.image) else {
-            return nil
-        }
-        return ItemImagePass27.pixelHash(pixels: data, width: strip.image.width, height: strip.image.height)
+        pixelHash(of: strip.image)
     }
 
     /// The image's pixels, four bytes each, as the image rules expect them.
@@ -630,13 +653,10 @@ final class ItemImageStore27 {
     }
 
     /// The key of a tile of another application that shows a glyph with the given hash.
-    private func tileShowing(hash: Int, besides key: String) -> String? {
+    private func tileShowing(hash: UInt64, besides key: String) -> String? {
         let application = Self.application(of: key)
-        for (other, image) in loaded where other != key && Self.application(of: other) != application {
-            if glyphHashes[other] == nil, let value = Self.pixelHash(of: image.cgImage) {
-                glyphHashes[other] = value
-            }
-            if glyphHashes[other] == hash {
+        for (other, value) in glyphHashes where value == hash {
+            if other != key, Self.application(of: other) != application {
                 return other
             }
         }
@@ -648,16 +668,13 @@ final class ItemImageStore27 {
         key.split(separator: ":", maxSplits: 1).first ?? ""
     }
 
-    /// A hash of an image's size and pixels; `nil` when they cannot be read.
-    private static func pixelHash(of image: CGImage) -> Int? {
+    /// A hash of an image's size and pixels, the same on every launch; `nil` when they
+    /// cannot be read.
+    private nonisolated static func pixelHash(of image: CGImage) -> UInt64? {
         guard let data = pixels(of: image) else {
             return nil
         }
-        var hasher = Hasher()
-        hasher.combine(image.width)
-        hasher.combine(image.height)
-        hasher.combine(data)
-        return hasher.finalize()
+        return ItemImagePass27.pixelHash(pixels: data, width: image.width, height: image.height)
     }
 
     /// Drops a stored tile, so its item is photographed again.
@@ -668,29 +685,44 @@ final class ItemImageStore27 {
         guard let entry = index.removeValue(forKey: key) else {
             return
         }
+        indexIsDirty = true
         let file = directory.appending(path: entry.fileName)
         performFileOperation {
             try? FileManager.default.removeItem(at: file)
         }
     }
 
-    private func store(_ image: CGImage, scale: CGFloat, key: String) {
-        glyphHashes[key] = nil
+    /// Stores a freshly cut tile, unless it equals the one held. Returns whether it wrote.
+    private func store(_ image: CGImage, scale: CGFloat, key: String, hash: UInt64?) -> Bool {
+        if
+            let hash,
+            !ItemImagePass27.needsStore(newHash: hash, newScale: scale, heldHash: glyphHashes[key], heldScale: index[key]?.scale)
+        {
+            // The held picture stays the same instance, so nothing that shows it is redrawn.
+            if loaded[key] == nil {
+                loaded[key] = CapturedImage(cgImage: image, scale: scale)
+            }
+            return false
+        }
         let fileName = ItemImages27.fileName(forTag: key)
         loaded[key] = CapturedImage(cgImage: image, scale: scale)
-        index[key] = IndexEntry(fileName: fileName, scale: scale)
+        glyphHashes[key] = hash
+        index[key] = IndexEntry(fileName: fileName, scale: scale, pixelHash: hash)
+        indexIsDirty = true
         guard let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
-            return
+            return false
         }
         let directory = directory
         performFileOperation {
             try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try? data.write(to: directory.appending(path: fileName), options: .atomic)
         }
+        return true
     }
 
+    /// Writes the index and the version, when the index changed since they were written.
     private func writeIndex() {
-        guard let data = try? JSONEncoder().encode(index) else {
+        guard indexIsDirty, let data = try? JSONEncoder().encode(index) else {
             return
         }
         let directory = directory
@@ -700,5 +732,6 @@ final class ItemImageStore27 {
             try? data.write(to: directory.appending(path: "index.json"), options: .atomic)
             try? version.write(to: directory.appending(path: "version.txt"), atomically: true, encoding: .utf8)
         }
+        indexIsDirty = false
     }
 }

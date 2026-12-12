@@ -48,6 +48,22 @@ struct ItemImagePass27Tests {
         #expect(ItemImagePass27.pixelHash(pixels: [], width: 0, height: 0) == 0x8820_1fb9_60ff_6465)
     }
 
+    @Test("A picture that is not held yet is stored")
+    func newPicture() {
+        #expect(ItemImagePass27.needsStore(newHash: 1, newScale: 2, heldHash: nil, heldScale: nil))
+    }
+
+    @Test("A picture with other pixels or another scale is stored")
+    func changedPicture() {
+        #expect(ItemImagePass27.needsStore(newHash: 2, newScale: 2, heldHash: 1, heldScale: 2))
+        #expect(ItemImagePass27.needsStore(newHash: 1, newScale: 1, heldHash: 1, heldScale: 2))
+    }
+
+    @Test("A picture equal to the held one is not stored again")
+    func samePicture() {
+        #expect(!ItemImagePass27.needsStore(newHash: 1, newScale: 2, heldHash: 1, heldScale: 2))
+    }
+
     @Test("The first pass has no reference")
     func firstPass() {
         #expect(!ItemImagePass27().isUnchanged(Self.fingerprint))
