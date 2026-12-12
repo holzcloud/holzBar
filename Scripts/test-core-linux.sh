@@ -197,6 +197,7 @@ sources=(
   ShelfDrop
   ShelfFind
   ShelfFindRanking
+  ShelfOpening
   ShortcutLink
   SideBySide
   SoftwareDimming
@@ -390,6 +391,7 @@ tests=(
   ShelfContentsTests
   ShelfDropTests
   ShelfFindTests
+  ShelfOpeningTests
   ShortcutLinkTests
   SideBySideTests
   SoftwareDimmingTests

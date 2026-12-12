@@ -27,6 +27,12 @@ final class HolzBarShelfColorManager {
     /// display, never one on another (adapted from Ice pull request 1021, see NOTICE).
     @ObservationIgnored private var windowImageDisplayID: CGDirectDisplayID?
 
+    /// When `windowImage` was captured, so one opening does not capture it again.
+    @ObservationIgnored private var windowImageCapturedAt: ContinuousClock.Instant?
+
+    /// Whether a capture off the main thread is under way.
+    @ObservationIgnored private var isRefreshingWindowImage = false
+
     /// Observers of the Shelf panel's screen, visibility and frame.
     @ObservationIgnored private var observations = [NSKeyValueObservation]()
 
@@ -172,12 +178,74 @@ final class HolzBarShelfColorManager {
         if windowImageDisplayID != displayID {
             windowImage = nil
             windowImageDisplayID = nil
+            windowImageCapturedAt = nil
         }
 
+        // One opening asks several times (the show, the screen and the visibility observers).
+        // Only a display without a capture is captured before the panel is drawn.
+        switch ShelfOpening.colorCapture(
+            holdsCaptureOfDisplay: windowImage != nil,
+            age: windowImageCapturedAt.map { ContinuousClock.now - $0 }
+        ) {
+        case .captureNow:
+            if let capture = Self.captureWindowImage(of: displayID) {
+                hold(capture, of: displayID)
+            }
+        case .reuseThenRefresh:
+            refreshWindowImage(of: displayID)
+        case .reuse:
+            break
+        }
+    }
+
+    /// Captures the display off the main thread and draws the new colour when it arrives.
+    /// Only one such capture runs at a time, so one that never returns costs one thread.
+    private func refreshWindowImage(of displayID: CGDirectDisplayID) {
+        guard !isRefreshingWindowImage else {
+            return
+        }
+        isRefreshingWindowImage = true
+        Task { [weak self] in
+            let capture = await Self.captureWindowImageOffMain(of: displayID)
+            guard let self else {
+                return
+            }
+            isRefreshingWindowImage = false
+            // A Shelf closed or moved to another display meanwhile takes nothing from this one.
+            guard
+                let capture,
+                let shelfPanel,
+                shelfPanel.isVisible,
+                let screen = shelfPanel.screen,
+                screen.displayID == displayID
+            else {
+                return
+            }
+            hold(capture, of: displayID)
+            withAnimation {
+                self.updateColorInfo(with: shelfPanel.frame, screen: screen)
+            }
+        }
+    }
+
+    private func hold(_ capture: Capture, of displayID: CGDirectDisplayID) {
+        windowImage = capture.image
+        windowImageDisplayID = displayID
+        windowImageCapturedAt = .now
+    }
+
+    /// A capture on its way to the main actor. Nothing else holds the image, so it crosses
+    /// the boundary once.
+    nonisolated private struct Capture: @unchecked Sendable {
+        let image: CGImage
+    }
+
+    /// Captures the wallpaper and the menu bar of the display; `nil` when that fails.
+    private nonisolated static func captureWindowImage(of displayID: CGDirectDisplayID) -> Capture? {
         let windows = WindowInfo.createWindows(option: .onScreen)
 
         guard let wallpaperWindow = WindowInfo.wallpaperWindow(from: windows, for: displayID) else {
-            return
+            return nil
         }
         // A display whose menu bar window is not on screen (a hidden bar) is sampled from its
         // wallpaper alone.
@@ -189,11 +257,15 @@ final class HolzBarShelfColorManager {
             screenBounds: withMutableCopy(of: wallpaperWindow.bounds) { $0.size.height = 1 },
             option: .nominalResolution
         ) else {
-            return
+            return nil
         }
+        return Capture(image: image)
+    }
 
-        windowImage = image
-        windowImageDisplayID = displayID
+    /// ``captureWindowImage(of:)`` off the main actor.
+    @concurrent
+    private nonisolated static func captureWindowImageOffMain(of displayID: CGDirectDisplayID) async -> Capture? {
+        captureWindowImage(of: displayID)
     }
 
     private func updateColorInfo(with frame: CGRect, screen: NSScreen) {

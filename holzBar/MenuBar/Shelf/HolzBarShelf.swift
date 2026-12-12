@@ -245,32 +245,38 @@ final class HolzBarShelfPanel: NSPanel {
             for: appState.imageCache.shelfSections(for: section, listsAlwaysHidden: listsAlwaysHidden)
         )
 
-        if #available(macOS 27.0, *), !Defaults.bool(forKey: .macOS27ShelfWaitsForRefresh) {
-            // Waiting for this refresh cannot help the bar that is about to open on macOS 27:
-            // the hidden items are concealed, so they can be neither read nor photographed,
-            // and the bar shows the images stored while they were drawn. The wait only held
-            // the bar back by a scan of every process and a capture of the display. The
-            // refresh runs alongside instead, for the visible items and any still missing.
-            // The `Defaults.Key.macOS27ShelfWaitsForRefresh` default brings the wait back, for measuring.
-            Task {
-                await appState.itemManager.cacheItemsIfNeeded()
-                // Derived again whether or not the item cache rebuilt, so the Shelf never
-                // decides on a state older than its opening.
-                await appState.concealer27.refreshNativeOverflow()
-                await appState.imageCache.updateCache()
-                Signposts.end(picturesSignpost)
-            }
+        // The Shelf waits for the item read and capture only when that can change what it
+        // opens with. On macOS 27 it cannot: the hidden items are concealed, so they can be
+        // neither read nor photographed, and the bar shows the images stored while they were
+        // drawn. The wait only held the bar back by a scan of every process and a capture of
+        // the display. The `Defaults.Key.macOS27ShelfWaitsForRefresh` default brings it back,
+        // for measuring. Before macOS 27 the Shelf waits when nothing is listed yet or a listed
+        // item has no picture. The release a minute after the last view closed empties the
+        // pictures there, so the first opening after it waits.
+        let waits: Bool
+        if #available(macOS 27.0, *) {
+            waits = Defaults.bool(forKey: .macOS27ShelfWaitsForRefresh)
         } else {
-            // The refresh is its own task, so a timeout ends only the wait: the refresh still
-            // lands in the observable caches. Awaiting `.value` does not pass the cancellation on.
-            let refresh = Task {
-                await appState.itemManager.cacheItemsIfNeeded()
-                if #available(macOS 27.0, *) {
-                    await appState.concealer27.refreshNativeOverflow()
-                }
-                await appState.imageCache.updateCache()
-                Signposts.end(picturesSignpost)
+            let listed = appState.imageCache.shelfSections(for: section, listsAlwaysHidden: listsAlwaysHidden)
+                .flatMap { appState.itemManager.itemCache[$0] }
+                .map(\.tag)
+            waits = ShelfOpening.waitsForPictures(listed: listed, held: Set(appState.imageCache.images.keys))
+        }
+
+        // The refresh is its own task, so a timeout ends only the wait: the refresh still
+        // lands in the observable caches. Awaiting `.value` does not pass the cancellation on.
+        // Without a wait it runs alongside, for the visible items and any still missing.
+        let refresh = Task {
+            await appState.itemManager.cacheItemsIfNeeded()
+            // Derived again whether or not the item cache rebuilt, so the Shelf never
+            // decides on a state older than its opening.
+            if #available(macOS 27.0, *) {
+                await appState.concealer27.refreshNativeOverflow()
             }
+            await appState.imageCache.updateCache()
+            Signposts.end(picturesSignpost)
+        }
+        if waits {
             let cacheTask = Task(timeout: .seconds(1)) {
                 await refresh.value
             }
