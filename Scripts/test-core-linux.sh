@@ -197,6 +197,7 @@ sources=(
   ShelfFind
   ShelfFindRanking
   ShortcutLink
+  SideBySide
   SoftwareDimming
   SystemActivity
   ThresholdEvaluator
@@ -388,6 +389,7 @@ tests=(
   ShelfDropTests
   ShelfFindTests
   ShortcutLinkTests
+  SideBySideTests
   SoftwareDimmingTests
   SystemActivityTests
   ThresholdEvaluatorTests

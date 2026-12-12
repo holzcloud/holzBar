@@ -175,8 +175,13 @@ final class Concealer27 {
     private(set) var isHoldingRelease = false
 
     /// When the last concealment change landed on the bar, which is when the bar last started
-    /// moving.
-    @ObservationIgnored private var lastChangeAt = ContinuousClock.now
+    /// moving. The item provider is told of each, so a read that starts meanwhile asks one
+    /// process after another.
+    @ObservationIgnored private var lastChangeAt = ContinuousClock.now {
+        didSet {
+            MenuBarItemProvider27.noteBarChange()
+        }
+    }
 
     /// The applies queued, and whoever waits for one to land.
     @ObservationIgnored private var applyLedger = ApplyLedger27<CheckedContinuation<Bool, Never>>()

@@ -75,8 +75,20 @@ nonisolated enum MenuBarItemProvider27 {
         let frame: CGRect
     }
 
+    /// One process a full read asks, decided before it is asked.
+    private struct Request: Sendable {
+        let app: NSRunningApplication
+        let bundleID: String
+        let pid: pid_t
+        let timeout: Float
+    }
+
     /// What one process answered when asked for its items.
-    private struct ProcessAnswer {
+    ///
+    /// A side-by-side read hands it from the thread that asked to the read's queue. What it
+    /// holds are values and Accessibility elements, which are immutable references that any
+    /// thread may use, so it is sent without a Sendable check.
+    private struct ProcessAnswer: @unchecked Sendable {
         /// How the request for the process's extras menu bar ended.
         let result: AXError
         let application: AXUIElement
@@ -113,6 +125,27 @@ nonisolated enum MenuBarItemProvider27 {
         }
     }
 
+    /// How many processes a full read asks at once, after MenuBarAgent.
+    ///
+    /// Asked one by one, a read takes the sum of the waits for every slow process: the first
+    /// read at launch was measured at 12.7 s. Six at a time, it takes about a sixth of that sum,
+    /// or as long as the slowest process when that is longer. A wider read would block more
+    /// threads and send MenuBarAgent and the apps more requests at once.
+    private static let askWidth = 6
+
+    /// How long after a concealment change landed a read still asks one process after another.
+    /// MenuBarAgent animates the bar for about 250 ms then, and several requests at once on top
+    /// of that might make it stutter. Whether they do is still to be measured by recording the
+    /// bar during reads; the result decides whether this rule stays, or the width shrinks.
+    private static let settleWindow: TimeInterval = 0.4
+
+    /// Where the requests of a side-by-side read run. It has no priority of its own, so its
+    /// blocks carry the read's (see `queue`).
+    private static let askQueue = DispatchQueue(
+        label: "com.holzcloud.holzBar.MenuBarItemProvider27.asks",
+        attributes: .concurrent
+    )
+
     /// The provider's mutable state, read from any thread and written on `queue`.
     private struct State {
         var entries = [CGWindowID: Entry]()
@@ -147,6 +180,8 @@ nonisolated enum MenuBarItemProvider27 {
         var unseenChangePIDs = Set<pid_t>()
         var lastItems: [MenuBarItem]?
         var lastReadAt: TimeInterval = 0
+        /// When the last concealment change landed on the bar (``noteBarChange()``).
+        var lastBarChangeAt = -TimeInterval.infinity
         /// The display with the active menu bar at the last full read and whether the overflow
         /// control was on it, `nil` before the first one (``activationSnapshot()``).
         var lastFullRead: (displayID: CGDirectDisplayID?, controlPresent: Bool)?
@@ -243,6 +278,13 @@ nonisolated enum MenuBarItemProvider27 {
 
     /// How long a finished read stands in for the next one.
     private static let freshInterval: TimeInterval = 0.12
+
+    /// Tells the provider that a concealment change just moved the bar, so a read that starts
+    /// in the next moments asks one process after another.
+    static func noteBarChange() {
+        let now = ProcessInfo.processInfo.systemUptime
+        withState { $0.lastBarChangeAt = now }
+    }
 
     /// What the last full read held of the things an application switch can disturb, `nil`
     /// before the first one (``ActivationReadCheck``).
@@ -444,11 +486,12 @@ nonisolated enum MenuBarItemProvider27 {
         let activeDisplayID = Bridging.getActiveMenuBarDisplayID()
         let activeDisplayBounds = activeDisplayID.map(CGDisplayBounds)
 
-        // MenuBarAgent comes first, and its frames are published before the other
+        // MenuBarAgent comes first, alone, and its frames are published before the other
         // processes are asked: a click on the clock needs them, and right after launch
         // the whole read can take seconds (measured 12.7 s).
-        let applications = runningApplications.filter { $0.bundleIdentifier == menuBarAgentBundleID }
-            + runningApplications.filter { $0.bundleIdentifier != menuBarAgentBundleID }
+        let agents = runningApplications.filter { $0.bundleIdentifier == menuBarAgentBundleID }
+        let others = runningApplications.filter { $0.bundleIdentifier != menuBarAgentBundleID }
+        let applications = agents + others
         let now = ProcessInfo.processInfo.systemUptime
         // The schedule is only used on `queue`, so a copy is read here and written back below.
         var scanSchedule = withState { $0.scanSchedule }
@@ -464,9 +507,11 @@ nonisolated enum MenuBarItemProvider27 {
         roster.retain(running: runningPIDs)
         var skipped = 0
 
-        for app in applications {
+        // Whether the process is asked and how long it is waited for, `nil` to leave it out.
+        // Nothing of one process's answer changes this for another.
+        func request(for app: NSRunningApplication) -> Request? {
             guard let bundleID = app.bundleIdentifier else {
-                continue
+                return nil
             }
             let pid = app.processIdentifier
             // Processes without an item that cannot own one are left out (``ItemScanRoster``).
@@ -477,7 +522,7 @@ nonisolated enum MenuBarItemProvider27 {
                 roster.skips(pid: pid, asksEveryone: context.asksEveryone, isConcealed: concealedPIDs.contains(pid))
             {
                 skipped += 1
-                continue
+                return nil
             }
             let timeout: Float
             if pid == ownPID {
@@ -485,12 +530,18 @@ nonisolated enum MenuBarItemProvider27 {
             } else if let scheduled = scanSchedule.timeout(for: pid, now: now) {
                 timeout = scheduled
             } else {
-                continue
+                return nil
             }
-            let processSignpost = Signposts.begin("itemScan.process", Int(pid))
-            let answer = ask(pid: pid, bundleID: bundleID, timeout: timeout)
+            return Request(app: app, bundleID: bundleID, pid: pid, timeout: timeout)
+        }
+
+        // Takes one answer into what the read keeps. It runs on `queue` only, in the order of
+        // `applications`, so a side-by-side read leaves what a read one by one would.
+        func merge(_ request: Request, _ answer: ProcessAnswer) {
+            let app = request.app
+            let bundleID = request.bundleID
+            let pid = request.pid
             let result = answer.result
-            defer { Signposts.end(processSignpost, Int(result.rawValue)) }
             if pid != ownPID {
                 let timedOut = result == .cannotComplete
                 // Only a timeout asks whether the process is young; the path test is not run
@@ -524,7 +575,7 @@ nonisolated enum MenuBarItemProvider27 {
                 {
                     logger.debug("Item scan: holzBar's own bar was missing; its last items stand in")
                     rawItems.append(contentsOf: previous)
-                    continue
+                    return
                 }
                 // A busy process can miss the time limit for one read. Its items are still
                 // there, so the last answer stands for a few reads instead of dropping them
@@ -539,7 +590,7 @@ nonisolated enum MenuBarItemProvider27 {
                     carriedReads[pid, default: 0] += 1
                     rawItems.append(contentsOf: previous)
                 }
-                continue
+                return
             }
             // A concealed process may report no items at all (measured with Time Machine: it
             // is gone from the Shelf after it was opened from there and put away again). It
@@ -552,7 +603,7 @@ nonisolated enum MenuBarItemProvider27 {
                 let previous = lastRawByPID[pid]
             {
                 rawItems.append(contentsOf: previous)
-                continue
+                return
             }
             carriedReads[pid] = nil
             if pid != ownPID, childCount > 0 {
@@ -609,6 +660,35 @@ nonisolated enum MenuBarItemProvider27 {
                     state.lastOverflowButtonFrame = chevronFrame
                 }
             }
+        }
+
+        // One process: asked, then merged.
+        func askAndMerge(_ request: Request) {
+            let processSignpost = Signposts.begin("itemScan.process", Int(request.pid))
+            let answer = ask(pid: request.pid, bundleID: request.bundleID, timeout: request.timeout)
+            defer { Signposts.end(processSignpost, Int(answer.result.rawValue)) }
+            merge(request, answer)
+        }
+
+        agents.compactMap(request(for:)).forEach(askAndMerge)
+        let requests = others.compactMap(request(for:))
+        // While MenuBarAgent moves the bar the others are asked one by one. A change that
+        // landed after this read began, such as during MenuBarAgent's answer, counts too.
+        let isSettling = started - withState { $0.lastBarChangeAt } < Self.settleWindow
+        if requests.count > 1, !isSettling {
+            // The workers only ask; what they answer is merged here, in order.
+            let answers = SideBySide.map(count: requests.count, width: Self.askWidth, on: Self.askQueue) { index in
+                let request = requests[index]
+                let processSignpost = Signposts.begin("itemScan.process", Int(request.pid))
+                let answer = ask(pid: request.pid, bundleID: request.bundleID, timeout: request.timeout)
+                Signposts.end(processSignpost, Int(answer.result.rawValue))
+                return answer
+            }
+            for (request, answer) in zip(requests, answers) {
+                merge(request, answer)
+            }
+        } else {
+            requests.forEach(askAndMerge)
         }
 
         let changedPIDs = lastRawByPID.filter { pid, items in
