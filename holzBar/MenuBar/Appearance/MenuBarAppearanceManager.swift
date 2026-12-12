@@ -31,11 +31,15 @@ final class MenuBarAppearanceManager {
             // properties on the manager might call for them, try to configure now
             // (at most every 0.1 s, with the latest configuration).
             configurationThrottle.throttle(latest: true) { [weak self] in
-                // Build the panels when a look needs them, and close them when it no longer does.
-                guard let self, overlayPanels.isEmpty == needsOverlayPanels(for: configuration) else {
+                guard let self else {
                     return
                 }
-                configureOverlayPanels(with: configuration)
+                // Build the panels when a look needs them, and close them when it no longer does.
+                if overlayPanels.isEmpty == needsOverlayPanels(for: configuration) {
+                    configureOverlayPanels(with: configuration)
+                }
+                // Panels that stay may have lost their shape or their wallpaper tint.
+                updateWallpaperWatch()
             }
         }
     }
@@ -88,6 +92,13 @@ final class MenuBarAppearanceManager {
 
     /// The currently managed menu bar overlay panels.
     @ObservationIgnored private(set) var overlayPanels = Set<MenuBarOverlayPanel>()
+
+    /// Notices a new wallpaper without a timer, once for all overlay panels, while one of
+    /// them uses it.
+    @ObservationIgnored private let desktopPictureWatcher = DesktopPictureWatcher()
+
+    /// Follows the notification of a new wallpaper, while an overlay panel uses it.
+    @ObservationIgnored private var desktopPictureTask: Task<Void, Never>?
 
     /// The one monitor of left clicks for all overlay panels, kept while there are panels.
     ///
@@ -394,6 +405,7 @@ final class MenuBarAppearanceManager {
             configureOverlayPanels(with: configuration)
         }
         updateMouseUpMonitor()
+        updateWallpaperWatch()
     }
 
     /// Restores the appearance once the bar has settled after the screen was locked, the
@@ -455,6 +467,7 @@ final class MenuBarAppearanceManager {
                 panel.close()
             }
             updateMouseUpMonitor()
+            updateWallpaperWatch()
             return
         }
 
@@ -481,6 +494,46 @@ final class MenuBarAppearanceManager {
 
         self.overlayPanels = overlayPanels
         updateMouseUpMonitor()
+        updateWallpaperWatch()
+    }
+
+    /// Whether an overlay panel draws the wallpaper (a shape) or follows it (the wallpaper
+    /// tint).
+    private var overlaysUseWallpaper: Bool {
+        !overlayPanels.isEmpty && (configuration.shapeKind != .noShape || configuration.usesWallpaperTint)
+    }
+
+    /// Watches for a new wallpaper only while an overlay panel uses it: the wallpaper store's
+    /// index (`DesktopPictureWatcher`) and the distributed notification "com.apple.desktop",
+    /// which is posted for some wallpaper changes.
+    private func updateWallpaperWatch() {
+        guard overlaysUseWallpaper else {
+            desktopPictureWatcher.stop()
+            desktopPictureTask?.cancel()
+            desktopPictureTask = nil
+            return
+        }
+        desktopPictureWatcher.onChange = { [weak self] in
+            self?.desktopPictureDidChange()
+        }
+        // Does nothing while it runs.
+        desktopPictureWatcher.start()
+        if desktopPictureTask == nil {
+            desktopPictureTask = Task { [weak self] in
+                let center = DistributedNotificationCenter.default()
+                for await _ in center.notifications(named: Notification.Name("com.apple.desktop")) {
+                    self?.desktopPictureDidChange()
+                }
+            }
+        }
+    }
+
+    /// Forgets the old wallpaper once and draws every overlay panel with the new one.
+    private func desktopPictureDidChange() {
+        DesktopPicture.invalidate()
+        for panel in overlayPanels {
+            panel.desktopPictureDidChange()
+        }
     }
 
     /// Starts the click monitor while there are overlay panels, and drops it without them.
