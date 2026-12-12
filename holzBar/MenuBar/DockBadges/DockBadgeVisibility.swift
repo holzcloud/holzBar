@@ -61,6 +61,12 @@ enum DockBadgeVisibility {
         if #available(macOS 27.0, *) {
             for name in wanted {
                 guard let section = sections[name] else {
+                    // Until the first read ended the saved layout says where the item belongs, as
+                    // for a widget, so one of a hidden section never flashes on the bar.
+                    let concealer = appState.concealer27
+                    if !appState.itemManager.isLaunchWorkDone, !concealer.reveals(concealer.section(forKey: name)) {
+                        inputs.collapsed.insert(name)
+                    }
                     continue
                 }
                 // It follows the state the concealment of the items beside it follows, which is

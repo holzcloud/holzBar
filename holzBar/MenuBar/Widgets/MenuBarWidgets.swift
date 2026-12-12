@@ -599,13 +599,18 @@ final class MenuBarWidgets {
     /// and collapses it instead. It follows the state the concealment of the
     /// items beside it follows, which is not the same as ``isShown(_:in:)``: with the holzBar
     /// Shelf the bar stays concealed while the Shelf shows the section, and the widget is read
-    /// for the Shelf's picture all the same. An item the cache does not hold yet is drawn.
+    /// for the Shelf's picture all the same. An item the cache does not hold yet is drawn; until
+    /// the first read ended, only when its saved section is revealed, so that a widget of a
+    /// hidden section never flashes on the bar.
     @available(macOS 27.0, *)
     private func isDrawn(_ definition: WidgetDefinition, in appState: AppState) -> Bool {
-        guard let section = cachedSection(of: definition, in: appState) else {
+        if let section = cachedSection(of: definition, in: appState) {
+            return appState.concealer27.reveals(MacOS27Section(section))
+        }
+        guard !appState.itemManager.isLaunchWorkDone else {
             return true
         }
-        return appState.concealer27.reveals(MacOS27Section(section))
+        return appState.concealer27.reveals(appState.concealer27.section(forKey: definition.autosaveName))
     }
 
     private func visibilityChanged(_ inputs: VisibilityInputs) {

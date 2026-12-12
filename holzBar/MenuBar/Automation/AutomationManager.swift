@@ -955,6 +955,8 @@ final class AutomationManager {
         guard let appState else {
             return .done
         }
+        // A move must not race the launch restore.
+        await appState.itemManager.waitUntilLaunchWorkEnds()
         guard !appState.profiles.isLayoutDragInProgress else {
             return .waitsForDrag
         }
@@ -1099,11 +1101,15 @@ final class AutomationManager {
         switch effect {
         case .applyProfile(let name):
             logger.notice("An automation rule applies a profile")
-            if allowsScripts {
-                appState.profiles.apply(named: name)
+            // A profile moves items, which must not race the launch restore. A pass that a URL
+            // command or a Shortcut caused runs no hook for its profile.
+            if appState.itemManager.isLaunchWorkDone {
+                appState.profiles.apply(named: name, runsHooks: allowsScripts)
             } else {
-                // A pass that a URL command or a Shortcut caused: no hook runs for its profile.
-                appState.profiles.apply(named: name, runsHooks: false)
+                Task {
+                    await appState.itemManager.waitUntilLaunchWorkEnds()
+                    appState.profiles.apply(named: name, runsHooks: allowsScripts)
+                }
             }
         case .applyMood(let name):
             logger.notice("An automation rule applies a mood")

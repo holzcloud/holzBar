@@ -44,10 +44,20 @@ final class LayoutProfiles {
     /// The apply that waits for its before hooks. A newer apply cancels it.
     @ObservationIgnored private var pendingApply: Task<Void, Never>?
 
-    func performSetup(with appState: AppState) {
+    /// Loads the stored profiles and notes the connected displays, without registering an
+    /// observer: automation reads the current profile's name before the items are read.
+    func prepare(with appState: AppState) {
         self.appState = appState
         load()
         connectedDisplays = Self.connectedDisplayUUIDs()
+    }
+
+    /// Registers the display and Space observers, which may apply a bound profile, so it runs
+    /// after the launch restore.
+    func performSetup(with appState: AppState) {
+        if self.appState == nil {
+            prepare(with: appState)
+        }
         // A display change is acted on once the bar has settled after it: only
         // the displays that are new then can apply a profile.
         appState.systemActivityMonitor.onSettled { [weak self] in
@@ -159,7 +169,8 @@ final class LayoutProfiles {
     /// name is cleaned.
     @discardableResult
     func saveCurrentLayout(as typedName: String) -> SaveResult {
-        guard appState != nil else {
+        // Before the items were read the layout is empty and would replace a stored profile.
+        guard appState?.itemManager.isLaunchWorkDone == true else {
             return .notSaved
         }
         let name = LayoutProfileList.savedName(forTyped: typedName, among: profiles.map(\.name))
@@ -297,6 +308,19 @@ final class LayoutProfiles {
         }
         pendingApply?.cancel()
         pendingApply = nil
+        // A profile moves items, which must not race the launch restore: one asked for during
+        // the launch (a hotkey, a URL command, the menu) is applied once that ended.
+        guard appState.itemManager.isLaunchWorkDone else {
+            pendingApply = Task { [weak self] in
+                await appState.itemManager.waitUntilLaunchWorkEnds()
+                guard !Task.isCancelled, let self else {
+                    return
+                }
+                pendingApply = nil
+                apply(profile, runsHooks: runsHooks, undoPlace: undoPlace)
+            }
+            return
+        }
         guard runsHooks else {
             applyNow(profile, with: appState, undoPlace: undoPlace)
             return

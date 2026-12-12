@@ -410,11 +410,15 @@ final class AppState {
     @ObservationIgnored private lazy var setupTask = Task { @MainActor in
         permissions.stopAllChecks()
 
+        // What everything else stands on.
         Signposts.measure("setup.osUpgrade") { applyOSUpgrade() }
         Signposts.measure("setup.settings") { settings.performSetup(with: self) }
         Signposts.measure("setup.activityMonitor") { systemActivityMonitor.performSetup() }
         Signposts.measure("setup.applicationMenuFrames") { applicationMenuFrames.performSetup() }
         Signposts.measure("setup.menuBarManager") { menuBarManager.performSetup(with: self) }
+        // Before anything that can show items: the screen lock and sleep end the lock's grace
+        // period only once it observes them.
+        Signposts.measure("setup.hiddenItemsLock") { hiddenItemsLock.performSetup(with: self) }
 
         // The source-PID cache on macOS 26, the synthetic bounds on macOS 27.
         let backendSignpost = Signposts.begin("setup.backend")
@@ -437,31 +441,33 @@ final class AppState {
             mayStartAutomaticMove = true
             makeRoomModeDidChange()
         }
+        // The item manager watches for item changes from here on; what it sees while the first
+        // read runs is read once afterwards.
         itemManager.prepare(with: self)
-        let itemManagerSignpost = Signposts.begin("setup.itemManager")
-        await itemManager.performLaunchRead()
-        Signposts.end(itemManagerSignpost)
+
+        // None of these needs the items read, so they work while the first read runs.
         Signposts.measure("setup.imageCache") { imageCache.performSetup(with: self) }
         Signposts.measure("setup.itemIconStore") { itemIconStore.performSetup(with: self) }
-        Signposts.measure("setup.profiles") { profiles.performSetup(with: self) }
-        Signposts.measure("setup.snapshots") { snapshots.performSetup(with: self) }
+        // Automation reads the current profile's name; the profiles' observers, which may apply
+        // a profile, wait for the restore.
+        profiles.prepare(with: self)
         Signposts.measure("setup.layoutEditor") { layoutEditor.performSetup(with: self) }
         Signposts.measure("setup.layoutUndo") { layoutUndo.performSetup(with: self) }
-        Signposts.measure("setup.hiddenItemsLock") { hiddenItemsLock.performSetup(with: self) }
-        Signposts.measure("setup.itemGroups") { itemGroups.performSetup(with: self) }
-        Signposts.measure("setup.appleItems") { appleItems.performSetup(with: self) }
-        Signposts.measure("setup.dockBadges") { dockBadges.performSetup(with: self) }
-        Signposts.measure("setup.spacers") { spacers.performSetup() }
+        // Before macOS 27 holzBar moves items, and a status item that appears while the launch
+        // restore runs could change where holzBar's own items end up. There the modules that
+        // create status items wait for the restore.
+        if !MenuBarBackends.current.canMoveItems {
+            setUpStatusItemModules()
+        }
         Signposts.measure("setup.systemMonitor") { systemMonitor.performSetup(with: self) }
         Signposts.measure("setup.connectedDevices") { connectedDevices.performSetup(with: self) }
         Signposts.measure("setup.systemAlerts") { systemAlerts.performSetup(with: self) }
         Signposts.measure("setup.softwareDimmer") { softwareDimmer.performSetup(with: self) }
-        Signposts.measure("setup.widgets") { widgets.performSetup(with: self) }
-        if #available(macOS 27.0, *) {
-            // The stand-ins of apps macOS hides anyway; after the item manager's setup.
-            Signposts.measure("setup.standIns") { standInItems27.performSetup() }
+        if !MenuBarBackends.current.canMoveItems {
+            Signposts.measure("setup.widgets") { widgets.performSetup(with: self) }
         }
         Signposts.measure("setup.notchHub") { notchHub.performSetup(with: self) }
+        // Its item moves and profiles wait for the launch work by themselves.
         Signposts.measure("setup.automation") { automation.performSetup(with: self) }
         Signposts.measure("setup.usage") { usage.performSetup(with: self) }
         if #available(macOS 27.0, *) {
@@ -469,6 +475,26 @@ final class AppState {
             Signposts.measure("setup.captureMonitor") { captureActivityMonitor27.performSetup(with: self) }
         }
         Signposts.measure("setup.itemChangeWatcher") { itemChangeWatcher.performSetup(with: self) }
+
+        // The first read of the items and the restore of their sections.
+        let itemManagerSignpost = Signposts.begin("setup.itemManager")
+        await itemManager.performLaunchRead()
+        Signposts.end(itemManagerSignpost)
+
+        // No wait may come between the read and the end of the setup: the follow-up read, which
+        // may move items, starts only once this task is done.
+        if MenuBarBackends.current.canMoveItems {
+            setUpStatusItemModules()
+            Signposts.measure("setup.widgets") { widgets.performSetup(with: self) }
+        }
+        // These follow the read: a bound profile moves items, and a snapshot compares with what
+        // was read. The profiles observe the settled bar first, then the snapshots, then holzBar.
+        Signposts.measure("setup.profiles") { profiles.performSetup(with: self) }
+        Signposts.measure("setup.snapshots") { snapshots.performSetup(with: self) }
+        if #available(macOS 27.0, *) {
+            // The stand-ins of apps macOS hides anyway; after the items were read.
+            Signposts.measure("setup.standIns") { standInItems27.performSetup() }
+        }
 
         Signposts.measure("setup.observers") { configureObservers() }
         isSetUp = true
@@ -486,6 +512,15 @@ final class AppState {
             // Only after an import from another app restarted holzBar: its undo toast, once.
             await PreviousAppImporter.offerUndoAfterLaunch(appState: self)
         }
+    }
+
+    /// Sets up the modules that put status items of their own in the menu bar, but for the
+    /// widgets, which follow the system monitor.
+    private func setUpStatusItemModules() {
+        Signposts.measure("setup.itemGroups") { itemGroups.performSetup(with: self) }
+        Signposts.measure("setup.appleItems") { appleItems.performSetup(with: self) }
+        Signposts.measure("setup.dockBadges") { dockBadges.performSetup(with: self) }
+        Signposts.measure("setup.spacers") { spacers.performSetup() }
     }
 
     /// Brings holzBar up to date once the bar has settled after the screen was locked, the
