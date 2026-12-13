@@ -18,7 +18,8 @@ nonisolated enum SideBySide {
     ///
     /// At most `width` jobs run at once, on the given queue. The calling thread is blocked until
     /// the last one is done, so this is never called on the main thread, nor from a block on the
-    /// given queue if that queue runs one block at a time.
+    /// given queue if that queue runs one block at a time. It is never called from the Swift
+    /// concurrency pool either: with that pool's threads all blocked, the jobs get no thread.
     ///
     /// - Parameters:
     ///   - count: How many jobs there are.

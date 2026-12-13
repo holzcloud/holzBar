@@ -48,19 +48,36 @@ struct SideBySideTests {
         DispatchQueue(label: "SideBySideTests", attributes: .concurrent)
     }
 
+    /// Calls the map as the app does, from a dispatch queue and not from the Swift concurrency
+    /// pool the tests run on. The map blocks its thread. Once every thread of that pool is
+    /// blocked, as three tests at once can do on a Mac with three cores, the jobs get no thread
+    /// and the test run never ends.
+    private static func map<Result: Sendable>(
+        count: Int,
+        width: Int,
+        _ job: @escaping @Sendable (Int) -> Result
+    ) async -> [Result] {
+        let jobs = queue()
+        return await withCheckedContinuation { continuation in
+            DispatchQueue(label: "SideBySideTests.caller").async {
+                continuation.resume(returning: SideBySide.map(count: count, width: width, on: jobs, job))
+            }
+        }
+    }
+
     @Test("The results come in the order of the indexes, whatever finishes first")
-    func resultsInIndexOrder() {
+    func resultsInIndexOrder() async {
         let recorder = Recorder()
-        let results = SideBySide.map(count: 4, width: 4, on: Self.queue()) { index in
+        let results = await Self.map(count: 4, width: 4) { index in
             recorder.run(index, for: Double(4 - index) * 0.02) * 10
         }
         #expect(results == [0, 10, 20, 30])
     }
 
     @Test("Never more jobs run at once than the width")
-    func neverWiderThanTheWidth() {
+    func neverWiderThanTheWidth() async {
         let recorder = Recorder()
-        _ = SideBySide.map(count: 12, width: 3, on: Self.queue()) { index in
+        _ = await Self.map(count: 12, width: 3) { index in
             recorder.run(index, for: 0.02)
         }
         #expect(recorder.mostAtOnce <= 3)
@@ -69,9 +86,9 @@ struct SideBySideTests {
     }
 
     @Test("A width of 1 runs the jobs one after another in order")
-    func widthOneRunsInOrder() {
+    func widthOneRunsInOrder() async {
         let recorder = Recorder()
-        let results = SideBySide.map(count: 5, width: 1, on: Self.queue()) { index in
+        let results = await Self.map(count: 5, width: 1) { index in
             recorder.run(index, for: 0.005)
         }
         #expect(recorder.mostAtOnce == 1)
@@ -81,9 +98,9 @@ struct SideBySideTests {
     }
 
     @Test("No jobs give an empty list and start nothing")
-    func noJobs() {
+    func noJobs() async {
         let recorder = Recorder()
-        let results = SideBySide.map(count: 0, width: 6, on: Self.queue()) { index in
+        let results = await Self.map(count: 0, width: 6) { index in
             recorder.run(index, for: 0)
         }
         #expect(results.isEmpty)
@@ -91,9 +108,9 @@ struct SideBySideTests {
     }
 
     @Test("Every job runs exactly once")
-    func everyJobOnce() {
+    func everyJobOnce() async {
         let recorder = Recorder()
-        let results = SideBySide.map(count: 200, width: 6, on: Self.queue()) { index in
+        let results = await Self.map(count: 200, width: 6) { index in
             recorder.run(index, for: 0)
         }
         #expect(results == Array(0 ..< 200))
