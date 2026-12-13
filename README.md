@@ -39,7 +39,7 @@ An alternative to Bartender and Hidden Bar.
 
 ## Why holzBar
 
-- **Works on macOS 26 and 27.** A dedicated backend for the redesigned macOS 27 menu bar. Every pull request that changes code launches the app on both and runs the unit tests there. It needs macOS 14 or later; CI runs macOS 26 and 27.
+- **Works on macOS 26 and 27.** A dedicated backend for the redesigned macOS 27 menu bar. Every pull request that changes code launches the app on both and runs the unit tests there. It needs macOS 14 or later and a Mac with Apple silicon; CI runs macOS 26 and 27.
 - **Never online.** No update checks, telemetry or analytics, and a CI check proves the app contains no network code.
 - **No dependencies, modern Swift.** Swift 6 language mode, built with Swift 6.4 and Xcode 27, no third-party packages.
 - **Least privilege.** The first launch asks only for Accessibility; Screen Recording is optional, for pictures of your items; Location Services only when you add a Wi-Fi-name condition to a rule, Bluetooth only when you add a Bluetooth condition or switch on the Accessory alerts module. Calendar access only when you switch on the Calendar module of the notch hub, and access to your Downloads folder only when you switch on its downloads source in the Live activities module (the camera and microphone source needs no permission). Notifications only when you switch on system notifications for System alerts. Dock badges and the volume and brightness keys of Indicators use the Accessibility access holzBar already has. No XPC service or helper app, only one signed library for the optional Read all apps of Now Playing, used only while the hub is open and that switch is on; one entitlement, `com.apple.security.personal-information.calendars`, which only lets macOS ask you for Calendar access, and no `get-task-allow`.
@@ -68,6 +68,8 @@ brew tap holzcloud/holzbar https://github.com/holzcloud/holzBar
 brew trust --cask holzcloud/holzbar/holzbar
 brew install --cask holzcloud/holzbar/holzbar
 ```
+
+holzBar needs a Mac with Apple silicon. On an Intel Mac, 2.0.0 is the last version; [what that means for Homebrew](docs/build-and-troubleshooting.md#install-update-and-switch-channel).
 
 Quit Ice, Thaw, Bartender or Hidden Bar first; your Ice settings are imported on the first launch, and those of Thaw or Hidden Bar through Settings → Advanced. Update with `brew update && brew upgrade --cask holzbar`.
 
