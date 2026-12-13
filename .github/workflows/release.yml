@@ -33,6 +33,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       adhoc-sha256: ${{ steps.package.outputs.adhoc-sha256 }}
+      dsym-sha256: ${{ steps.dsyms.outputs.dsym-sha256 }}
     steps:
       # The full history, so the next steps can check that the tag is on main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -108,6 +109,11 @@ jobs:
       - name: Check the build
         run: Scripts/check-signature.sh build/Build/Products/Release/holzBar.app
 
+      # Built for Apple silicon only, stripped, with UTF-8 string tables and a helper without
+      # headers that Apple's perl still loads, as in every pull request's build.
+      - name: Check the shipped form
+        run: Scripts/check-shipped-form.sh --load-helper build/Build/Products/Release/holzBar.app
+
       # The sign job compares this checksum, so it signs exactly what was built here.
       - name: Package the build
         id: package
@@ -116,6 +122,17 @@ jobs:
           ditto -c -k --keepParent build/Build/Products/Release/holzBar.app build/holzBar-adhoc.zip
           echo "adhoc-sha256=$(shasum -a 256 build/holzBar-adhoc.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
 
+      # The app is stripped, so a crash report can be read only with the debug symbols of
+      # exactly these products. The script fails when a dSYM does not match its binary, and
+      # the publish job compares this checksum.
+      - name: Package the debug symbols
+        id: dsyms
+        run: |
+          set -euo pipefail
+          DSYM_ZIP="build/holzBar-$VERSION-dSYMs.zip"
+          Scripts/package-dsyms.sh build/Build/Products/Release "$DSYM_ZIP"
+          echo "dsym-sha256=$(shasum -a 256 "$DSYM_ZIP" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
       # Kept as long as the signed zip, so "Re-run failed jobs" can re-run the sign job for
       # a week. "Re-run all jobs" cannot help once publish ran: a rebuild makes a new zip,
       # and publish never replaces a published one.
@@ -123,6 +140,14 @@ jobs:
         with:
           name: holzBar-adhoc
           path: build/holzBar-adhoc.zip
+          retention-days: 7
+          if-no-files-found: error
+
+      # Kept as long as the ad hoc build, so a re-run of publish finds the same file.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: holzBar-dsyms
+          path: build/holzBar-${{ steps.version.outputs.version }}-dSYMs.zip
           retention-days: 7
           if-no-files-found: error
 
@@ -437,7 +462,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      # Creates the release and uploads the zip.
+      # Creates the release and uploads the zips.
       contents: write
       # Signs the provenance with this workflow's identity (Sigstore).
       id-token: write
@@ -447,6 +472,8 @@ jobs:
       VERSION: ${{ needs.build.outputs.version }}
       ZIP: ${{ needs.sign.outputs.zip }}
       SHA256: ${{ needs.sign.outputs.sha256 }}
+      DSYM_ZIP: holzBar-${{ needs.build.outputs.version }}-dSYMs.zip
+      DSYM_SHA256: ${{ needs.build.outputs.dsym-sha256 }}
       GH_REPO: ${{ github.repository }}
     steps:
       # Only the release notes, as data; no code from the repository runs here.
@@ -460,7 +487,12 @@ jobs:
           name: holzBar-release
           path: dist
 
-      - name: Check the signed zip
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: holzBar-dsyms
+          path: dist
+
+      - name: Check the zips
         run: |
           set -euo pipefail
           ACTUAL=$(sha256sum "dist/$ZIP" | cut -d' ' -f1)
@@ -468,17 +500,28 @@ jobs:
             echo "::error::dist/$ZIP has SHA-256 $ACTUAL, but the sign job made $SHA256."
             exit 1
           fi
+          if [[ ! "$DSYM_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "::error::The build job gave no SHA-256 for $DSYM_ZIP."
+            exit 1
+          fi
+          ACTUAL=$(sha256sum "dist/$DSYM_ZIP" | cut -d' ' -f1)
+          if [ "$ACTUAL" != "$DSYM_SHA256" ]; then
+            echo "::error::dist/$DSYM_ZIP has SHA-256 $ACTUAL, but the build job made $DSYM_SHA256."
+            exit 1
+          fi
 
       # Build provenance (SLSA): a statement, signed with this workflow's identity and kept
-      # by GitHub, that this zip was built here, from this tag, by this workflow. Anyone can
-      # check a download with
+      # by GitHub, that these zips (the app and its debug symbols) were built here, from this
+      # tag, by this workflow. Anyone can check a download with
       # `gh attestation verify holzBar-<version>.zip -R holzcloud/holzBar
       # --signer-workflow holzcloud/holzBar/.github/workflows/release.yml
       # --source-ref refs/tags/v<version>` (docs/signing.md).
       - name: Attest build provenance
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: dist/${{ needs.sign.outputs.zip }}
+          subject-path: |
+            dist/${{ needs.sign.outputs.zip }}
+            dist/holzBar-${{ needs.build.outputs.version }}-dSYMs.zip
 
       # Creates the release for the pushed tag. A release that already exists (a re-run, or
       # one created by hand) is completed, but a zip it already carries is never replaced.
@@ -495,21 +538,28 @@ jobs:
           if [[ "$TAG" == *-* ]]; then
             IS_PRERELEASE=true
           fi
-          if gh release view "$TAG" > /dev/null 2>&1; then
-            DIGEST=$(gh release view "$TAG" --json assets --jq '.assets[] | select(.name == env.ZIP) | .digest')
-            if [ -n "$DIGEST" ]; then
-              if [ "$DIGEST" != "sha256:$SHA256" ]; then
-                echo "::error::Release $TAG already carries a different $ZIP ($DIGEST). A published zip is never replaced: use \"Re-run failed jobs\", never \"Re-run all jobs\", or release a new tag."
+          # upload_once NAME SHA256 adds dist/NAME to the existing release when it is
+          # missing there, and fails when the release carries a different file of that name.
+          upload_once() {
+            local digest
+            digest=$(ASSET="$1" gh release view "$TAG" --json assets --jq '.assets[] | select(.name == env.ASSET) | .digest')
+            if [ -n "$digest" ]; then
+              if [ "$digest" != "sha256:$2" ]; then
+                echo "::error::Release $TAG already carries a different $1 ($digest). A published zip is never replaced: use \"Re-run failed jobs\", never \"Re-run all jobs\", or release a new tag."
                 exit 1
               fi
             else
-              gh release upload "$TAG" "dist/$ZIP"
+              gh release upload "$TAG" "dist/$1"
             fi
+          }
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            upload_once "$ZIP" "$SHA256"
+            upload_once "$DSYM_ZIP" "$DSYM_SHA256"
             gh release edit "$TAG" --title "holzBar $TAG" --notes-file "$NOTES" \
               --prerelease="$IS_PRERELEASE" --draft=false
           else
             # --verify-tag: the tag must exist already; this workflow never creates tags.
-            gh release create "$TAG" "dist/$ZIP" --verify-tag --title "holzBar $TAG" \
+            gh release create "$TAG" "dist/$ZIP" "dist/$DSYM_ZIP" --verify-tag --title "holzBar $TAG" \
               --notes-file "$NOTES" --prerelease="$IS_PRERELEASE"
           fi
 

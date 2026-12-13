@@ -465,6 +465,7 @@ final class NotchHubController: HubHost {
             logger.debug("The Notch hub stays closed: \(reason.rawValue, privacy: .public)")
             return
         }
+        let hubSignpost = Signposts.begin("hub.open")
         let display = self.display(of: screen)
         guard
             NotchHubGeometry.island(
@@ -475,6 +476,7 @@ final class NotchHubController: HubHost {
             let seed = NotchHubGeometry.seed(display: display)
         else {
             logger.debug("The Notch hub has no layout for this screen")
+            Signposts.end(hubSignpost, 0)
             return
         }
         // What is in front is decided now, from what the modules hold in memory and before the
@@ -504,6 +506,7 @@ final class NotchHubController: HubHost {
             )
         else {
             model.endOpening()
+            Signposts.end(hubSignpost, 0)
             return
         }
         // The live state and the hub are one panel: the hub grows out of the live shape, which
@@ -581,7 +584,10 @@ final class NotchHubController: HubHost {
             startLateDecision(openedAt: openedAt)
         }
         startOpenObservers()
-        notifyRuntimes(isOpen: true)
+        Signposts.measure("hub.runtimes") {
+            notifyRuntimes(isOpen: true)
+        }
+        Signposts.end(hubSignpost, 1)
         logger.debug("The Notch hub opened on display \(screen.displayID, privacy: .public)")
     }
 
@@ -728,6 +734,9 @@ final class NotchHubController: HubHost {
     private func islandAnimationFinished(_ generation: Int) {
         guard send(.animationFinished(generation: generation)) else {
             return
+        }
+        if phase.isOpen {
+            Signposts.event("hub.settled")
         }
         if !phase.isOpen {
             // The hub has closed: what the opening had in front is over.
@@ -1149,27 +1158,36 @@ final class NotchHubController: HubHost {
         updateZones()
     }
 
-    /// Feeds one mouse event of another app to the watch and applies what it asks for. The cost
-    /// is an integer read per event; the pasteboard is asked for file URLs once per drag, and the
-    /// zones are tested only while a file drag is known. Nothing is stored or logged.
+    /// Feeds one mouse event of another app to the watch and applies what it asks for. A drag
+    /// event costs a rectangle test against the zones; the pasteboard is asked only near the
+    /// notch, while the hub is open, a file drag is known or an open is pending
+    /// (``FileDragWatch/wantsReading(pointerInZone:hubIsOpen:hasPendingOpen:)``), and once per
+    /// press for the baseline. Whether it holds file URLs is asked once per drag. Nothing is
+    /// stored or logged.
     private func dragEvent(_ type: NSEvent.EventType) {
         guard dragWatch != nil, let pasteboard = dragPasteboard else {
             return
         }
-        let count = pasteboard.changeCount
         var outcome: FileDragWatch.Outcome?
         var zoneScreenID: CGDirectDisplayID?
         switch type {
         case .leftMouseDown:
-            dragWatch?.pressed(changeCount: count)
+            dragWatch?.pressed(changeCount: pasteboard.changeCount)
         case .leftMouseDragged:
+            let pointer: NotchHubPolicy.Pointer
+            (pointer, zoneScreenID) = pointerPlacement()
+            let wantsReading = dragWatch?.wantsReading(
+                pointerInZone: pointer.isInZone,
+                hubIsOpen: isOpen,
+                hasPendingOpen: dragOwnsPending && hoverSchedule.pending != nil
+            )
+            guard wantsReading == true else {
+                return
+            }
+            let count = pasteboard.changeCount
             let needsInspection = dragWatch?.needsInspection(changeCount: count) ?? false
             let hasFileURLs = needsInspection
                 && pasteboard.canReadObject(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true])
-            var pointer = NotchHubPolicy.Pointer(isInZone: false, isInHub: false)
-            if hasFileURLs || dragWatch?.isFileDrag == true {
-                (pointer, zoneScreenID) = pointerPlacement()
-            }
             outcome = dragWatch?.dragged(
                 changeCount: count,
                 hasFileURLs: hasFileURLs,

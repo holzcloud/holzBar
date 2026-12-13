@@ -172,6 +172,9 @@ final class MenuBarItemImageCache {
     /// The macOS 27 capture passes that are running now.
     @ObservationIgnored private var activeCaptures27 = 0
 
+    /// Whether a capture has used the macOS 27 store, which then holds pictures to release.
+    @ObservationIgnored private var hasUsedStore27 = false
+
     /// Whether a capture has finished since launch. Until then an empty image list
     /// means the pictures are still on their way, not that capturing failed.
     private(set) var hasCaptured = false
@@ -396,10 +399,34 @@ final class MenuBarItemImageCache {
                 continue
             }
 
-            result.images[item.tag] = CapturedImage(cgImage: image, scale: actualScale)
+            result.images[item.tag] = CapturedImage(cgImage: Self.ownedCopy(of: image), scale: actualScale)
         }
 
         return result
+    }
+
+    /// A copy of a cropped picture with pixels of its own.
+    ///
+    /// A crop keeps all of its parent's pixels alive, so without the copy a cached picture
+    /// would hold the whole composite capture. Returns the crop itself when no bitmap of its
+    /// kind can be made.
+    private nonisolated static func ownedCopy(of image: CGImage) -> CGImage {
+        guard
+            let colorSpace = image.colorSpace,
+            let context = CGContext(
+                data: nil,
+                width: image.width,
+                height: image.height,
+                bitsPerComponent: image.bitsPerComponent,
+                bytesPerRow: 0,
+                space: colorSpace,
+                bitmapInfo: image.bitmapInfo.rawValue
+            )
+        else {
+            return image
+        }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage() ?? image
     }
 
     /// Captures an image of the given item on its own and returns the result.
@@ -561,7 +588,12 @@ final class MenuBarItemImageCache {
             logger.debug("Skipping item image cache while the Mac is not in use")
             return
         }
-        defer { hasCaptured = true }
+        defer {
+            // Assigned once, so the views that read it are not redrawn with every pass.
+            if !hasCaptured {
+                hasCaptured = true
+            }
+        }
 
         if #available(macOS 27.0, *) {
             // There are no item windows to capture on macOS 27. See `ItemImageStore27`.
@@ -571,14 +603,25 @@ final class MenuBarItemImageCache {
             }
             // Passes can overlap; the cache is capturing until the last one ends.
             activeCaptures27 += 1
-            isCapturing = true
+            if !isCapturing {
+                isCapturing = true
+            }
             defer {
                 activeCaptures27 -= 1
-                isCapturing = activeCaptures27 > 0
+                let isStillCapturing = activeCaptures27 > 0
+                if isCapturing != isStillCapturing {
+                    isCapturing = isStillCapturing
+                }
             }
             let store = appState.itemImageStore27
+            hasUsedStore27 = true
+            // What is held shows first, then what the capture and each photograph bring.
+            showStoredImages(for: sections)
             await store.captureActiveMenuBar(appState: appState)
-            await store.photographMissing(items: items, appState: appState)
+            showStoredImages(for: sections)
+            await store.photographMissing(items: items, appState: appState) { [weak self] in
+                self?.showStoredImages(for: sections)
+            }
             var newImages = [MenuBarItemTag: CapturedImage]()
             for item in items {
                 if let image = store.image(for: item) {
@@ -586,7 +629,7 @@ final class MenuBarItemImageCache {
                 }
             }
             let currentTags = Set(appState.itemManager.itemCache.managedItems.map(\.tag))
-            images.merge(newImages) { (_, new) in new }
+            assignChangedImages(newImages)
             prune(keeping: currentTags)
             return
         }
@@ -653,6 +696,40 @@ final class MenuBarItemImageCache {
         prune(keeping: currentTags)
     }
 
+    /// Puts the stored pictures of the items in the given sections into ``images`` (macOS 27).
+    /// The views that show item pictures call it before they are built, so their first frame
+    /// shows what is held. Before macOS 27 the pictures stay in ``images`` until the release.
+    func showStoredImages(for sections: [MenuBarSection.Name]) {
+        // Without Screen Recording the views show app icons, also while older pictures are stored.
+        guard #available(macOS 27.0, *), let appState, appState.hasPermission(.screenRecording) else {
+            return
+        }
+        let store = appState.itemImageStore27
+        // The store keeps the pictures read here until the release.
+        hasUsedStore27 = true
+        var storedImages = [MenuBarItemTag: CapturedImage]()
+        for section in sections {
+            for item in appState.itemManager.itemCache[section] {
+                if let image = store.image(for: item) {
+                    storedImages[item.tag] = image
+                }
+            }
+        }
+        assignChangedImages(storedImages)
+    }
+
+    /// Writes into ``images`` only the entries that differ, so the views that show them are
+    /// redrawn only when a picture changed. Returns whether it wrote.
+    @discardableResult
+    private func assignChangedImages(_ newImages: [MenuBarItemTag: CapturedImage]) -> Bool {
+        let changed = newImages.filter { images[$0.key] != $0.value }
+        guard !changed.isEmpty else {
+            return false
+        }
+        images.merge(changed) { (_, new) in new }
+        return true
+    }
+
     /// Drops the images of items that are no longer in the item cache.
     func prune(keeping tags: Set<MenuBarItemTag>) {
         let stale = images.keys.filter { !tags.contains($0) }
@@ -664,11 +741,20 @@ final class MenuBarItemImageCache {
         }
     }
 
-    /// Releases every cached image. Runs a minute after the last view that shows item
-    /// images closed; the images are captured again when one opens.
+    /// Releases every cached image, and on macOS 27 the decoded pictures of the store. Runs
+    /// a minute after the last view that shows item images closed; the images are captured
+    /// or loaded again when one opens.
     func releaseAllImages() {
         // Once capture has stopped, these images are all there is until relaunch.
-        guard !images.isEmpty, !isCaptureStopped else {
+        guard !isCaptureStopped else {
+            return
+        }
+        // The store holds its pictures apart from `images`; one never used is not created
+        // for this.
+        if #available(macOS 27.0, *), hasUsedStore27 {
+            appState?.itemImageStore27.releaseLoaded()
+        }
+        guard !images.isEmpty else {
             return
         }
         images.removeAll()
@@ -721,18 +807,27 @@ final class MenuBarItemImageCache {
             isShelfPresented,
             let section = appState.menuBarManager.shelfPanel.currentSection
         {
-            sectionsNeedingDisplay.append(section)
-            // Items covered by the notch are shown along with the hidden section.
-            if section == .hidden, appState.settings.general.showsNotchOverflowInShelf {
-                sectionsNeedingDisplay.append(.visible)
-            }
-            // The always-hidden items are listed once the Shelf's fold is open.
-            if appState.menuBarManager.shelfPanel.listsAlwaysHidden {
-                sectionsNeedingDisplay.append(.alwaysHidden)
-            }
+            sectionsNeedingDisplay = shelfSections(
+                for: section,
+                listsAlwaysHidden: appState.menuBarManager.shelfPanel.listsAlwaysHidden
+            )
         }
 
         await updateCache(sections: sectionsNeedingDisplay)
+    }
+
+    /// The sections whose items the Shelf of the given section lists.
+    func shelfSections(for section: MenuBarSection.Name, listsAlwaysHidden: Bool) -> [MenuBarSection.Name] {
+        var sections = [section]
+        // Items covered by the notch are shown along with the hidden section.
+        if section == .hidden, appState?.settings.general.showsNotchOverflowInShelf == true {
+            sections.append(.visible)
+        }
+        // The always-hidden items are listed once the Shelf's fold is open.
+        if listsAlwaysHidden {
+            sections.append(.alwaysHidden)
+        }
+        return sections
     }
 
     // MARK: Cache Failed

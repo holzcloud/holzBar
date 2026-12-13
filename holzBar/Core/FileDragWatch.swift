@@ -56,6 +56,16 @@ nonisolated struct FileDragWatch: Equatable, Sendable {
         isFileDrag = false
     }
 
+    /// Whether a drag event needs the pasteboard read at all.
+    ///
+    /// Away from the zone, with the hub closed, no known file drag and nothing pending, the event
+    /// can raise no wish and show no tab, so the pasteboard is not asked. A file drag that starts
+    /// there is recognised once it reaches the zone, against the baseline of its press. A pending
+    /// open needs the read, so that leaving the zone cancels it.
+    func wantsReading(pointerInZone: Bool, hubIsOpen: Bool, hasPendingOpen: Bool) -> Bool {
+        pointerInZone || hubIsOpen || isFileDrag || hasPendingOpen
+    }
+
     /// Whether the pasteboard must be asked for file URLs: no file drag is known, the count
     /// differs from the baseline, and this count has not been inspected in this drag. Only then
     /// is the answer passed to ``dragged(changeCount:hasFileURLs:pointerInZone:pointerInHub:hubIsOpen:)``.

@@ -230,6 +230,8 @@ final class MenuBarSection {
             return
         }
 
+        Signposts.event("section.show", useShelf ? 1 : 0)
+
         if useShelf {
             // Make sure hidden and always-hidden control items are collapsed.
             // Still update the visible control item (holzBar icon) state to show

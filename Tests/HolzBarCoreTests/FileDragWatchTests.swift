@@ -145,6 +145,44 @@ struct FileDragWatchTests {
         #expect(plain == Watch.Outcome(wish: nil, showDropTab: false))
     }
 
+    @Test("A drag away from the notch with the hub closed leaves the pasteboard alone")
+    func dragAwayFromTheNotchNeedsNoReading() {
+        let watch = pressed()
+        #expect(!watch.wantsReading(pointerInZone: false, hubIsOpen: false, hasPendingOpen: false))
+    }
+
+    @Test("The zone, the open hub, a known file drag and a pending open want the pasteboard read")
+    func pasteboardIsReadWhereItCanMatter() {
+        let watch = pressed()
+        #expect(watch.wantsReading(pointerInZone: true, hubIsOpen: false, hasPendingOpen: false))
+        #expect(watch.wantsReading(pointerInZone: false, hubIsOpen: true, hasPendingOpen: false))
+        #expect(watch.wantsReading(pointerInZone: false, hubIsOpen: false, hasPendingOpen: true))
+
+        var fileDrag = pressed()
+        _ = drag(&fileDrag, count: 8, hasFileURLs: true, inZone: true)
+        #expect(fileDrag.wantsReading(pointerInZone: false, hubIsOpen: false, hasPendingOpen: false))
+    }
+
+    @Test("A file drag that starts away from the zone is recognised once it reaches the zone")
+    func fileDragFromAfarIsRecognisedInTheZone() {
+        var watch = pressed()
+        // Away from the zone nothing is read, so the watch is told nothing.
+        #expect(!watch.wantsReading(pointerInZone: false, hubIsOpen: false, hasPendingOpen: false))
+        #expect(watch.wantsReading(pointerInZone: true, hubIsOpen: false, hasPendingOpen: false))
+        #expect(watch.needsInspection(changeCount: 8))
+        #expect(drag(&watch, count: 8, hasFileURLs: true, inZone: true).wish == .open)
+    }
+
+    @Test("A pending open is still cancelled when the pointer leaves the zone")
+    func pendingOpenIsStillCancelled() {
+        var watch = pressed()
+        #expect(drag(&watch, count: 8, hasFileURLs: true, inZone: true).wish == .open)
+        #expect(watch.wantsReading(pointerInZone: false, hubIsOpen: false, hasPendingOpen: true))
+        let outside = drag(&watch, count: 8, hasFileURLs: true)
+        #expect(outside.wish == nil)
+        #expect(NotchHubPolicy.decision(desired: outside.wish, pending: .open) == .cancelPending)
+    }
+
     @Test("While a file drag is known the pasteboard is not inspected again")
     func inspectedOncePerDrag() {
         var watch = pressed()

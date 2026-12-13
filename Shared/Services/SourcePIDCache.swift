@@ -9,6 +9,7 @@
 
 @preconcurrency import ApplicationServices
 import Cocoa
+import os
 import OSLog
 
 /// A cache for the source process identifiers for menu bar item windows.
@@ -79,11 +80,18 @@ actor SourcePIDCache {
             runningApp.isTerminated
         }
 
+        /// Whether the app's code is signed by Apple, or `nil` while its signature has not
+        /// been read. The store may be handed to other threads, which read signatures side
+        /// by side.
+        let signature = OSAllocatedUnfairLock<Bool?>(initialState: nil)
+
         /// A Boolean value indicating whether the app's code is signed by Apple.
         ///
-        /// Read from the code signature once, the first time it is used, on the
-        /// cache's queue: the check blocks while it reads the signature.
-        private(set) lazy var isSignedByApple = CodeSignature.isSignedByApple(processIdentifier: processIdentifier)
+        /// Read from the code signature once, ahead of the first use or else then: the
+        /// check blocks while it reads the signature.
+        var isSignedByApple: Bool {
+            SourcePIDCache.readSignature(ofProcess: processIdentifier, into: signature)
+        }
 
         /// A Boolean value indicating whether the app may not have a user
         /// interface, and so has no items to ask about.
@@ -238,13 +246,15 @@ actor SourcePIDCache {
     /// Windows whose source process a finished scan did not find. A miss is not
     /// scanned again for ``SourcePIDLookupSchedule/failedLookupInterval``, or until
     /// an app the scan skipped can be asked: every scan asks every running app
-    /// through Accessibility (jordanbaird/Ice#911). Starts empty whenever the
-    /// running applications change, as a new app may own the window.
+    /// through Accessibility (jordanbaird/Ice#911). Starts empty whenever a process
+    /// that may own an item launches, as it may own the window, and loses the misses
+    /// that an app which quit may have caused.
     private var failedLookups = [CGWindowID: FailedLookup]()
 
     /// Windows without a source process that the next read looks up again: their lookup
-    /// could not run (no permission, bounds still changing) or did not finish, or the
-    /// running applications changed since it failed.
+    /// could not run (no permission, bounds still changing) or did not finish, a process
+    /// that may own an item launched since it failed, or an app that may have caused the
+    /// miss quit.
     private var unsettledWindows = Set<CGWindowID>()
 
     /// Which apps ran into the timeout, and until when they are not asked.
@@ -278,6 +288,55 @@ actor SourcePIDCache {
             }
         }
         await runningApplicationsDidChange()
+        // Most signatures are then read before the first scan needs them, without holding
+        // up setup.
+        let reads = missingSignatures()
+        DispatchQueue.global(qos: .utility).async {
+            Self.readSignatures(reads)
+        }
+    }
+
+    /// Returns the signature of the given process from its store, reading it first if the
+    /// store is empty.
+    ///
+    /// The lock is not held while the signature is read, as the read blocks. When two
+    /// threads read at the same moment, both get the value stored first.
+    @discardableResult
+    nonisolated private static func readSignature(
+        ofProcess pid: pid_t,
+        into store: OSAllocatedUnfairLock<Bool?>
+    ) -> Bool {
+        if let known = store.withLock({ $0 }) {
+            return known
+        }
+        let read = CodeSignature.isSignedByApple(processIdentifier: pid)
+        return store.withLock { stored in
+            let value = stored ?? read
+            stored = value
+            return value
+        }
+    }
+
+    /// Reads the given signatures side by side, and returns when all are stored.
+    nonisolated private static func readSignatures(_ reads: [(pid: pid_t, store: OSAllocatedUnfairLock<Bool?>)]) {
+        DispatchQueue.concurrentPerform(iterations: reads.count) { index in
+            readSignature(ofProcess: reads[index].pid, into: reads[index].store)
+        }
+    }
+
+    /// The signatures still to be read of the apps that ``partitionApps()`` checks.
+    private func missingSignatures() -> [(pid: pid_t, store: OSAllocatedUnfairLock<Bool?>)] {
+        apps.compactMap { app in
+            guard
+                !app.isTerminated,
+                !app.isProhibited,
+                !app.neverFinishesLaunching,
+                app.signature.withLock({ $0 }) == nil
+            else {
+                return nil
+            }
+            return (app.processIdentifier, app.signature)
+        }
     }
 
     /// Brings the cache in line with the running applications.
@@ -294,15 +353,24 @@ actor SourcePIDCache {
     private func runningApplicationsDidChange() async {
         logger.debug("Received new running applications")
 
-        let runningApps = await MainActor.run {
-            NSWorkspace.shared.runningApplications
+        // Each app's bundle and policy are read on the main actor too, for the added ones.
+        let running = await MainActor.run {
+            NSWorkspace.shared.runningApplications.map { app in
+                (
+                    app: app,
+                    bundlePath: app.bundleURL?.path(percentEncoded: false),
+                    policy: AgentLaunches27.Policy(app.activationPolicy)
+                )
+            }
         }
+        let runningApps = running.map(\.app)
         let windowIDs = Bridging.getMenuBarWindowList(option: .itemsOnly)
         let runningPIDs = Set(runningApps.map(\.processIdentifier))
 
         // Prefer the cached apps, as they may have already done the work to
         // initialize their extras menu bars.
         // A terminated app's process identifier may already belong to a new process.
+        let quitApps = apps.filter { $0.isTerminated || !runningPIDs.contains($0.processIdentifier) }
         let cachedApps = Dictionary(apps.lazy.filter { !$0.isTerminated }.map { ($0.processIdentifier, $0) }) { first, _ in first }
         apps = runningApps.map { cachedApps[$0.processIdentifier] ?? CachedApplication($0) }
         pids = windowIDs.reduce(into: [:]) { result, windowID in
@@ -310,12 +378,43 @@ actor SourcePIDCache {
                 result[windowID] = pid
             }
         }
-        // A new app may own a window that a scan without it missed, so the misses are looked
-        // up again, also while the window list stays the same.
-        unsettledWindows = unsettledWindows.union(failedLookups.keys).intersection(windowIDs)
-        failedLookups.removeAll()
+        // A new process that may own an item may own a window that a scan without it missed, so
+        // the misses are looked up again, also while the window list stays the same. A helper
+        // cannot, so its launch keeps the misses. A quit leaves no new owner, but voids the
+        // misses the app may have caused.
+        let added = running.filter { cachedApps[$0.app.processIdentifier] == nil }
+        if AgentLaunches27.anyMayOwnItem(added.map { ($0.bundlePath, $0.policy) }) {
+            unsettledWindows = unsettledWindows.union(failedLookups.keys).intersection(windowIDs)
+            failedLookups.removeAll()
+        } else {
+            let existing = Set(windowIDs)
+            unsettledWindows.formIntersection(existing)
+            failedLookups = failedLookups.filter { existing.contains($0.key) }
+            voidMisses(afterQuitOf: quitApps)
+        }
         unfinishedScan = nil
         schedule.retain(running: runningPIDs)
+    }
+
+    /// Has the windows looked up again whose miss one of these apps, which quit, may have
+    /// caused (``SourcePIDLookupSchedule/quitVoidsMiss(skipped:quit:quitAppHadBar:)``).
+    private func voidMisses(afterQuitOf quitApps: [CachedApplication]) {
+        guard !quitApps.isEmpty else {
+            return
+        }
+        let quit = Set(quitApps.map(\.processIdentifier))
+        let quitAppHadBar = quitApps.contains(where: \.hasExtrasMenuBar)
+        let voided = failedLookups.filter { _, failure in
+            SourcePIDLookupSchedule.quitVoidsMiss(
+                skipped: failure.skippedApps.map(\.processIdentifier),
+                quit: quit,
+                quitAppHadBar: quitAppHadBar
+            )
+        }
+        for windowID in voided.keys {
+            failedLookups[windowID] = nil
+            unsettledWindows.insert(windowID)
+        }
     }
 
     /// Returns the centres of the given windows once their bounds are stable
@@ -352,7 +451,12 @@ actor SourcePIDCache {
     /// Reorders the cached apps: those signed by Apple first, then the others, and in
     /// each group those that are confirmed to have an extras menu bar first. Apps that a
     /// scan leaves out anyway come last, without a signature check.
+    ///
+    /// The signatures not known yet are read side by side first, so every app is ordered
+    /// by its signature.
     private func partitionApps() {
+        Self.readSignatures(missingSignatures())
+
         func group(of app: CachedApplication) -> Int {
             if app.isTerminated || app.isProhibited || app.neverFinishesLaunching {
                 return 4
@@ -370,7 +474,8 @@ actor SourcePIDCache {
     ///
     /// The scan stops early, as not finished, once ``SourcePIDLookupSchedule/lookupBudget``
     /// is used up or the calling task is cancelled. The apps' code signatures are read
-    /// before, outside the budget.
+    /// side by side before, outside the budget, most of them already when the cache
+    /// started.
     private func scan(for centers: [CGWindowID: CGPoint]) -> SourcePIDScan<CachedApplication> {
         let start = ContinuousClock.now
         partitionApps()

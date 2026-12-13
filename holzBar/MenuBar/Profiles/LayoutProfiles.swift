@@ -41,13 +41,27 @@ final class LayoutProfiles {
     /// Receives the changes of the active Space.
     @ObservationIgnored private var spaceTask: Task<Void, Never>?
 
-    /// The apply that waits for its before hooks. A newer apply cancels it.
+    /// The apply that waits for the launch work or for its before hooks. A newer apply
+    /// cancels it.
     @ObservationIgnored private var pendingApply: Task<Void, Never>?
 
-    func performSetup(with appState: AppState) {
+    /// The name of the profile that waits for the launch work.
+    @ObservationIgnored private var pendingProfileName: String?
+
+    /// Loads the stored profiles and notes the connected displays, without registering an
+    /// observer: automation reads the current profile's name before the items are read.
+    func prepare(with appState: AppState) {
         self.appState = appState
         load()
         connectedDisplays = Self.connectedDisplayUUIDs()
+    }
+
+    /// Registers the display and Space observers, which may apply a bound profile, so it runs
+    /// after the launch restore.
+    func performSetup(with appState: AppState) {
+        if self.appState == nil {
+            prepare(with: appState)
+        }
         // A display change is acted on once the bar has settled after it: only
         // the displays that are new then can apply a profile.
         appState.systemActivityMonitor.onSettled { [weak self] in
@@ -159,7 +173,8 @@ final class LayoutProfiles {
     /// name is cleaned.
     @discardableResult
     func saveCurrentLayout(as typedName: String) -> SaveResult {
-        guard appState != nil else {
+        // Before the items were read the layout is empty and would replace a stored profile.
+        guard appState?.itemManager.isLaunchWorkDone == true else {
             return .notSaved
         }
         let name = LayoutProfileList.savedName(forTyped: typedName, among: profiles.map(\.name))
@@ -277,10 +292,20 @@ final class LayoutProfiles {
     /// A Shortcut's Set Focus action can switch a Focus and so this filter, so the apply is one
     /// from outside holzBar: it runs no hooks and is no profile-change event.
     func focusFilterChanged(to name: String?) {
-        guard let target = focusBinding.profileToApply(requested: name, current: currentProfileName) else {
-            return
+        let change = focusBinding.change(requested: name, current: currentProfileName, waiting: pendingProfileName)
+        if change.dropsWaiting {
+            cancelPendingApply()
         }
-        apply(named: target, runsHooks: false)
+        if let target = change.profile {
+            apply(named: target, runsHooks: false)
+        }
+    }
+
+    /// Drops the apply that still waits, if any.
+    private func cancelPendingApply() {
+        pendingApply?.cancel()
+        pendingApply = nil
+        pendingProfileName = nil
     }
 
     /// Applies the given profile.
@@ -295,8 +320,27 @@ final class LayoutProfiles {
         guard let appState else {
             return
         }
-        pendingApply?.cancel()
-        pendingApply = nil
+        cancelPendingApply()
+        // A profile moves items, which must not race the launch restore: one asked for during
+        // the launch (a hotkey, a URL command, the menu) is applied once that ended.
+        guard appState.itemManager.isLaunchWorkDone else {
+            pendingProfileName = profile.name
+            pendingApply = Task { [weak self] in
+                await appState.itemManager.waitUntilLaunchWorkEnds()
+                guard !Task.isCancelled, let self else {
+                    return
+                }
+                pendingApply = nil
+                pendingProfileName = nil
+                // The profile may have been saved again, renamed or deleted meanwhile.
+                guard let current = self.profile(named: profile.name) else {
+                    logger.notice("The layout profile is gone; it is not applied")
+                    return
+                }
+                apply(current, runsHooks: runsHooks, undoPlace: undoPlace)
+            }
+            return
+        }
         guard runsHooks else {
             applyNow(profile, with: appState, undoPlace: undoPlace)
             return

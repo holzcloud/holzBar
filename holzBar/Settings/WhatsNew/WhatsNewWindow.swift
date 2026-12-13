@@ -46,7 +46,7 @@ struct WhatsNewWindow: Scene {
 /// An automatic open after an update must not take the keyboard from the app the user is
 /// working in, so nothing here activates holzBar; `orderFrontRegardless()` only puts the
 /// window above the other windows. The window is observed instead of ordered in at once,
-/// because the scene opens and dismisses the window in one cycle at launch to create it.
+/// because on macOS 14 the scene opens and dismisses the window in one cycle at launch.
 @MainActor
 private final class WhatsNewWindowModel {
     /// The observer of the window's visibility.

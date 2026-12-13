@@ -65,11 +65,12 @@ struct TimersBodyView: View {
 
     private var form: some View {
         VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.xs) {
-            HStack(spacing: HolzBarTheme.Spacing.xxs) {
-                ForEach(TimerInput.presets, id: \.self) { preset in
-                    Chip(LocalizedStringKey(TimersFormat.length(preset)), isSelected: false) {
-                        start(length: preset)
-                    }
+            // One row where the labels fit, two where a language needs more room.
+            ViewThatFits(in: .horizontal) {
+                presetRow(TimerInput.presets[...])
+                VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.xxs) {
+                    presetRow(TimerInput.presets.prefix(3))
+                    presetRow(TimerInput.presets.dropFirst(3))
                 }
             }
             Picker("Timer type", selection: $mode) {
@@ -116,6 +117,18 @@ struct TimersBodyView: View {
         }
         .controlSize(.small)
         .textFieldStyle(.roundedBorder)
+    }
+
+    private func presetRow(_ presets: ArraySlice<Double>) -> some View {
+        HStack(spacing: HolzBarTheme.Spacing.xxs) {
+            ForEach(presets, id: \.self) { preset in
+                Chip(LocalizedStringKey(TimersFormat.length(preset)), isSelected: false) {
+                    start(length: preset)
+                }
+                // A chip never wraps its label.
+                .fixedSize()
+            }
+        }
     }
 
     private static func defaultMoment() -> Date {

@@ -49,6 +49,9 @@ final class ApplicationMenuFrames {
     /// The reads that follow a change once more, for applications that draw their menus late.
     @ObservationIgnored private var settleTask: Task<Void, Never>?
 
+    /// Whether a refresh asked for with ``requestRefresh(reason:)`` has not run yet.
+    @ObservationIgnored private var isRefreshRequested = false
+
     /// Tasks that observe notifications, kept while the cache exists.
     @ObservationIgnored private var observerTasks = [Task<Void, Never>]()
 
@@ -77,17 +80,20 @@ final class ApplicationMenuFrames {
 
     /// Starts following the events that can change the application menu, and reads it.
     func performSetup() {
+        // One app switch changes both the frontmost application and the menu bar owner, in the
+        // same turn of the main actor. They ask for a refresh instead of running one each, so
+        // the switch is read once; a change in a later turn refreshes again.
         keyValueObservations.append(
             NSWorkspace.shared.observe(\.frontmostApplication, options: [.new]) { [weak self] _, _ in
                 Task { @MainActor in
-                    self?.refresh(reason: "frontmost application changed")
+                    self?.requestRefresh(reason: "frontmost application changed")
                 }
             }
         )
         keyValueObservations.append(
             NSWorkspace.shared.observe(\.menuBarOwningApplication, options: [.new]) { [weak self] _, _ in
                 Task { @MainActor in
-                    self?.refresh(reason: "menu bar owner changed")
+                    self?.requestRefresh(reason: "menu bar owner changed")
                 }
             }
         )
@@ -151,13 +157,29 @@ final class ApplicationMenuFrames {
                     return
                 }
                 elapsed = delay
-                self?.read()
+                self?.read(isLate: delay == Self.settleReads.last)
             }
         }
     }
 
+    /// Refreshes once after the callers of this turn of the main actor, however many asked.
+    ///
+    /// - Parameter reason: What changed, for the debug log; the first caller's is logged.
+    private func requestRefresh(reason: String) {
+        guard !isRefreshRequested else {
+            return
+        }
+        isRefreshRequested = true
+        Task { [weak self] in
+            self?.isRefreshRequested = false
+            self?.refresh(reason: reason)
+        }
+    }
+
     /// Reads the frame on every screen on the queue and publishes the result on the main actor.
-    private func read() {
+    ///
+    /// - Parameter isLate: Whether this is the last of the follow-up reads after a change.
+    private func read(isLate: Bool = false) {
         let queries = NSScreen.screens.map(\.applicationMenuQuery)
         let generation = latestGeneration.withLock { value in
             value += 1
@@ -172,7 +194,7 @@ final class ApplicationMenuFrames {
             ) else {
                 return
             }
-            self?.publish(result, generation: generation)
+            self?.publish(result, generation: generation, isLate: isLate)
         }
     }
 
@@ -209,13 +231,18 @@ final class ApplicationMenuFrames {
     }
 
     /// Stores the result of a read, unless a newer read has started since.
-    private func publish(_ result: ReadResult, generation: Int) {
+    private func publish(_ result: ReadResult, generation: Int, isLate: Bool) {
         guard latestGeneration.withLock({ $0 }) == generation else {
             return
         }
         // Stored only when they change: observers redraw on every assignment.
-        if result.frames != frames {
+        let framesChanged = result.frames != frames
+        if framesChanged {
             frames = result.frames
+        }
+        // Measurement builds record whether the late read still changed anything.
+        if isLate {
+            Signposts.event("appMenu.lateRead", framesChanged ? 1 : 0)
         }
         // The Apple menu's span is only ever replaced, never removed.
         for (displayID, span) in result.appleMenuSpans where appleMenuSpans[displayID] != span {

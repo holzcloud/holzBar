@@ -39,7 +39,12 @@ final class Concealer27 {
 
     /// The bundle identifiers running at the last change of the running applications.
     @ObservationIgnored private var runningBundleIDs = Set<String>()
-    @ObservationIgnored private var applyTask: Task<Void, Never>?
+    /// The last apply or release queued; its value says whether the bar may have changed.
+    @ObservationIgnored private var applyTask: Task<Bool, Never>?
+
+    /// Tells which updates need no read of the bar and checks after them.
+    @ObservationIgnored private var followUp = ConcealmentFollowUp27()
+
     @ObservationIgnored private var suspendedUntil: ContinuousClock.Instant?
 
     /// Counts the suspensions begun, so only the timer of the one that owns ``suspendedUntil``
@@ -170,8 +175,13 @@ final class Concealer27 {
     private(set) var isHoldingRelease = false
 
     /// When the last concealment change landed on the bar, which is when the bar last started
-    /// moving.
-    @ObservationIgnored private var lastChangeAt = ContinuousClock.now
+    /// moving. The item provider is told of each, so a read that starts meanwhile asks one
+    /// process after another.
+    @ObservationIgnored private var lastChangeAt = ContinuousClock.now {
+        didSet {
+            MenuBarItemProvider27.noteBarChange()
+        }
+    }
 
     /// The applies queued, and whoever waits for one to land.
     @ObservationIgnored private var applyLedger = ApplyLedger27<CheckedContinuation<Bool, Never>>()
@@ -364,12 +374,12 @@ final class Concealer27 {
         let navigation = appState.navigationState
         observers.append(
             ObservationLoop.observe { navigation.isSettingsPresented } onChange: { [weak self] _ in
-                self?.update()
+                self?.updateForSettings()
             }
         )
         observers.append(
             ObservationLoop.observe { navigation.settingsNavigationIdentifier } onChange: { [weak self] _ in
-                self?.update()
+                self?.updateForSettings()
             }
         )
         // The hidden system items follow the user's choice, the module switch and the Shelf
@@ -524,9 +534,10 @@ final class Concealer27 {
         // Dead tokens go in every case: a later apply must not reuse them.
         let previous = applyTask
         applyTask = Task { [weak self, controller] in
-            await previous?.value
+            _ = await previous?.value
             controller.releaseAll()
             self?.lastChangeAt = .now
+            return true
         }
         update()
     }
@@ -614,6 +625,14 @@ final class Concealer27 {
         applyChanges()
     }
 
+    /// Updates for Settings being shown, closed or switched to another pane.
+    ///
+    /// Settings never touches the bar, so this update reads the bar and runs its checks again
+    /// only when it changes something (``ConcealmentFollowUp27``).
+    private func updateForSettings() {
+        applyChanges(onlySettingsChanged: true)
+    }
+
     /// Takes the assertions anew once the bar has settled after the Mac woke, the screen
     /// unlocked, the session came back or a display changed.
     ///
@@ -628,12 +647,15 @@ final class Concealer27 {
 
     /// Derives what to conceal from holzBar's sections and queues the apply.
     ///
-    /// - Parameter renewing: Whether to take every assertion anew instead of keeping the live
-    ///   ones whose target is unchanged.
+    /// - Parameters:
+    ///   - renewing: Whether to take every assertion anew instead of keeping the live ones
+    ///     whose target is unchanged.
+    ///   - onlySettingsChanged: Whether Settings alone started the update, so its follow-up may
+    ///     be left out (``ConcealmentFollowUp27``).
     /// - Returns: Whether the change is on its way: queued now, or at the end of the suspension
     ///   under way. `false` while concealment is paused or unavailable.
     @discardableResult
-    private func applyChanges(renewing: Bool = false) -> Bool {
+    private func applyChanges(renewing: Bool = false, onlySettingsChanged: Bool = false) -> Bool {
         guard let appState, MenuBarVisibilityRestriction27.isAvailable else {
             return false
         }
@@ -688,6 +710,13 @@ final class Concealer27 {
             return remaining.isEmpty ? nil : remaining
         }
         let target: [Set<String>] = pause.target(restartBreaker.isTripped(at: .now) ? [] : releaseHold.target(planned))
+        // What the follow-up's checks would look at, to tell an update that changed nothing.
+        let basis = ConcealmentFollowUp27.Basis(
+            target: target,
+            activeDisplayID: Bridging.getActiveMenuBarDisplayID(),
+            displayFrames: Dictionary(NSScreen.screens.map { ($0.displayID, $0.frame) }) { first, _ in first },
+            isFullscreen: appState.activeSpace.isFullscreen
+        )
         let concealed = ConcealmentPlanner27.effectivelyConcealed(sets: target)
         if concealed != lastConcealed {
             lastConcealed = concealed
@@ -701,28 +730,46 @@ final class Concealer27 {
         let generation = stateGeneration
         let previous = applyTask
         let sequence = applyLedger.queue()
-        let task = Task { [weak self, controller, logger] in
-            await previous?.value
+        let concealedCount = concealed.count
+        let task = Task { [weak self, controller, logger, concealedCount] in
+            _ = await previous?.value
+            // Begun after the wait, so it times this change and not the ones queued before it.
+            let applySignpost = Signposts.begin("concealment.apply", concealedCount)
             do {
+                let changed: Bool
                 if renewing {
-                    try await controller.renew(target: target, running: running)
+                    changed = try await controller.renew(target: target, running: running)
                 } else {
-                    try await controller.apply(target: target, running: running)
+                    changed = try await controller.apply(target: target, running: running)
                 }
+                Signposts.end(applySignpost, 1)
                 self?.failedApplies = 0
-                self?.applyFinished(sequence, succeeded: true)
+                self?.applyFinished(sequence, succeeded: true, barMayHaveChanged: renewing || changed)
+                return renewing || changed
             } catch {
+                Signposts.end(applySignpost, 0)
                 logger.error("Could not apply concealment: \(error, privacy: .private)")
                 self?.applyDidFail(generation: generation)
-                self?.applyFinished(sequence, succeeded: false)
+                self?.applyFinished(sequence, succeeded: false, barMayHaveChanged: true)
+                return true
             }
         }
         applyTask = task
         // Concealing moves the remaining items, and hover hit-testing uses their cached
         // frames. The refresh stays out of `applyTask`, so a slow read never holds up the
         // next change. The bar animates for about 250 ms (measured).
-        Task { [weak self] in
-            await task.value
+        Task { [weak self, logger] in
+            let barMayHaveChanged = await task.value
+            // Asked for every update, so the basis of each follow-up that runs is kept.
+            let isNeeded = self?.followUp.needsFollowUp(
+                basis: basis,
+                barMayHaveChanged: barMayHaveChanged,
+                onlySettingsChanged: onlySettingsChanged
+            )
+            guard isNeeded == true else {
+                logger.debug("Concealment: nothing changed, no follow-up read")
+                return
+            }
             try? await Task.sleep(for: .milliseconds(400))
             await self?.appState?.itemManager.cacheItemsIfNeeded()
             // The settled read derives the overflow state again, which also covers a click on
@@ -784,9 +831,12 @@ final class Concealer27 {
     }
 
     /// Records that an apply landed and answers whoever waited for it.
-    private func applyFinished(_ sequence: Int, succeeded: Bool) {
-        // The bar starts moving when the change lands, not when it was queued.
-        lastChangeAt = .now
+    private func applyFinished(_ sequence: Int, succeeded: Bool, barMayHaveChanged: Bool) {
+        // The bar starts moving when the change lands, not when it was queued. An apply that
+        // took and released no assertion moves nothing.
+        if barMayHaveChanged {
+            lastChangeAt = .now
+        }
         for waiter in applyLedger.finish(sequence, succeeded: succeeded) {
             waiter.resume(returning: succeeded)
         }
@@ -1275,9 +1325,10 @@ final class Concealer27 {
         stateGeneration += 1
         let previous = applyTask
         applyTask = Task { [weak self, controller] in
-            await previous?.value
+            _ = await previous?.value
             controller.releaseAll()
             self?.lastChangeAt = .now
+            return true
         }
         scheduleEndOfSuspension(at: deadline, owner: owner)
     }
@@ -1298,11 +1349,12 @@ final class Concealer27 {
         pendingReleases += 1
         let previous = applyTask
         let release = Task { [controller] in
-            await previous?.value
+            _ = await previous?.value
             controller.releaseAll()
+            return true
         }
         applyTask = release
-        await release.value
+        _ = await release.value
         pendingReleases -= 1
         lastChangeAt = .now
         // The duration counts from the release, which can queue behind a change before it. A

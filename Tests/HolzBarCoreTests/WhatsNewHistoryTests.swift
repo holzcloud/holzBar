@@ -31,7 +31,7 @@ struct WhatsNewHistoryTests {
     @Test("The history starts at 2.0.0 and the newest entry is the newest release")
     func historyBounds() {
         #expect(Self.releases.last?.version == "2.0.0")
-        #expect(Self.releases.first?.version == "2.0.0")
+        #expect(Self.releases.first?.version == "2.0.1")
     }
 
     @Test("Every release has content and every text is a plain one-line literal")
@@ -62,9 +62,9 @@ struct WhatsNewHistoryTests {
     func versionsSuitThePolicy() {
         let versions = Self.releases.map(\.version)
         #expect(versions.allSatisfy { AppVersion($0)?.isPrerelease == false })
-        let tabs = WhatsNewPolicy.tabs(knownVersions: versions, current: "2.0.0-beta1")
-        #expect(tabs.versions == versions)
-        #expect(tabs.installed == "2.0.0")
+        let tabs = WhatsNewPolicy.tabs(knownVersions: versions, current: "2.0.1-beta1")
+        #expect(tabs.versions == ["2.0.1", "2.0.0"])
+        #expect(tabs.installed == "2.0.1")
     }
 
     // MARK: String Catalog

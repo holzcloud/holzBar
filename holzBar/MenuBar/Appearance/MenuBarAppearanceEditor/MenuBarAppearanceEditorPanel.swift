@@ -32,7 +32,8 @@ final class MenuBarAppearanceEditorPanel: NSPanel {
             contentRect: .zero,
             styleMask: [.titled, .closable, .fullSizeContentView, .nonactivatingPanel],
             backing: .buffered,
-            defer: false
+            // The window-server window is made when the panel is first ordered front.
+            defer: true
         )
         self.title = String(localized: "Menu Bar Appearance")
         self.titlebarAppearsTransparent = true
@@ -44,10 +45,21 @@ final class MenuBarAppearanceEditorPanel: NSPanel {
     }
 
     /// Sets up the panel.
+    ///
+    /// The content is not built here: the panel is shown rarely, so it gets its content
+    /// the first time it is shown.
     func performSetup(with appState: AppState) {
         self.appState = appState
-        configureContentView(with: appState)
         configureObservers()
+    }
+
+    /// Builds the panel's content view unless it has one. It is kept after the panel
+    /// closes, so the next opening shows the same scroll position and state.
+    private func configureContentViewIfNeeded() {
+        guard !(contentView is MenuBarAppearanceEditorHostingView), let appState else {
+            return
+        }
+        configureContentView(with: appState)
     }
 
     /// Configures the panel's content view.
@@ -67,15 +79,21 @@ final class MenuBarAppearanceEditorPanel: NSPanel {
                     self?.appearance = NSApp.effectiveAppearance
                 }
             },
-            observe(\.isVisible, options: [.initial, .new]) { panel, _ in
+            // Without the initial value, so that nothing of the colour panel is created
+            // before the editor is shown.
+            observe(\.isVisible, options: [.new]) { panel, _ in
                 Task { @MainActor in
                     if panel.isVisible {
+                        // The colour wells need the colour panel to stay while holzBar
+                        // is not frontmost.
                         NSColorPanel.shared.hidesOnDeactivate = false
                     } else {
                         // A preview turned on in the panel ends with it.
                         panel.appState?.appearanceManager.previewConfiguration = nil
-                        NSColorPanel.shared.hidesOnDeactivate = true
-                        NSColorPanel.shared.close()
+                        if NSColorPanel.sharedColorPanelExists {
+                            NSColorPanel.shared.hidesOnDeactivate = true
+                            NSColorPanel.shared.close()
+                        }
                     }
                 }
             },
@@ -89,8 +107,10 @@ final class MenuBarAppearanceEditorPanel: NSPanel {
         setFrameTopLeftPoint(CGPoint(x: originX, y: originY))
     }
 
-    /// Shows the panel on the given screen.
+    /// Shows the panel on the given screen, building its content the first time.
     func show(on screen: NSScreen) {
+        // The position depends on the panel's width, which the content gives it.
+        configureContentViewIfNeeded()
         updatePosition(for: screen)
         makeKeyAndOrderFront(nil)
     }

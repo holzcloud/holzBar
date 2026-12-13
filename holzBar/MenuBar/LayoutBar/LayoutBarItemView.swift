@@ -91,6 +91,11 @@ final class LayoutBarItemView: NSView {
         }
     }
 
+    /// Whether the pane may change the arrangement now (``AppState/canEditLayout``).
+    private var canEditLayout: Bool {
+        appState?.canEditLayout == true
+    }
+
     /// Whether the item belongs to the app under the pointer (macOS 27): a ring in the
     /// accent colour.
     var isSiblingHighlighted = false {
@@ -329,6 +334,8 @@ final class LayoutBarItemView: NSView {
                 // A pinned item, or one without an app on macOS 27; the tooltip says why.
                 moveItem.isEnabled = false
                 moveItem.toolTip = toolTip
+            } else if !canEditLayout {
+                moveItem.isEnabled = false
             }
             menu.addItem(moveItem)
             menu.addItem(.separator())
@@ -558,6 +565,10 @@ final class LayoutBarItemView: NSView {
 
     /// Whether the item can be moved; otherwise beeps and says why.
     private func checkMovable() -> Bool {
+        guard canEditLayout else {
+            NSSound.beep()
+            return false
+        }
         guard isEnabled, !Bridging.isProcessUnresponsive(responsivenessPID) else {
             NSSound.beep()
             Self.announce(toolTip ?? String(localized: "Menu bar item is not movable."))
@@ -651,7 +662,7 @@ final class LayoutBarItemView: NSView {
 
     override func accessibilityCustomActions() -> [NSAccessibilityCustomAction]? {
         var actions = [NSAccessibilityCustomAction]()
-        if isEnabled, let section, let appState {
+        if isEnabled, canEditLayout, let section, let appState {
             let moves: [(MenuBarSection.Name, String, Selector)] = [
                 (.visible, String(localized: "Move to Visible"), #selector(accessibilityMoveToVisible)),
                 (.hidden, String(localized: "Move to Hidden"), #selector(accessibilityMoveToHidden)),
@@ -741,6 +752,10 @@ final class LayoutBarItemView: NSView {
 
     override func mouseDragged(with event: NSEvent) {
         super.mouseDragged(with: event)
+
+        guard canEditLayout else {
+            return
+        }
 
         guard isEnabled else {
             showSheet(provideAlertForDisabledItem())

@@ -113,7 +113,7 @@ final class MenuBarItemManager {
     /// Observes the running applications.
     @ObservationIgnored private var runningApplicationsObservation: NSKeyValueObservation?
 
-    /// Observes the Settings pane that is shown.
+    /// Observes whether the Settings window shows the Layout pane.
     @ObservationIgnored private var settingsPaneObserver: ObservationLoop?
 
     /// Reads the item list again 1 s after the last event that may have changed it.
@@ -141,18 +141,98 @@ final class MenuBarItemManager {
     /// backend asks for it.
     @ObservationIgnored private let activationDebouncer = Debouncer(delay: .milliseconds(1500))
 
+    /// The processes of the applications activated since the debounced read, which it asks
+    /// alone when the switches cannot have changed the whole bar.
+    @ObservationIgnored private var activatedApps = ActivatedApps()
+
     /// The shared app state.
     @ObservationIgnored private(set) weak var appState: AppState?
 
-    /// Sets up the manager.
-    func performSetup(with appState: AppState) async {
+    /// Records the events that arrive while the first read and the restore of the launch run.
+    @ObservationIgnored private var launchGate = LaunchReadGate()
+
+    /// The first read of the launch, which every other read follows instead of replacing it.
+    @ObservationIgnored private let firstRead = LeadingRun()
+
+    /// The callers that wait for the launch work, in the order they came.
+    @ObservationIgnored private var launchWaiters = [CheckedContinuation<Void, Never>]()
+
+    /// The callers that wait for the reconciliations to end (see `SectionRestore.swift`).
+    @ObservationIgnored var reconciliationWaiters = [CheckedContinuation<Void, Never>]()
+
+    /// Whether the first read and the restore of the launch ended. Observed, so what is decided
+    /// from it is decided again then.
+    private(set) var isLaunchWorkDone = false
+
+    /// Takes the app state and registers the observers, before the first read: what they see
+    /// while ``performLaunchRead()`` runs is recorded and read once afterwards.
+    func prepare(with appState: AppState) {
         self.appState = appState
         titleChangingOwners = ItemIdentity.titleChangingOwners(
             learned: Set(Defaults.array(forKey: .titleChangingItemOwners) as? [String] ?? [])
         )
-        await cacheItemsRegardless()
-        await reconcileSections(trigger: .launch)
         configureObservers(with: appState)
+    }
+
+    /// Reads the items for the first time and restores their sections, then runs the one
+    /// follow-up that the events recorded meanwhile ask for.
+    func performLaunchRead() async {
+        let firstReadSignpost = Signposts.begin("setup.firstRead")
+        await firstRead.run {
+            await self.replaceRunningRead()
+        }
+        Signposts.end(firstReadSignpost)
+        let restoreSignpost = Signposts.begin("setup.restore")
+        await reconcileSections(trigger: .launch)
+        // The first read asks for a reconciliation of its own, behind which the restore of the
+        // launch then waits: the launch work ends only once its moves ended too.
+        await waitUntilReconciliationEnds()
+        Signposts.end(restoreSignpost)
+        finishLaunchWork()
+    }
+
+    /// Returns once the first read and the restore of the launch ended, at once afterwards.
+    func waitUntilLaunchWorkEnds() async {
+        guard !isLaunchWorkDone else {
+            return
+        }
+        await withCheckedContinuation { continuation in
+            launchWaiters.append(continuation)
+        }
+    }
+
+    /// Returns once no reconciliation runs, at once when none does.
+    private func waitUntilReconciliationEnds() async {
+        guard isReconcilingSections else {
+            return
+        }
+        await withCheckedContinuation { continuation in
+            reconciliationWaiters.append(continuation)
+        }
+    }
+
+    /// Ends the launch work: resumes who waited for it and runs the follow-up.
+    private func finishLaunchWork() {
+        let followUp = launchGate.finishLaunch()
+        isLaunchWorkDone = true
+        let waiters = launchWaiters
+        launchWaiters.removeAll()
+        for waiter in waiters {
+            waiter.resume()
+        }
+        Signposts.event("launch.followUpRead", followUp.readsItems ? 1 : 0)
+        if followUp.readsItems {
+            Task {
+                // Layout lists every item, so every process is asked when it was shown.
+                let context: ItemReadContext = followUp.asksEveryone ? .everyone : .standard
+                await ItemReadContext.$current.withValue(context) {
+                    _ = await cacheItemsRegardless()
+                }
+            }
+        }
+        if followUp.restoresLaunchedApps {
+            applicationDidLaunch()
+        }
     }
 
     /// Configures the internal observers for the manager.
@@ -165,15 +245,22 @@ final class MenuBarItemManager {
         // The events are debounced by 1 s, as the Combine pipeline was, but wait 5 s at
         // most, and an item owner that keeps changing its elements forces a read at most
         // every 30 s (ItemChangeCadence); the fallback reads at once, so events that never
-        // pause cannot hold it up.
+        // pause cannot hold it up. A helper's launch or quit reads nothing (unless the one
+        // that quit had an item), an app whose elements changed is asked alone first, and
+        // everything else reads the whole bar.
         runningApplicationsObservation = NSWorkspace.shared.observe(\.runningApplications, options: [.old, .new]) { [weak self] _, change in
             // Reads only properties of the changed applications, which NSRunningApplication
             // returns atomically, and keeps no reference to them.
             let source = Self.itemChangeSource(launchedOrQuit: (change.newValue ?? []) + (change.oldValue ?? []))
+            let quit = Set((change.oldValue ?? []).map(\.processIdentifier))
             Task { @MainActor in
                 // A launched application needs a moment to add its items.
                 try? await Task.sleep(for: .milliseconds(250))
-                self?.itemListMayHaveChanged(source: source)
+                guard let self else {
+                    return
+                }
+                let itemOwners = Set(self.itemCache.managedItems.map(\.ownerPID))
+                self.itemListMayHaveChanged(source: source.counting(quit: quit, itemOwners: itemOwners))
             }
         }
         let notifications: [(NotificationCenter, Notification.Name)] = [
@@ -192,7 +279,10 @@ final class MenuBarItemManager {
                 }
             }
         }
+        // The fallback asks nobody who has no item and cannot own one, except every 10th round,
+        // and runs at utility priority (``ItemScanRoster``, ``ItemReadContext``).
         observerTasks.append(Task { [weak self] in
+            var round = 0
             while true {
                 do {
                     try await Task.sleep(for: .seconds(60), tolerance: .seconds(10))
@@ -202,19 +292,32 @@ final class MenuBarItemManager {
                 guard let self else {
                     return
                 }
-                if self.appState?.systemActivityMonitor.isPaused != true {
-                    await cacheItemsIfNeeded()
+                if self.appState?.systemActivityMonitor.isPaused != true, self.launchGate.note(.items) {
+                    round += 1
+                    let context: ItemReadContext = ItemScanRoster.fallbackAsksEveryone(round: round)
+                        ? .everyoneInBackground
+                        : .background
+                    await ItemReadContext.$current.withValue(context) {
+                        await cacheItemsIfNeeded()
+                    }
                 }
             }
         })
 
         let navigationState = appState.navigationState
-        settingsPaneObserver = ObservationLoop.observe { navigationState.settingsNavigationIdentifier } onChange: { [weak self] identifier in
-            guard let self, identifier == .menuBarLayout else {
+        // Whether the pane is on screen, not which one is chosen: closing the window keeps the
+        // choice, so opening it again on Layout changes only the visibility.
+        settingsPaneObserver = ObservationLoop.observe {
+            navigationState.isSettingsPresented && navigationState.settingsNavigationIdentifier == .menuBarLayout
+        } onChange: { [weak self] isLayoutShown in
+            guard let self, isLayoutShown, launchGate.note(.layoutShown) else {
                 return
             }
             Task {
-                await self.cacheItemsRegardless()
+                // Layout lists every item, so every process is asked.
+                await ItemReadContext.$current.withValue(.everyone) {
+                    _ = await self.cacheItemsRegardless()
+                }
             }
         }
 
@@ -224,24 +327,32 @@ final class MenuBarItemManager {
             observerTasks.append(Task { [weak self] in
                 let center = NSWorkspace.shared.notificationCenter
                 for await _ in center.notifications(named: NSWorkspace.didLaunchApplicationNotification) {
-                    self?.applicationDidLaunch()
+                    guard let self, launchGate.note(.applicationLaunch) else {
+                        continue
+                    }
+                    applicationDidLaunch()
                 }
             })
         }
 
         if backend.refreshesAfterApplicationActivation {
-            // Accessibility reports frames only for the active menu bar, so read the
-            // items again soon after it moves to another display.
+            // Accessibility reports frames only for the active menu bar, and a wide application
+            // menu crowds the bar, so the items are read again soon after such a switch. Any
+            // other switch can only have changed the activated apps' items (an app may add its
+            // item as it comes to the front), so those apps are asked alone, and the bar is read
+            // when their items differ (``ActivationReadCheck``).
             observerTasks.append(Task { [weak self] in
                 let center = NSWorkspace.shared.notificationCenter
-                for await _ in center.notifications(named: NSWorkspace.didActivateApplicationNotification) {
+                for await notification in center.notifications(named: NSWorkspace.didActivateApplicationNotification) {
+                    let application = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                    self?.activatedApps.note(application?.processIdentifier)
                     // The menu bar takes about a second to move (measured).
                     self?.activationDebouncer.schedule { [weak self] in
                         guard let self else {
                             return
                         }
                         Task {
-                            await self.cacheItemsIfNeeded()
+                            await self.readItemsAfterActivation()
                             // On another display the notch cover and the relayout for a roomier
                             // bar are worked out at once, not at the next concealment change.
                             if #available(macOS 27.0, *) {
@@ -257,7 +368,9 @@ final class MenuBarItemManager {
     /// Reads the item list again once the events that may have changed it pause for 1 s,
     /// or 5 s after the first of them while they keep coming; an item owner whose elements
     /// change every moment (on macOS 27) forces such a read at most every 30 s
-    /// (``ItemChangeCadence``).
+    /// (``ItemChangeCadence``). The launch or quit of a process that cannot own an item reads
+    /// nothing, unless it had one on the bar and quit. Apps whose elements changed are asked alone first; any other event reads the
+    /// whole bar.
     ///
     /// Nothing is read while the screen is locked, the Mac sleeps or the session is away;
     /// the list is read once the bar has settled afterwards.
@@ -267,21 +380,67 @@ final class MenuBarItemManager {
         if appState?.systemActivityMonitor.isPaused == true {
             return
         }
+        // A helper's event reads nothing (the cadence ignores it), so it asks for no follow-up.
+        guard source == .helper || launchGate.note(.items) else {
+            return
+        }
         switch itemChangeCadence.noteEvent(source, at: ProcessInfo.processInfo.systemUptime) {
-        case .readNow:
+        case .ignore:
+            break
+        case .readNow(let scope):
             itemListDebouncer.cancel()
             Task {
-                await cacheItemsIfNeeded()
+                await readItemList(for: scope)
             }
         case .waitForQuiet:
             itemListDebouncer.schedule { [weak self] in
                 guard let self else {
                     return
                 }
-                itemChangeCadence.didRead()
+                let scope = itemChangeCadence.didRead()
                 Task {
-                    await self.cacheItemsIfNeeded()
+                    await self.readItemList(for: scope)
                 }
+            }
+        }
+    }
+
+    /// Reads the items again after applications became active, as far as the switches can have
+    /// changed them: the whole bar when the backend says so or an activated app is unknown,
+    /// otherwise only when the items of one of them differ from the last full read.
+    private func readItemsAfterActivation() async {
+        // Taken before the first wait: a later activation belongs to the next read.
+        let pids = activatedApps.take()
+        guard launchGate.note(.items) else {
+            return
+        }
+        if
+            let appState,
+            !backend.needsReadAfterActivation(appState: appState),
+            let pids,
+            await !backend.ownersChanged(pids)
+        {
+            backend.itemListRefreshSkipped()
+        } else {
+            await cacheItemsIfNeeded()
+        }
+    }
+
+    /// Reads the item list again as far as the events behind the read call for. Apps whose
+    /// elements changed are asked alone, and the bar is read only when their items differ
+    /// from the last full read. Nobody waits for such a read, so it runs at utility priority.
+    private func readItemList(for scope: ItemChangeCadence.Scope) async {
+        await ItemReadContext.$current.withValue(.background) {
+            switch scope {
+            case .owners(let pids):
+                if await backend.ownersChanged(pids) {
+                    await cacheItemsIfNeeded()
+                } else {
+                    // Failed observer registrations are retried as after an unchanged full read.
+                    backend.itemListRefreshSkipped()
+                }
+            case .everything:
+                await cacheItemsIfNeeded()
             }
         }
     }
@@ -290,9 +449,9 @@ final class MenuBarItemManager {
     ///
     /// On macOS 27 a process that cannot own an item itself (``AgentLaunches27/mayOwnItem(bundlePath:policy:)``:
     /// a browser's or an Electron app's renderer and service helpers, which come and go with its
-    /// tabs and windows) is a helper: it never forces the read that a busy app's own events may
-    /// not. Everything else, a process without a bundle included, and every change before
-    /// macOS 27, where a read costs little, keeps the 5 s rule.
+    /// tabs and windows) is a helper: its launch or quit reads nothing. Every other launch or
+    /// quit, a process without a bundle included, and every change before macOS 27, where a
+    /// read costs little, keeps the 5 s rule.
     nonisolated private static func itemChangeSource(launchedOrQuit applications: [NSRunningApplication]) -> ItemChangeCadence.Source {
         guard #available(macOS 27.0, *), !applications.isEmpty else {
             return .system
@@ -600,12 +759,21 @@ extension MenuBarItemManager {
     /// the hidden and always-hidden sections are correctly ordered,
     /// arranging them into valid positions if needed.
     ///
+    /// A read asked for while the first read of the launch runs follows it.
+    ///
     /// - Returns: Whether the bar was read. It is not while the Mac is not in use or within a
     ///   second of a move, when a newer read replaced this one, or when a divider read right of
     ///   the Clock (`DividerPlausibility`); the cache is then as old as before the call, or comes
     ///   from that bad read for the UI only (``isCacheFromImplausibleRead``).
     @discardableResult
     func cacheItemsRegardless(_ currentItemWindowIDs: [CGWindowID]? = nil) async -> Bool {
+        await firstRead.wait()
+        return await replaceRunningRead(currentItemWindowIDs)
+    }
+
+    /// The read behind ``cacheItemsRegardless(_:)``: it cancels the one that runs.
+    @discardableResult
+    private func replaceRunningRead(_ currentItemWindowIDs: [CGWindowID]? = nil) async -> Bool {
         let readsBefore = itemReadCount
         await cacheActor.runCacheTask { [weak self] in
             guard let self else {
@@ -643,22 +811,12 @@ extension MenuBarItemManager {
                 return
             }
 
-            if let appState, let cache = backend.cacheFromLayout(items: items, displayID: displayID, appState: appState) {
-                // On macOS 27 the saved layout, not the order on the bar, places items in sections
-                // (see `AccessibilityBackend27`). The items are keyed together, so several
-                // items of one app keep apart (`ItemIdentity`); titles are not learned here.
-                identityKeysByWindow = identityKeys(for: items)
-                if itemCache != cache {
-                    itemCache = cache
-                    logger.info(
-                        """
-                        macOS 27 cache: \
-                        visible=\(cache[.visible].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
-                        hidden=\(cache[.hidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
-                        alwaysHidden=\(cache[.alwaysHidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash))
-                        """
-                    )
-                }
+            // What reacts to the new cache, the concealer's follow-up reads among it, inherits
+            // task-local values, so it must not take the priority of the read that led here.
+            let isCachedFromLayout = ItemReadContext.$current.withValue(.standard) {
+                cacheFromSavedLayout(items: items, displayID: displayID)
+            }
+            if isCachedFromLayout {
                 return
             }
 
@@ -761,6 +919,30 @@ extension MenuBarItemManager {
         return itemReadCount != readsBefore
     }
 
+    /// Builds the cache from the saved layout where the backend does that (macOS 27), and
+    /// returns whether it did.
+    private func cacheFromSavedLayout(items: [MenuBarItem], displayID: CGDirectDisplayID?) -> Bool {
+        guard let appState, let cache = backend.cacheFromLayout(items: items, displayID: displayID, appState: appState) else {
+            return false
+        }
+        // On macOS 27 the saved layout, not the order on the bar, places items in sections
+        // (see `AccessibilityBackend27`). The items are keyed together, so several
+        // items of one app keep apart (`ItemIdentity`); titles are not learned here.
+        identityKeysByWindow = identityKeys(for: items)
+        if itemCache != cache {
+            itemCache = cache
+            logger.info(
+                """
+                macOS 27 cache: \
+                visible=\(cache[.visible].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
+                hidden=\(cache[.hidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash)) \
+                alwaysHidden=\(cache[.alwaysHidden].map(\.tag.namespace.description).joined(separator: ","), privacy: .private(mask: .hash))
+                """
+            )
+        }
+        return true
+    }
+
     /// Caches the current menu bar items, if the items have changed
     /// since the previous cache.
     ///
@@ -768,9 +950,15 @@ extension MenuBarItemManager {
     /// the hidden and always-hidden sections are correctly ordered,
     /// arranging them into valid positions if needed.
     func cacheItemsIfNeeded() async {
+        // Compared with what the first read of the launch recorded, not with nothing.
+        await firstRead.wait()
         let signature = await backend.itemListSignature()
         if await cacheActor.cachedItemWindowIDs != signature {
-            await cacheItemsRegardless(signature)
+            // The signature read has asked everyone this context asks. The read that fills the
+            // cache takes its result, instead of asking everyone a second time.
+            await ItemReadContext.$current.withValue(ItemReadContext.current.following) {
+                _ = await cacheItemsRegardless(signature)
+            }
         } else if await backend.hasPendingItemLookups(in: signature) {
             logger.debug("Reading the unchanged menu bar items again for pending lookups")
             await cacheItemsRegardless(signature)

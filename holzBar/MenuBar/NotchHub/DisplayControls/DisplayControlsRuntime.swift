@@ -16,15 +16,17 @@ import SwiftUI
 ///
 /// The hub creates it only while the hub and the module are both on and calls ``shutDown()``
 /// when either goes off, so nothing of the module exists while it is off. It reads the volume
-/// of the default sound output when the hub opens and when its tab appears, and sets it; the
-/// level it shows is always the one read back from the system, never the one requested. While
-/// the hub is open, CoreAudio listeners tell it of a change made elsewhere (a volume key, the
-/// menu bar, another device becoming the default); they are removed the moment the hub closes.
-/// Nothing is polled. The output's name is read for the open tab only; it is kept in memory and
-/// never logged, and the tile does not carry it.
+/// of the default sound output once when it starts, when the hub opens and when its tab appears,
+/// and sets it; the level it shows is always one read back from the system, never the one
+/// requested. A level already held is shown first and read again off the main actor, so that the
+/// read does not hold back the hub's first frame. While the hub is open, CoreAudio listeners
+/// tell it of a change made elsewhere (a volume key, the menu bar, another device becoming the
+/// default); they are removed the moment the hub closes. Nothing is polled. The output's name is
+/// read for the hub only; it is kept in memory and never logged, and the tile does not carry it.
 ///
 /// The brightness of each display macOS can change is read when the hub opens and after each
-/// own change; no change notification is registered and nothing is polled. That part uses a
+/// own change; values already held are shown first and read again one frame later. No change
+/// notification is registered and nothing is polled. That part uses a
 /// private macOS interface behind one wrapper. It runs only while the module's Brightness
 /// setting is on, and ``gate`` switches it off by itself when the interface is missing or fails
 /// three calls in a row; the volume is unaffected either way. Display names live in memory for
@@ -244,8 +246,25 @@ final class DisplayControlsRuntime: HubModuleRuntime {
     /// The one-shot wait that ends an output switch the system never confirmed, while it runs.
     @ObservationIgnored private var outputSwitchTask: Task<Void, Never>?
 
-    /// Creates the runtime. It has nothing to start: the state is read when the hub opens. It
-    /// only follows the External monitors setting, which costs nothing while the setting stays.
+    /// Counts the reads and writes of the output's state. A read made off the main actor is
+    /// applied only while no newer one happened.
+    @ObservationIgnored private var volumeReadGeneration = 0
+
+    /// Whether a read off the main actor is still out, so that the state held may be an earlier
+    /// one, of another output.
+    @ObservationIgnored private var isVolumeReadPending = false
+
+    /// The one-shot wait before the brightness held is read again, while it runs.
+    @ObservationIgnored private var brightnessReadTask: Task<Void, Never>?
+
+    /// One frame at 60 Hz: how long the brightness read waits, so that the hub's first frame is
+    /// on screen with the values held before the main actor is busy.
+    private static let firstFrameDelay = Duration.seconds(1.0 / 60)
+
+    /// Creates the runtime. It reads the output's volume once, off the main actor and through
+    /// public CoreAudio only, so that the first opening of the hub already has it; everything
+    /// else is read when the hub opens. It follows the External monitors setting, which costs
+    /// nothing while the setting stays.
     init(appState: AppState) {
         self.appState = appState
         externalSettingLoop = ObservationLoop.observe { [weak self] in
@@ -253,22 +272,28 @@ final class DisplayControlsRuntime: HubModuleRuntime {
         } onChange: { [weak self] _ in
             self?.externalMonitorsSettingDidChange()
         }
+        refreshVolumeInBackground(opening: nil)
     }
 
     /// Reads the brightness, the external monitors and the default output's plan, level, mute and
     /// name again. The Display tab calls it when it appears, so this is where the monitors are
-    /// surveyed once the hub is open.
+    /// surveyed once the hub is open. Brightness and volume already held stay shown until the
+    /// new read is in.
     func refresh() {
-        refreshBrightness()
+        refreshBrightnessBehindHeldValues()
         refreshDisplayOrder()
         refreshExternalMonitors()
-        refreshVolume()
+        refreshVolumeBehindHeldValue()
     }
 
     /// Reads the default output's plan, level, mute and name again. Nothing of the displays is
     /// touched, so a volume change made elsewhere never starts a transfer to a monitor.
     func refreshVolume(refreshesOutputs: Bool = true) {
-        if refreshesOutputs {
+        // A read that is still out is dropped from here on, so this one also brings the picker's
+        // list that one would have brought.
+        let replacesPendingRead = isVolumeReadPending
+        supersedeVolumeReads()
+        if refreshesOutputs || replacesPendingRead {
             refreshOutputs()
         }
         guard let output = OutputVolume.current() else {
@@ -283,12 +308,108 @@ final class DisplayControlsRuntime: HubModuleRuntime {
         outputName = OutputVolume.name(of: output.device)
     }
 
+    /// What one read of the default output off the main actor found.
+    nonisolated struct OutputState: Sendable {
+        let device: AudioObjectID
+        let plan: OutputVolumePlan
+        let volume: Double?
+        let canMute: Bool
+        let isMuted: Bool
+        /// The output's name, or `nil` when it was not asked for.
+        let outputName: String?
+        /// The devices the system reports, or `nil` when the list was not asked for.
+        let devices: [AudioOutputDevice]?
+        /// The UID of the default output, read with the devices.
+        let currentUID: String?
+    }
+
+    /// Reads the default output away from the main actor, with the calls of
+    /// ``refreshVolume(refreshesOutputs:)``; `nil` when there is no output. Without
+    /// `includingOutputs` neither the list of devices nor any name is read.
+    @concurrent
+    nonisolated static func readOutputState(includingOutputs: Bool) async -> OutputState? {
+        let currentUID = includingOutputs ? OutputVolume.defaultOutputDevice().flatMap(OutputVolume.uid(of:)) : nil
+        let devices = includingOutputs ? OutputVolume.outputDevices() : nil
+        guard let output = OutputVolume.current() else {
+            return nil
+        }
+        let canMute = output.capabilities.muteSettable
+        return OutputState(
+            device: output.device,
+            plan: output.plan,
+            volume: OutputVolume.volume(of: output.device, plan: output.plan),
+            canMute: canMute,
+            isMuted: canMute ? OutputVolume.isMuted(output.device) ?? false : false,
+            outputName: includingOutputs ? OutputVolume.name(of: output.device) : nil,
+            devices: devices,
+            currentUID: currentUID
+        )
+    }
+
+    /// Takes what ``readOutputState(includingOutputs:)`` found, as
+    /// ``refreshVolume(refreshesOutputs:)`` does with its own reads.
+    private func apply(_ state: OutputState?) {
+        guard let state else {
+            clear()
+            return
+        }
+        if let devices = state.devices {
+            showOutputs(devices, currentUID: state.currentUID)
+        }
+        device = state.device
+        plan = state.plan
+        volume = state.volume
+        canMute = state.canMute
+        isMuted = state.isMuted
+        outputName = state.outputName
+    }
+
+    /// Reads the output's state off the main actor and applies it unless a newer read or write
+    /// happened meanwhile; the hub closing counts as one. With an `opening` it is applied only
+    /// in that opening; without one, as at the module's start, no name is read.
+    private func refreshVolumeInBackground(opening: Int?) {
+        volumeReadGeneration += 1
+        let generation = volumeReadGeneration
+        isVolumeReadPending = true
+        Task { [weak self] in
+            let state = await Self.readOutputState(includingOutputs: opening != nil)
+            guard let self, self.volumeReadGeneration == generation else {
+                return
+            }
+            self.isVolumeReadPending = false
+            if let opening, self.hubOpening != opening {
+                return
+            }
+            self.apply(state)
+        }
+    }
+
+    /// Reads the volume for an opening hub or an appearing tab: at once while no level is held,
+    /// else off the main actor behind the level held.
+    private func refreshVolumeBehindHeldValue() {
+        guard volume != nil else {
+            refreshVolume()
+            return
+        }
+        refreshVolumeInBackground(opening: hubOpening)
+    }
+
+    /// Whatever a read that is still out finds is older than what is read or written now.
+    private func supersedeVolumeReads() {
+        volumeReadGeneration += 1
+        isVolumeReadPending = false
+    }
+
     /// Builds the picker's list from what the system reports and ends a switch the read-back
     /// has settled, either way (``AudioOutputSwitch``): the check is always on the default the
     /// system reports.
     private func refreshOutputs() {
         let currentUID = OutputVolume.defaultOutputDevice().flatMap(OutputVolume.uid(of:))
-        outputs = AudioOutputList.rows(OutputVolume.outputDevices(), currentUID: currentUID)
+        showOutputs(OutputVolume.outputDevices(), currentUID: currentUID)
+    }
+
+    private func showOutputs(_ devices: [AudioOutputDevice], currentUID: String?) {
+        outputs = AudioOutputList.rows(devices, currentUID: currentUID)
         if let outputSwitch, outputSwitch.state(currentUID: currentUID, now: .now) != .pending {
             clearOutputSwitch()
         }
@@ -336,11 +457,41 @@ final class DisplayControlsRuntime: HubModuleRuntime {
 
     /// Sets the level. The level shown afterwards is the one read back, not the argument.
     func setVolume(_ value: Double) {
+        // With a read still out the device held may no longer be the default output.
+        if isVolumeReadPending {
+            refreshVolume()
+        }
         guard let device, plan != .unsupported else {
             return
         }
+        supersedeVolumeReads()
         OutputVolume.setVolume(value, of: device, plan: plan)
         volume = OutputVolume.volume(of: device, plan: plan)
+    }
+
+    /// Reads the brightness for an opening hub or an appearing tab: one frame later while the
+    /// values held are those of the screens there are now, and only in the same opening (the
+    /// hub closing cancels it); else at once, because the external monitors part goes by which
+    /// displays macOS can change.
+    private func refreshBrightnessBehindHeldValues() {
+        brightnessReadTask?.cancel()
+        brightnessReadTask = nil
+        guard
+            appState?.settings.displayControls.showsBrightness == true,
+            !displays.isEmpty,
+            Set(displays.map(\.id)) == Set(NSScreen.screens.map(\.displayID))
+        else {
+            refreshBrightness()
+            return
+        }
+        let opening = hubOpening
+        brightnessReadTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.firstFrameDelay)
+            guard !Task.isCancelled, let self, self.hubOpening == opening else {
+                return
+            }
+            self.refreshBrightness()
+        }
     }
 
     /// Reads the brightness of every display macOS can change. With the Brightness setting off
@@ -431,17 +582,34 @@ final class DisplayControlsRuntime: HubModuleRuntime {
 
     /// Moves the level by steps of 5 percent, for the keyboard and VoiceOver.
     func adjustVolume(by steps: Int) {
+        // With a read still out the level held may be that of another device.
+        if isVolumeReadPending {
+            refreshVolume()
+        }
         guard let volume else {
             return
         }
         setVolume(DisplayControlsLevel.stepped(volume, by: steps))
     }
 
+    /// Mutes the output when it is not muted, and unmutes it when it is.
+    func toggleMute() {
+        // With a read still out the state held may be that of another device.
+        if isVolumeReadPending {
+            refreshVolume()
+        }
+        setMuted(!isMuted)
+    }
+
     /// Mutes or unmutes the output. The state shown afterwards is the one read back.
     func setMuted(_ muted: Bool) {
+        if isVolumeReadPending {
+            refreshVolume()
+        }
         guard let device, canMute else {
             return
         }
+        supersedeVolumeReads()
         OutputVolume.setMuted(muted, device)
         isMuted = OutputVolume.isMuted(device) ?? false
     }
@@ -923,6 +1091,7 @@ final class DisplayControlsRuntime: HubModuleRuntime {
     }
 
     private func clear() {
+        supersedeVolumeReads()
         device = nil
         plan = .unsupported
         volume = nil
@@ -934,7 +1103,8 @@ final class DisplayControlsRuntime: HubModuleRuntime {
     // MARK: Hub
 
     /// Reads the state once more and starts the listeners when the hub opens, and stops them
-    /// when it closes.
+    /// when it closes. Brightness and volume already held are shown first and read again after
+    /// the hub's first frame or off the main actor, so the island opens with its sliders in place.
     func hubVisibilityDidChange(isOpen: Bool) {
         isHubOpen = isOpen
         if isOpen {
@@ -943,10 +1113,10 @@ final class DisplayControlsRuntime: HubModuleRuntime {
             // the Overview where the brightness line of the display the hub opened on is one.
             // Every other opening, a hover pass included, sends nothing to a monitor; the tab
             // asks when it appears.
-            refreshBrightness()
+            refreshBrightnessBehindHeldValues()
             refreshDisplayOrder()
             refreshExternalMonitors(surveying: showsExternalValues)
-            refreshVolume()
+            refreshVolumeBehindHeldValue()
             listener.start(
                 followsDeviceList: true,
                 onValueChange: { [weak self] in
@@ -963,6 +1133,10 @@ final class DisplayControlsRuntime: HubModuleRuntime {
                 self?.wakeGateDidChange()
             }
         } else {
+            // Reads that are still waiting or out are dropped with the opening.
+            brightnessReadTask?.cancel()
+            brightnessReadTask = nil
+            supersedeVolumeReads()
             wakeLoop?.cancel()
             wakeLoop = nil
             listener.stop()
@@ -1053,6 +1227,8 @@ final class DisplayControlsRuntime: HubModuleRuntime {
     func shutDown() {
         externalSettingLoop?.cancel()
         externalSettingLoop = nil
+        brightnessReadTask?.cancel()
+        brightnessReadTask = nil
         wakeLoop?.cancel()
         wakeLoop = nil
         listener.stop()

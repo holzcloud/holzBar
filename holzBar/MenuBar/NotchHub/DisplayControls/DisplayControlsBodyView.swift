@@ -674,7 +674,7 @@ struct DisplayControlsBodyView: View {
     /// be set, and it states its state to VoiceOver.
     private var muteButton: some View {
         Button {
-            runtime.setMuted(!runtime.isMuted)
+            runtime.toggleMute()
         } label: {
             Image(systemName: runtime.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill")
                 .font(HolzBarTheme.Hub.compactSymbolFont)

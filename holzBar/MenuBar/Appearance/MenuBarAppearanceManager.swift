@@ -31,11 +31,15 @@ final class MenuBarAppearanceManager {
             // properties on the manager might call for them, try to configure now
             // (at most every 0.1 s, with the latest configuration).
             configurationThrottle.throttle(latest: true) { [weak self] in
-                // Build the panels when a look needs them, and close them when it no longer does.
-                guard let self, overlayPanels.isEmpty == needsOverlayPanels(for: configuration) else {
+                guard let self else {
                     return
                 }
-                configureOverlayPanels(with: configuration)
+                // Build the panels when a look needs them, and close them when it no longer does.
+                if overlayPanels.isEmpty == needsOverlayPanels(for: configuration) {
+                    configureOverlayPanels(with: configuration)
+                }
+                // Panels that stay may have lost their shape or their wallpaper tint.
+                updateWallpaperWatch()
             }
         }
     }
@@ -88,6 +92,23 @@ final class MenuBarAppearanceManager {
 
     /// The currently managed menu bar overlay panels.
     @ObservationIgnored private(set) var overlayPanels = Set<MenuBarOverlayPanel>()
+
+    /// Notices a new wallpaper without a timer, once for all overlay panels, while one of
+    /// them uses it.
+    @ObservationIgnored private let desktopPictureWatcher = DesktopPictureWatcher()
+
+    /// Follows the notification of a new wallpaper, while an overlay panel uses it.
+    @ObservationIgnored private var desktopPictureTask: Task<Void, Never>?
+
+    /// The one monitor of left clicks for all overlay panels, kept while there are panels.
+    ///
+    /// One click refreshes the application menu frames once, whatever the number of displays.
+    /// It watches on one display too: an application can change its own menus without any
+    /// workspace notification, and then a click is the only sign of it.
+    @ObservationIgnored private var mouseUpMonitor: EventMonitor?
+
+    /// Reads the application menu frames again 0.05 s after a click settles.
+    @ObservationIgnored private let applicationMenuDebouncer = Debouncer(delay: .milliseconds(50))
 
     /// The rounded screen corners.
     @ObservationIgnored private let screenCorners = ScreenCorners()
@@ -375,14 +396,13 @@ final class MenuBarAppearanceManager {
         }
     }
 
-    /// Takes the overlay panels down and rebuilds them for the current screens.
+    /// Closes the overlay panels and rebuilds them for the current screens, and drops the
+    /// wallpaper strips of displays that are gone.
     private func screenParametersDidChange() {
-        while let panel = overlayPanels.popFirst() {
-            panel.orderOut(self)
-        }
-        if Set(overlayPanels.map { $0.owningScreen }) != Set(NSScreen.screens) {
-            configureOverlayPanels(with: configuration)
-        }
+        configureOverlayPanels(with: configuration)
+        updateMouseUpMonitor()
+        updateWallpaperWatch()
+        DesktopPicture.prune(keepingDisplays: Set(NSScreen.screens.map(\.displayID)))
     }
 
     /// Restores the appearance once the bar has settled after the screen was locked, the
@@ -391,6 +411,8 @@ final class MenuBarAppearanceManager {
     /// The panels are rebuilt when the screens changed or a panel found no menu bar;
     /// otherwise they are drawn again with a fresh wallpaper.
     func systemActivityDidSettle() {
+        // AppKit may have dropped the click monitor while the Mac slept.
+        mouseUpMonitor?.restart()
         guard needsOverlayPanels(for: configuration) else {
             return
         }
@@ -441,6 +463,8 @@ final class MenuBarAppearanceManager {
             while let panel = overlayPanels.popFirst() {
                 panel.close()
             }
+            updateMouseUpMonitor()
+            updateWallpaperWatch()
             return
         }
 
@@ -466,5 +490,75 @@ final class MenuBarAppearanceManager {
         }
 
         self.overlayPanels = overlayPanels
+        updateMouseUpMonitor()
+        updateWallpaperWatch()
+    }
+
+    /// Whether an overlay panel draws the wallpaper (a shape) or follows it (the wallpaper
+    /// tint).
+    private var overlaysUseWallpaper: Bool {
+        !overlayPanels.isEmpty && (configuration.shapeKind != .noShape || configuration.usesWallpaperTint)
+    }
+
+    /// Watches for a new wallpaper only while an overlay panel uses it: the wallpaper store's
+    /// index (`DesktopPictureWatcher`) and the distributed notification "com.apple.desktop",
+    /// which is posted for some wallpaper changes. While none does, the strips the panels
+    /// used are released.
+    private func updateWallpaperWatch() {
+        guard overlaysUseWallpaper else {
+            desktopPictureWatcher.stop()
+            desktopPictureTask?.cancel()
+            desktopPictureTask = nil
+            // Cheap while nothing is cached.
+            DesktopPicture.releaseOverlayStrips()
+            return
+        }
+        desktopPictureWatcher.onChange = { [weak self] in
+            self?.desktopPictureDidChange()
+        }
+        // Does nothing while it runs.
+        desktopPictureWatcher.start()
+        if desktopPictureTask == nil {
+            desktopPictureTask = Task { [weak self] in
+                let center = DistributedNotificationCenter.default()
+                for await _ in center.notifications(named: Notification.Name("com.apple.desktop")) {
+                    self?.desktopPictureDidChange()
+                }
+            }
+        }
+    }
+
+    /// Forgets the old wallpaper once and draws every overlay panel with the new one.
+    private func desktopPictureDidChange() {
+        DesktopPicture.invalidate()
+        for panel in overlayPanels {
+            panel.desktopPictureDidChange()
+        }
+    }
+
+    /// Starts the click monitor while there are overlay panels, and drops it without them.
+    private func updateMouseUpMonitor() {
+        guard !overlayPanels.isEmpty else {
+            mouseUpMonitor?.stop()
+            mouseUpMonitor = nil
+            return
+        }
+        let monitor = mouseUpMonitor ?? EventMonitor.passive(for: .leftMouseUp, scope: .universal) { [weak self] _ in
+            self?.scheduleApplicationMenuFrameRefresh()
+        }
+        // Does nothing while it runs; a monitor that could not be installed is tried again.
+        monitor.start()
+        mouseUpMonitor = monitor
+    }
+
+    /// Reads the application menu frames again once a click settles, off the main thread,
+    /// while any overlay panel is on the active space.
+    private func scheduleApplicationMenuFrameRefresh() {
+        guard overlayPanels.contains(where: { $0.isOnActiveSpace }) else {
+            return
+        }
+        applicationMenuDebouncer.schedule { [weak self] in
+            self?.appState?.applicationMenuFrames.refresh(reason: "click", settling: false)
+        }
     }
 }

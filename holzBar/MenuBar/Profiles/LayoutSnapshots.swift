@@ -20,12 +20,18 @@ import OSLog
 /// `~/Library/Application Support/holzBar/Snapshots`, readable only by the user, and are not
 /// synced or exported: item identities belong to the apps of one Mac.
 ///
+/// The files are read off the main thread when holzBar starts. A snapshot asked for before
+/// they are read is taken at once and kept once they are.
+///
 /// Logs hold counts and reasons only, never item or profile names.
 @MainActor
 @Observable
 final class LayoutSnapshots {
     /// The snapshots, newest first.
     private(set) var snapshots = [LayoutSnapshot]()
+
+    /// Whether the setup ran. Before it no snapshot is taken.
+    private(set) var isSetUp = false
 
     /// Whether the history is kept. On by default.
     var isEnabled = true {
@@ -55,14 +61,29 @@ final class LayoutSnapshots {
     @ObservationIgnored private weak var appState: AppState?
     @ObservationIgnored private var isLoading = false
 
-    private static let directory: URL = {
+    /// The read of the files at launch.
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+    @ObservationIgnored private var isRead = false
+    /// The snapshots asked for while the files were still read, in the order asked.
+    @ObservationIgnored private var heldCandidates = [LayoutSnapshot]()
+    /// Whether all snapshots were deleted while the files were still read.
+    @ObservationIgnored private var deletesReadFiles = false
+
+    private nonisolated static let directory: URL = {
         let base = URL.applicationSupportDirectory
         return base.appending(path: "holzBar", directoryHint: .isDirectory)
             .appending(path: "Snapshots", directoryHint: .isDirectory)
     }()
 
-    func performSetup(with appState: AppState) {
+    /// Takes the app state, before the setup: an undo recorded from then on reads the
+    /// arrangement. No snapshot is taken or read until ``performSetup(with:)``.
+    func prepare(with appState: AppState) {
         self.appState = appState
+    }
+
+    func performSetup(with appState: AppState) {
+        prepare(with: appState)
+        isSetUp = true
         isLoading = true
         isEnabled = !Defaults.bool(forKey: .layoutSnapshotsDisabled)
         let storedLimit = Defaults.integer(forKey: .layoutSnapshotsLimit)
@@ -75,6 +96,8 @@ final class LayoutSnapshots {
         // The items are read some seconds after launch; the first snapshot of a day waits for them.
         Task { [weak self] in
             try? await Task.sleep(for: .seconds(60))
+            // Whether one is due is only known once the files are read.
+            await self?.loadTask?.value
             self?.takeDailyIfDue()
         }
     }
@@ -96,24 +119,37 @@ final class LayoutSnapshots {
     }
 
     /// Takes a snapshot of the arrangement now, unless it is turned off or nothing changed
-    /// since the newest one.
+    /// since the newest one. One asked for while the files are still read holds the
+    /// arrangement of that moment and is kept once they are read. Before the setup nothing is
+    /// taken.
     func take(_ reason: SnapshotReason) {
-        guard isEnabled else {
+        // Before the setup there is neither an arrangement to take nor the stored setting.
+        guard isSetUp, let appState, isEnabled else {
             return
         }
         // A cache filled from a read with a divider right of the Clock has every item in Hidden.
-        guard appState?.itemManager.isCacheFromImplausibleRead != true else {
+        guard !appState.itemManager.isCacheFromImplausibleRead else {
             logger.notice("Not taking a snapshot (\(reason.rawValue, privacy: .public)): the items were read with a divider right of the Clock")
             return
         }
         let candidate = currentSnapshot(reason: reason)
+        // The arrangement is taken now; only the check and the write wait for the files.
+        guard isRead else {
+            heldCandidates.append(candidate)
+            return
+        }
+        keep(candidate)
+    }
+
+    /// Writes the snapshot, unless nothing changed since the newest one.
+    private func keep(_ candidate: LayoutSnapshot) {
         guard SnapshotPolicy.shouldKeep(candidate, latest: snapshots.first) else {
             return
         }
         write(candidate)
         snapshots.insert(candidate, at: 0)
         prune()
-        logger.notice("Took a snapshot of \(candidate.count, privacy: .public) items (\(reason.rawValue, privacy: .public))")
+        logger.notice("Took a snapshot of \(candidate.count, privacy: .public) items (\(candidate.reason.rawValue, privacy: .public))")
     }
 
     private func takeDailyIfDue() {
@@ -214,6 +250,11 @@ final class LayoutSnapshots {
     }
 
     func deleteAll() {
+        // A read under way brings files that are deleted too.
+        if !isRead {
+            heldCandidates = []
+            deletesReadFiles = true
+        }
         for snapshot in snapshots {
             try? FileManager.default.removeItem(at: Self.url(for: snapshot))
         }
@@ -249,26 +290,57 @@ final class LayoutSnapshots {
         }
     }
 
-    /// Reads the files. One that cannot be read or has a format this version does not know
-    /// is skipped.
+    /// Reads the files off the main thread.
     private func load() {
-        let urls = (try? FileManager.default.contentsOfDirectory(at: Self.directory, includingPropertiesForKeys: nil)) ?? []
+        let directory = Self.directory
+        loadTask = Task { [weak self] in
+            let read = await Self.readSnapshots(in: directory)
+            self?.finishReading(read.snapshots, skipped: read.skipped)
+        }
+    }
+
+    /// The snapshots in the folder, newest first, and the number of files that are skipped
+    /// because they cannot be read or have a format this version does not know.
+    @concurrent
+    private nonisolated static func readSnapshots(in directory: URL) async -> (snapshots: [LayoutSnapshot], skipped: Int) {
+        let urls = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: nil)) ?? []
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .millisecondsSince1970
         var loaded = [LayoutSnapshot]()
+        var skipped = 0
         for url in urls where url.pathExtension == "json" {
             guard
                 let data = try? Data(contentsOf: url),
                 let snapshot = try? decoder.decode(LayoutSnapshot.self, from: data),
                 snapshot.format == LayoutSnapshot.currentFormat
             else {
-                logger.notice("Skipped a snapshot file that cannot be read")
+                skipped += 1
                 continue
             }
             loaded.append(snapshot)
         }
-        snapshots = loaded.sorted { $0.date > $1.date }
-        prune()
+        return (loaded.sorted { $0.date > $1.date }, skipped)
+    }
+
+    /// Takes over what the files held, then keeps the snapshots asked for meanwhile, in the
+    /// order they were asked.
+    private func finishReading(_ read: [LayoutSnapshot], skipped: Int) {
+        for _ in 0..<skipped {
+            logger.notice("Skipped a snapshot file that cannot be read")
+        }
+        if deletesReadFiles {
+            for snapshot in read {
+                try? FileManager.default.removeItem(at: Self.url(for: snapshot))
+            }
+        } else {
+            snapshots = read
+            prune()
+        }
+        isRead = true
+        for candidate in heldCandidates {
+            keep(candidate)
+        }
+        heldCandidates = []
     }
 
     /// Deletes the files of the snapshots that are no longer kept.

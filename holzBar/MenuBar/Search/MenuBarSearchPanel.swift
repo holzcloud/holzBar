@@ -134,6 +134,10 @@ final class MenuBarSearchPanel: NSPanel {
         // Important that we set the navigation state before updating the cache.
         appState.navigationState.isSearchPresented = true
 
+        // The pictures already stored are in place before the view is built, after the lock
+        // above was asked.
+        appState.imageCache.showStoredImages(for: MenuBarSection.Name.allCases)
+
         appState.searchOpens.loadIfNeeded()
 
         // The selection starts at All and the facts at none, each time the panel opens.
@@ -180,6 +184,7 @@ final class MenuBarSearchPanel: NSPanel {
     override func close() {
         super.close()
         contentView = nil
+        model.releaseContent()
         mouseDownMonitor.stop()
         keyDownMonitor.stop()
         appState?.navigationState.isSearchPresented = false
@@ -275,7 +280,9 @@ private struct MenuBarSearchContentView: View {
             // A chip takes no keyboard focus: the field keeps the typing.
             searchFieldIsFocused = true
         }
-        .onChange(of: itemManager.itemCache, initial: true) {
+        // No initial run: the search text's first run builds the list and selects the first
+        // item.
+        .onChange(of: itemManager.itemCache) {
             updateDisplayedItems()
             if model.selection == nil {
                 selectFirstDisplayedItem()
@@ -598,16 +605,8 @@ private struct MenuBarSearchItemView: View {
 
     /// The item's chosen image, its trimmed picture or its app's icon (`ItemIconStore`).
     private var itemImage: NSImage {
-        var captured: NSImage?
-        if
-            let cached = imageCache.images[item.tag],
-            let trimmed = cached.cgImage.trimmingTransparency(around: [.minXEdge, .maxXEdge])
-        {
-            let size = CGSize(
-                width: CGFloat(trimmed.width) / cached.scale,
-                height: CGFloat(trimmed.height) / cached.scale
-            )
-            captured = NSImage(cgImage: trimmed, size: size)
+        let captured = imageCache.images[item.tag].flatMap { cached in
+            model.trimmedImage(for: item.tag, captured: cached)
         }
         return appState.itemIconStore.image(for: item, captured: captured) ?? NSImage()
     }

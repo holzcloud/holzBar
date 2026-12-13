@@ -30,6 +30,13 @@ final class AppState {
         hidEventManager.isDraggingMenuBarItem
     }
 
+    /// Whether the arrangement may be changed from the Layout pane. Not while the first read and
+    /// the restore of the launch run: the arrangement an undo goes back to is not read yet, and
+    /// a move would race the restore.
+    var canEditLayout: Bool {
+        itemManager.isLaunchWorkDone
+    }
+
     /// Model for the app's settings.
     let settings = AppSettings()
 
@@ -396,6 +403,12 @@ final class AppState {
     /// Whether the setup finished: before, the settings and items are not loaded yet.
     @ObservationIgnored private(set) var isSetUp = false
 
+    /// The launch interval, begun by the app delegate and ended when the setup finished.
+    @ObservationIgnored var launchSignpost: Signposts.Interval?
+
+    /// The interval from a request for Settings until its window is visible.
+    @ObservationIgnored var settingsSignpost: Signposts.Interval?
+
     /// Whether the setup was started: before, also after the permissions were granted
     /// until the user continues, the stored settings are not loaded.
     @ObservationIgnored private var hasStartedSetup = false
@@ -404,21 +417,27 @@ final class AppState {
     @ObservationIgnored private lazy var setupTask = Task { @MainActor in
         permissions.stopAllChecks()
 
-        applyOSUpgrade()
-        settings.performSetup(with: self)
-        systemActivityMonitor.performSetup()
-        applicationMenuFrames.performSetup()
-        menuBarManager.performSetup(with: self)
+        // What everything else stands on.
+        Signposts.measure("setup.osUpgrade") { applyOSUpgrade() }
+        Signposts.measure("setup.settings") { settings.performSetup(with: self) }
+        Signposts.measure("setup.activityMonitor") { systemActivityMonitor.performSetup() }
+        Signposts.measure("setup.applicationMenuFrames") { applicationMenuFrames.performSetup() }
+        Signposts.measure("setup.menuBarManager") { menuBarManager.performSetup(with: self) }
+        // Before anything that can show items: the screen lock and sleep end the lock's grace
+        // period only once it observes them.
+        Signposts.measure("setup.hiddenItemsLock") { hiddenItemsLock.performSetup(with: self) }
 
         // The source-PID cache on macOS 26, the synthetic bounds on macOS 27.
+        let backendSignpost = Signposts.begin("setup.backend")
         await MenuBarBackends.current.performSetup()
+        Signposts.end(backendSignpost)
 
-        appearanceManager.performSetup(with: self)
-        hidEventManager.performSetup(with: self)
+        Signposts.measure("setup.appearance") { appearanceManager.performSetup(with: self) }
+        Signposts.measure("setup.hidEvents") { hidEventManager.performSetup(with: self) }
         if #available(macOS 27.0, *) {
             // Hiding does not need the item cache, and the first read of the items can
             // take seconds (measured 9 s), so it starts before the item manager's setup.
-            concealer27.performSetup(with: self)
+            Signposts.measure("setup.concealer") { concealer27.performSetup(with: self) }
             // With the switch on the question model is created here, so a question kept from
             // before the last quit waits again and no view has to create it; with the switch off
             // nothing is created.
@@ -429,38 +448,69 @@ final class AppState {
             mayStartAutomaticMove = true
             makeRoomModeDidChange()
         }
-        await itemManager.performSetup(with: self)
-        imageCache.performSetup(with: self)
-        itemIconStore.performSetup(with: self)
-        profiles.performSetup(with: self)
-        snapshots.performSetup(with: self)
-        layoutEditor.performSetup(with: self)
-        layoutUndo.performSetup(with: self)
-        hiddenItemsLock.performSetup(with: self)
-        itemGroups.performSetup(with: self)
-        appleItems.performSetup(with: self)
-        dockBadges.performSetup(with: self)
-        spacers.performSetup()
-        systemMonitor.performSetup(with: self)
-        connectedDevices.performSetup(with: self)
-        systemAlerts.performSetup(with: self)
-        softwareDimmer.performSetup(with: self)
-        widgets.performSetup(with: self)
-        if #available(macOS 27.0, *) {
-            // The stand-ins of apps macOS hides anyway; after the item manager's setup.
-            standInItems27.performSetup()
+        // The item manager watches for item changes from here on; what it sees while the first
+        // read runs is read once afterwards.
+        itemManager.prepare(with: self)
+
+        // None of these needs the items read, so they work while the first read runs.
+        Signposts.measure("setup.imageCache") { imageCache.performSetup(with: self) }
+        Signposts.measure("setup.itemIconStore") { itemIconStore.performSetup(with: self) }
+        // Automation reads the current profile's name; the profiles' observers, which may apply
+        // a profile, wait for the restore.
+        profiles.prepare(with: self)
+        // An undo recorded before the snapshots are set up reads the arrangement through them.
+        snapshots.prepare(with: self)
+        Signposts.measure("setup.layoutEditor") { layoutEditor.performSetup(with: self) }
+        Signposts.measure("setup.layoutUndo") { layoutUndo.performSetup(with: self) }
+        // Before macOS 27 holzBar moves items, and a status item that appears while the launch
+        // restore runs could change where holzBar's own items end up. There the modules that
+        // create status items wait for the restore.
+        if !MenuBarBackends.current.canMoveItems {
+            setUpStatusItemModules()
         }
-        notchHub.performSetup(with: self)
-        automation.performSetup(with: self)
-        usage.performSetup(with: self)
+        Signposts.measure("setup.systemMonitor") { systemMonitor.performSetup(with: self) }
+        Signposts.measure("setup.connectedDevices") { connectedDevices.performSetup(with: self) }
+        Signposts.measure("setup.systemAlerts") { systemAlerts.performSetup(with: self) }
+        Signposts.measure("setup.softwareDimmer") { softwareDimmer.performSetup(with: self) }
+        if !MenuBarBackends.current.canMoveItems {
+            Signposts.measure("setup.widgets") { widgets.performSetup(with: self) }
+        }
+        Signposts.measure("setup.notchHub") { notchHub.performSetup(with: self) }
+        // Its item moves and profiles wait for the launch work by themselves.
+        Signposts.measure("setup.automation") { automation.performSetup(with: self) }
+        Signposts.measure("setup.usage") { usage.performSetup(with: self) }
         if #available(macOS 27.0, *) {
             // The dot on holzBar's icon while another app records.
-            captureActivityMonitor27.performSetup(with: self)
+            Signposts.measure("setup.captureMonitor") { captureActivityMonitor27.performSetup(with: self) }
         }
-        itemChangeWatcher.performSetup(with: self)
+        Signposts.measure("setup.itemChangeWatcher") { itemChangeWatcher.performSetup(with: self) }
 
-        configureObservers()
+        // The first read of the items and the restore of their sections.
+        let itemManagerSignpost = Signposts.begin("setup.itemManager")
+        await itemManager.performLaunchRead()
+        Signposts.end(itemManagerSignpost)
+
+        // No wait may come between the read and the end of the setup: the follow-up read, which
+        // may move items, starts only once this task is done.
+        if MenuBarBackends.current.canMoveItems {
+            setUpStatusItemModules()
+            Signposts.measure("setup.widgets") { widgets.performSetup(with: self) }
+        }
+        // These follow the read: a bound profile moves items, and a snapshot compares with what
+        // was read. The profiles observe the settled bar first, then the snapshots, then holzBar.
+        Signposts.measure("setup.profiles") { profiles.performSetup(with: self) }
+        Signposts.measure("setup.snapshots") { snapshots.performSetup(with: self) }
+        if #available(macOS 27.0, *) {
+            // The stand-ins of apps macOS hides anyway; after the items were read.
+            Signposts.measure("setup.standIns") { standInItems27.performSetup() }
+        }
+
+        Signposts.measure("setup.observers") { configureObservers() }
         isSetUp = true
+        if let interval = launchSignpost {
+            launchSignpost = nil
+            Signposts.end(interval)
+        }
         Task {
             await OnboardingOffer.offerIfPending(appState: self)
         }
@@ -471,6 +521,15 @@ final class AppState {
             // Only after an import from another app restarted holzBar: its undo toast, once.
             await PreviousAppImporter.offerUndoAfterLaunch(appState: self)
         }
+    }
+
+    /// Sets up the modules that put status items of their own in the menu bar, but for the
+    /// widgets, which follow the system monitor.
+    private func setUpStatusItemModules() {
+        Signposts.measure("setup.itemGroups") { itemGroups.performSetup(with: self) }
+        Signposts.measure("setup.appleItems") { appleItems.performSetup(with: self) }
+        Signposts.measure("setup.dockBadges") { dockBadges.performSetup(with: self) }
+        Signposts.measure("setup.spacers") { spacers.performSetup() }
     }
 
     /// Brings holzBar up to date once the bar has settled after the screen was locked, the
@@ -485,7 +544,10 @@ final class AppState {
         }
         appearanceManager.systemActivityDidSettle()
         Task {
-            await itemManager.cacheItemsRegardless()
+            // Anything may have changed meanwhile, so every process is asked.
+            await ItemReadContext.$current.withValue(.everyone) {
+                _ = await itemManager.cacheItemsRegardless()
+            }
             // Items that macOS put elsewhere while the displays changed go back.
             await itemManager.reconcileSections(trigger: .settle)
             await itemManager.retryPausedRehide()
@@ -600,11 +662,17 @@ final class AppState {
 
         // No capture of every section at launch: images are taken when a view that
         // shows them opens (Settings here; the Shelf, search and groups on their own).
+        // In Settings only the Layout pane shows item pictures (its sheets sit on that
+        // pane), so the other panes capture nothing. The value turns true when the
+        // Layout pane is entered, by opening Settings on it or by switching to it,
+        // which gives the pane current pictures at once.
         // Combine throttled this by 0.1 s; the loop already reports a burst of changes
         // once, with the last value.
         observers.append(
             ObservationLoop.observe { [navigationState] in
-                navigationState.isAppFrontmost && navigationState.isSettingsPresented
+                navigationState.isAppFrontmost
+                    && navigationState.isSettingsPresented
+                    && navigationState.settingsNavigationIdentifier == .menuBarLayout
             } onChange: { [weak self] shouldUpdate in
                 guard let self, shouldUpdate else {
                     return
@@ -691,6 +759,10 @@ final class AppState {
 
     /// Opens the window with the given identifier.
     func openWindow(_ id: HolzBarWindowIdentifier) {
+        // A queued request comes here a second time, which must not restart the interval.
+        if id == .settings, !navigationState.isSettingsPresented, settingsSignpost == nil {
+            settingsSignpost = Signposts.begin("settings.open")
+        }
         // Async prevents conflicts with SwiftUI.
         Task {
             guard let action = self.openWindowAction else {

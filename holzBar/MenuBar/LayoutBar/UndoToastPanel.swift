@@ -14,8 +14,8 @@ import SwiftUI
 /// bringing holzBar or Settings to the front.
 ///
 /// The panel never becomes key and never activates holzBar; its first click acts at once, so
-/// Undo works while another app is in front. It is made at the first such toast and only
-/// ordered out afterwards.
+/// Undo works while another app is in front. It is made for such a toast and released after
+/// the toast went away.
 final class UndoToastPanel: NSPanel {
     private let hostingView: UndoToastHostingView
 

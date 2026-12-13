@@ -65,7 +65,7 @@ final class AccessibilityBackend27: MenuBarBackend {
     /// There is no item window list. A reorder keeps the synthetic identifiers, so the
     /// signature also carries each item's position.
     func itemListSignature() async -> [CGWindowID] {
-        let items = await MenuBarItemProvider27.items()
+        let items = await MenuBarItemProvider27.items(markingChangesSeen: true)
         return items.map { item in
             // A conversion that cannot trap, whatever position the item's process reports,
             // and that truncates like the `Int(_:)` before it, so signatures stay as they were.
@@ -77,6 +77,24 @@ final class AccessibilityBackend27: MenuBarBackend {
     /// Each item comes from its own process's Accessibility elements, so nothing is looked up.
     func hasPendingItemLookups(in signature: [CGWindowID]) async -> Bool {
         false
+    }
+
+    /// Each item comes from its owner, so the owners can be asked alone.
+    func ownersChanged(_ pids: Set<pid_t>) async -> Bool {
+        await MenuBarItemProvider27.ownersChanged(pids)
+    }
+
+    /// The whole bar is read only when the switch can have changed it (``ActivationReadCheck``).
+    func needsReadAfterActivation(appState: AppState) -> Bool {
+        let activeDisplayID = Bridging.getActiveMenuBarDisplayID()
+        let menuFrame = NSScreen.screens
+            .first { $0.displayID == activeDisplayID }
+            .flatMap { appState.applicationMenuFrames.frame(for: $0) }
+        return ActivationReadCheck.needsRead(
+            lastRead: MenuBarItemProvider27.activationSnapshot(),
+            activeDisplayID: activeDisplayID,
+            applicationMenuMaxX: menuFrame.map { Double($0.maxX) }
+        )
     }
 
     /// Owners whose observer registration failed are tried again once their pause is over,

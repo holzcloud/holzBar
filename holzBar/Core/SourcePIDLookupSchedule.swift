@@ -145,6 +145,22 @@ nonisolated struct SourcePIDLookupSchedule {
         start.duration(to: now) >= appBudget
     }
 
+    /// Whether apps that quit void a miss, so its window is looked up again, also while the
+    /// window list stays the same.
+    ///
+    /// A quit leaves no new owner, but the app that quit may have held the window back: an app
+    /// the scan skipped keeps others from it while it was not asked (``SourcePIDClaims``), and
+    /// one with an extras menu bar may have been the second claimant of a contested window. A
+    /// helper that was not skipped and has no bar was neither, so its quit keeps the miss.
+    ///
+    /// - Parameters:
+    ///   - skipped: The apps the scan behind the miss skipped.
+    ///   - quit: The apps that quit.
+    ///   - quitAppHadBar: Whether one of those had an extras menu bar.
+    static func quitVoidsMiss(skipped: [pid_t], quit: Set<pid_t>, quitAppHadBar: Bool) -> Bool {
+        quitAppHadBar || skipped.contains(where: quit.contains)
+    }
+
     /// Whether a window that a finished scan did not find is scanned again: after
     /// ``failedLookupInterval``, or as soon as an app the scan skipped can be asked.
     static func shouldRescan(failedAt: ContinuousClock.Instant, now: ContinuousClock.Instant, skippedAppIsReady: Bool) -> Bool {

@@ -92,6 +92,11 @@ final class MenuBarItemGroups {
             Task { [weak appState] in
                 for await _ in NotificationCenter.default.notifications(named: name, object: popover) {
                     appState?.navigationState.isItemGroupPanelPresented = isShown
+                    // The panel's view goes once it closed. The notification arrives through a
+                    // stream, so a panel opened again meanwhile keeps its view.
+                    if !isShown, !popover.isShown {
+                        popover.contentViewController = nil
+                    }
                 }
             }
         }
@@ -298,6 +303,8 @@ final class MenuBarItemGroups {
             popover.performClose(nil)
             return
         }
+        // The pictures already stored are in place before the view is built.
+        appState.imageCache.showStoredImages(for: MenuBarSection.Name.allCases)
         let view = MenuBarItemGroupPanel(
             group: group,
             imageCache: appState.imageCache,

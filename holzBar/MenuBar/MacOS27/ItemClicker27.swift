@@ -49,16 +49,20 @@ enum ItemClicker27 {
             return
         }
 
+        // Ends once the item was clicked or pressed, not when its menu closes.
+        let openSignpost = Signposts.begin("item.open")
+
         await activateMenuBarIfNeeded(shelfDisplayID: shelfDisplayID, appState: appState)
 
         let concealer = appState.concealer27
         // MenuBarAgent cannot name this application's item, so allowing the application would
         // not bring it back: every concealment is released instead (``UnnameableApps27``).
         if concealer.isConcealing, concealer.isUnnameable(item.sourceApplication) {
-            await clickUnnameable(item: item, mouseButton: mouseButton, appState: appState)
+            await clickUnnameable(item: item, mouseButton: mouseButton, appState: appState, signpost: openSignpost)
             return
         }
         let shown = await concealer.showTemporarily(bundleID: bundleID)
+        Signposts.event("item.applied", shown ? 1 : 0)
         if shown {
             // A shown item is drawn 0.4–0.6 s after the change that allows it lands (measured).
             try? await Task.sleep(for: .milliseconds(600))
@@ -66,23 +70,34 @@ enum ItemClicker27 {
             logger.notice("\(item.logString, privacy: .private(mask: .hash)) was not shown in time, pressing it through Accessibility")
         }
 
-        let ownerPID = item.ownerPID
         // Every window at a menu's level that is on screen before the click, of any height, is
         // no menu the click opened.
         let baseline = Set(menuLevelWindows().map(\.windowID).map(Int.init))
         var drawn: MenuBarItem?
         if shown {
-            drawn = await MenuBarItemProvider27.items().first { $0.windowID == item.windowID && $0.isOnScreen }
+            drawn = await MenuBarItemProvider27.drawnItem(windowID: item.windowID, ownerPID: item.ownerPID)
+                .flatMap { $0.isOnScreen ? $0 : nil }
+            Signposts.event("item.drawn", drawn == nil ? 0 : 1)
         }
+        // The process whose menu is watched: the one the item was read from now, which differs
+        // after a relaunch.
+        let ownerPID = drawn?.ownerPID ?? item.ownerPID
+        // How the item was opened: 1 clicked, 2 pressed, 0 failed.
+        let outcome: Int
         if let drawn {
             postClick(at: CGPoint(x: drawn.bounds.midX, y: drawn.bounds.midY), mouseButton: mouseButton)
+            Signposts.event("item.clicked", 1)
+            outcome = 1
             lastClick = "shown, clicked"
         } else if let element = MenuBarItemProvider27.element(forWindowID: item.windowID) {
             let action = mouseButton == .right ? kAXShowMenuAction : kAXPressAction
             let result = await perform(action, on: element)
             if result == .success {
+                Signposts.event("item.clicked", 2)
+                outcome = 2
                 lastClick = shown ? "not drawn, pressed" : "not shown in time, pressed"
             } else {
+                outcome = 0
                 logger.notice("\(action, privacy: .public) on \(item.logString, privacy: .private(mask: .hash)) returned \(result.rawValue, privacy: .public)")
                 reportFailure("press refused, code \(result.rawValue)")
             }
@@ -90,8 +105,10 @@ enum ItemClicker27 {
             logger.error("\(item.logString, privacy: .private(mask: .hash)) is neither drawn nor reachable through Accessibility")
             reportFailure(shown ? "failed, not drawn and not reachable" : "failed, not shown and not reachable")
             concealer.endTemporaryShow(bundleID: bundleID)
+            Signposts.end(openSignpost, 0)
             return
         }
+        Signposts.end(openSignpost, outcome)
 
         // A click returns at once, and a press blocks only while a menu is open. Keep the
         // application shown until the menu or panel that opened is gone.
@@ -114,23 +131,38 @@ enum ItemClicker27 {
     /// drawn for as short a time as possible. An item not drawn within 3 s of the release is
     /// reported as failed, and it is never clicked twice: a second click would close its menu
     /// or toggle its action.
-    private static func clickUnnameable(item: MenuBarItem, mouseButton: CGMouseButton, appState: AppState) async {
+    private static func clickUnnameable(
+        item: MenuBarItem,
+        mouseButton: CGMouseButton,
+        appState: AppState,
+        signpost: Signposts.Interval
+    ) async {
         let concealer = appState.concealer27
         await ReleaseHold27.withHold(
             begin: { await concealer.holdReleased() },
             end: { concealer.endHoldReleased() },
-            body: { landed in await clickReleased(item: item, mouseButton: mouseButton, landed: landed) }
+            body: { landed in
+                await clickReleased(item: item, mouseButton: mouseButton, landed: landed, signpost: signpost)
+            }
         )
     }
 
-    /// The work inside the hold of ``clickUnnameable(item:mouseButton:appState:)``: waits for the
-    /// item to be drawn, clicks it once and waits for its menu to close.
-    private static func clickReleased(item: MenuBarItem, mouseButton: CGMouseButton, landed: Bool) async {
+    /// The work inside the hold of ``clickUnnameable(item:mouseButton:appState:signpost:)``: waits
+    /// for the item to be drawn, clicks it once and waits for its menu to close. Ends `signpost`
+    /// on every path.
+    private static func clickReleased(
+        item: MenuBarItem,
+        mouseButton: CGMouseButton,
+        landed: Bool,
+        signpost: Signposts.Interval
+    ) async {
         guard landed else {
             logger.notice("The release for \(item.logString, privacy: .private(mask: .hash)) did not land")
             reportFailure("release refused")
+            Signposts.end(signpost, 0)
             return
         }
+        Signposts.event("item.applied", 1)
         // A released item is drawn 0.4–0.6 s after the change lands (measured).
         let landedAt = ContinuousClock.now
         // A cancelled task stops waiting and never clicks; the hold still ends once, in
@@ -138,31 +170,40 @@ enum ItemClicker27 {
         do {
             try await Task.sleep(for: .milliseconds(600))
         } catch {
+            Signposts.end(signpost, 0)
             return
         }
         var drawn: MenuBarItem?
         while true {
-            drawn = await MenuBarItemProvider27.items().first { $0.windowID == item.windowID && $0.isOnScreen }
+            drawn = await MenuBarItemProvider27.drawnItem(windowID: item.windowID, ownerPID: item.ownerPID)
+                .flatMap { $0.isOnScreen ? $0 : nil }
             if drawn != nil || ContinuousClock.now - landedAt >= drawBudget {
                 break
             }
             do {
                 try await Task.sleep(for: .milliseconds(300))
             } catch {
+                Signposts.end(signpost, 0)
                 return
             }
         }
         guard !Task.isCancelled else {
+            Signposts.end(signpost, 0)
             return
         }
         guard let drawn else {
             logger.notice("\(item.logString, privacy: .private(mask: .hash)) was not drawn after the release")
             reportFailure("released, not drawn")
+            Signposts.event("item.drawn", 0)
+            Signposts.end(signpost, 0)
             return
         }
-        let ownerPID = item.ownerPID
+        Signposts.event("item.drawn", 1)
+        let ownerPID = drawn.ownerPID
         let baseline = Set(menuLevelWindows().map(\.windowID).map(Int.init))
         postClick(at: CGPoint(x: drawn.bounds.midX, y: drawn.bounds.midY), mouseButton: mouseButton)
+        Signposts.event("item.clicked", 3)
+        Signposts.end(signpost, 3)
         lastClick = "released, clicked"
         await waitForMenuToClose(ownerPID: ownerPID, baseline: baseline)
     }

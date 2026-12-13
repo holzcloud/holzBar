@@ -65,7 +65,7 @@ struct TidyUpSheet: View {
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
-                .disabled(entries.isEmpty || kept.count == entries.count)
+                .disabled(entries.isEmpty || kept.count == entries.count || !appState.canEditLayout)
             }
         }
         .padding(HolzBarTheme.Spacing.lg)

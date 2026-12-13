@@ -87,6 +87,8 @@ final class LayoutBarContainer: NSView {
         let editor = appState.layoutEditor
         let imageCache = appState.imageCache
         let navigationState = appState.navigationState
+        // The pictures already stored are in place before the item views are built.
+        imageCache.showStoredImages(for: [section])
         setArrangedViews(items: editor.items(in: section))
         layoutArrangedViews()
         observers = [

@@ -30,6 +30,7 @@ sources=(
   AccessoryLowBatteryGate
   AccessoryRefreshPolicy
   AccessoryTracker
+  ActivationReadCheck
   AgentRestartBreaker
   AlertNotificationPlan
   AlertRequestPlan
@@ -104,6 +105,7 @@ sources=(
   InputMonitors
   InputSourceLabel
   InterfaceWindowRule
+  ItemAskRule
   ItemCategory
   ItemChangeCadence
   ItemClassifier
@@ -112,13 +114,16 @@ sources=(
   ItemOrder
   ItemPlaceholder
   ItemRuleMemory
+  ItemScanRoster
   ItemSpacingAvailability
   ItemTimer
+  LaunchReadGate
   LayoutDraft
   LayoutList
   LayoutProfile
   LayoutProfileList
   LayoutSnapshot
+  LeadingRun
   LegacyRevealRules
   LiveActivity
   LiveActivityItem
@@ -158,6 +163,7 @@ sources=(
   OverflowAutoMove
   OwnArrangedItem
   OwnBundle
+  OwnerReadCheck
   PauseState
   PermissionListing
   PinnedSystemItems
@@ -193,7 +199,9 @@ sources=(
   ShelfDrop
   ShelfFind
   ShelfFindRanking
+  ShelfOpening
   ShortcutLink
+  SideBySide
   SoftwareDimming
   SystemActivity
   ThresholdEvaluator
@@ -225,6 +233,7 @@ tests=(
   AccessoryLowBatteryGateTests
   AccessoryRefreshPolicyTests
   AccessoryTrackerTests
+  ActivationReadCheckTests
   AgentRestartBreakerTests
   AlertNotificationPlanTests
   AlertRequestPlanTests
@@ -297,6 +306,7 @@ tests=(
   InputMonitorsTests
   InputSourceLabelTests
   InterfaceWindowRuleTests
+  ItemAskRuleTests
   ItemCategoryTests
   ItemChangeCadenceTests
   ItemClassifierTests
@@ -304,13 +314,16 @@ tests=(
   ItemOrderTests
   ItemPlaceholderTests
   ItemRuleMemoryTests
+  ItemScanRosterTests
   ItemSpacingAvailabilityTests
   ItemTimerTests
+  LaunchReadGateTests
   LayoutDraftTests
   LayoutListTests
   LayoutProfileListTests
   LayoutProfileTests
   LayoutSnapshotTests
+  LeadingRunTests
   LegacyRevealRulesTests
   LiveActivityItemTests
   LossyJSONListTests
@@ -347,6 +360,7 @@ tests=(
   OverflowAutoMoveTests
   OwnArrangedItemTests
   OwnBundleTests
+  OwnerReadCheckTests
   PauseStateTests
   PermissionListingTests
   PinnedSystemItemsTests
@@ -381,7 +395,9 @@ tests=(
   ShelfContentsTests
   ShelfDropTests
   ShelfFindTests
+  ShelfOpeningTests
   ShortcutLinkTests
+  SideBySideTests
   SoftwareDimmingTests
   SystemActivityTests
   ThresholdEvaluatorTests

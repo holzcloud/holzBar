@@ -66,9 +66,8 @@ jobs:
             CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= \
             CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO > build.log 2>&1
           STATUS=$?
-          # The Release build compiles arm64 and x86_64, so every warning
-          # appears twice in build.log; list each one once, relative to the
-          # repository. Warnings never fail the build.
+          # List each warning once, relative to the repository. Warnings
+          # never fail the build.
           grep "warning:" build.log | sed "s|$GITHUB_WORKSPACE/||g" | sort -u > warnings.txt
           echo "==> $(wc -l < warnings.txt | tr -d ' ') compiler warnings"
           cat warnings.txt
@@ -112,6 +111,18 @@ jobs:
       # or a missing hardened runtime) must each pass or fail as the check says.
       - name: Test the signature check
         run: Scripts/test-check-signature.sh
+
+      # The app is as small as a release ships it: built for Apple silicon only, stripped, with
+      # UTF-8 string tables and a helper without headers, and Apple's perl still loads that
+      # helper. A lost build setting fails here, not in a release.
+      - name: Check the shipped form
+        run: Scripts/check-shipped-form.sh --load-helper build/Build/Products/Release/holzBar.app
+
+      # A crash report of the stripped app can be read only with the dSYMs of the same build. A
+      # release publishes them; here the archive is made and thrown away, so a missing dSYM or
+      # one that does not match its binary fails before any tag.
+      - name: Package the debug symbols
+        run: Scripts/package-dsyms.sh build/Build/Products/Release "$RUNNER_TEMP/holzBar-dSYMs.zip"
 
       # The app's identity: a changed bundle identifier would lose every
       # user's settings and permissions, and the URL scheme is how Shortcuts, Raycast and

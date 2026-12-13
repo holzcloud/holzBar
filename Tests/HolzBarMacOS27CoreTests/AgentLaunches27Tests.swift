@@ -197,6 +197,41 @@ struct AgentLaunches27Tests {
         #expect(!helperQuit.updatesConcealment)
     }
 
+    @Test("No process may own an item")
+    func noProcessMayOwnAnItem() {
+        #expect(!AgentLaunches27.anyMayOwnItem([]))
+    }
+
+    @Test("Framework and XPC helpers alone may not own an item")
+    func helpersAloneMayNotOwnAnItem() {
+        #expect(!AgentLaunches27.anyMayOwnItem([
+            (webKitGPU.bundlePath, webKitGPU.policy),
+            (slackHelper.bundlePath, slackHelper.policy),
+        ]))
+    }
+
+    @Test("A regular app among helpers may own an item")
+    func regularAppAmongHelpersMayOwnAnItem() {
+        #expect(AgentLaunches27.anyMayOwnItem([
+            (webKitGPU.bundlePath, webKitGPU.policy),
+            (finder.bundlePath, finder.policy),
+            (slackHelper.bundlePath, slackHelper.policy),
+        ]))
+    }
+
+    @Test("An accessory app at the top of Applications may own an item")
+    func topLevelAccessoryAppMayOwnAnItem() {
+        #expect(AgentLaunches27.anyMayOwnItem([
+            (slackHelper.bundlePath, slackHelper.policy),
+            (rectangle.bundlePath, rectangle.policy),
+        ]))
+    }
+
+    @Test("A process without a bundle may own an item")
+    func processWithoutBundleMayOwnAnItem() {
+        #expect(AgentLaunches27.anyMayOwnItem([(webKitGPU.bundlePath, webKitGPU.policy), (nil, .prohibited)]))
+    }
+
     @Test("The snapshot is the set of running identifiers")
     func snapshotIsTheRunningSet() {
         let reaction = AgentLaunches27.reaction(

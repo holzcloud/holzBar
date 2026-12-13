@@ -64,7 +64,7 @@ struct LayoutDraftSection: View {
                 editor.apply()
             }
             .buttonStyle(.borderedProminent)
-            .disabled(editor.isApplying)
+            .disabled(editor.isApplying || !appState.canEditLayout)
         }
     }
 }

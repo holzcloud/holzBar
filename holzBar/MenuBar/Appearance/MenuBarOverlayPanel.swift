@@ -143,17 +143,11 @@ final class MenuBarOverlayPanel: NSPanel {
     /// Updates the wallpaper 0.1 s after the appearance stops changing.
     private let themeDebouncer = Debouncer(delay: .milliseconds(100))
 
-    /// Reads the application menu frame again 0.05 s after a click settles.
-    private let applicationMenuDebouncer = Debouncer(delay: .milliseconds(50))
-
     /// Tasks that observe notifications and the wallpaper fallback.
     private var observerTasks = [Task<Void, Never>]()
 
     /// Key-value observers of the workspace and the panel.
     private var keyValueObservations = [NSKeyValueObservation]()
-
-    /// The mouse-up monitor for clicks into another space.
-    private var mouseUpMonitor: EventMonitor?
 
     /// Observes whether the system hides the menu bar.
     private var menuBarHiddenObserver: ObservationLoop?
@@ -169,9 +163,6 @@ final class MenuBarOverlayPanel: NSPanel {
 
     /// Observes the shape, which decides whether the wallpaper is needed.
     private var shapeKindObserver: ObservationLoop?
-
-    /// Notices a new wallpaper without a timer.
-    private let desktopPictureWatcher = DesktopPictureWatcher()
 
     /// The read of the desktop picture under the bar that is under way.
     private var wallpaperTask: Task<Void, Never>?
@@ -197,6 +188,14 @@ final class MenuBarOverlayPanel: NSPanel {
                         try await Task.sleep(for: .seconds(30), tolerance: .seconds(5))
                     } catch {
                         return
+                    }
+                    // The settle after a pause and the space change after stepping aside capture again.
+                    guard
+                        let appState = self?.appState,
+                        !appState.systemActivityMonitor.isPaused,
+                        !Self.stepsAside(appState)
+                    else {
+                        continue
                     }
                     self?.insertUpdateFlag(.desktopWallpaper)
                 }
@@ -289,7 +288,8 @@ final class MenuBarOverlayPanel: NSPanel {
             }
         }
 
-        // Special cases for when the user drags an app onto or clicks into another space.
+        // Special case for when the user drags an app onto another space. Clicks are watched
+        // once for all panels, by `MenuBarAppearanceManager`.
         keyValueObservations.append(
             observe(\.isOnActiveSpace, options: [.initial, .new]) { [weak self] _, _ in
                 Task { @MainActor in
@@ -297,36 +297,18 @@ final class MenuBarOverlayPanel: NSPanel {
                 }
             }
         )
-        let mouseUpMonitor = EventMonitor.passive(for: .leftMouseUp, scope: .universal) { [weak self] _ in
-            guard let self, isOnActiveSpace else {
-                return
-            }
-            scheduleApplicationMenuFrameRefresh()
-        }
-        mouseUpMonitor.start()
-        self.mouseUpMonitor = mouseUpMonitor
 
-        // Update the desktop wallpaper when the space or the screens change, on the
-        // distributed notification "com.apple.desktop" (posted for some wallpaper changes)
-        // and when the wallpaper store's index changes (`DesktopPictureWatcher`). Only the
-        // capture fallback for a moving wallpaper before macOS 27 needs a slow, tolerant
-        // timer (`captureFallbackTask`). The application menu frame needs no timer:
-        // `ApplicationMenuFrames` follows it.
+        // Update the desktop wallpaper when the space or the screens change. A new wallpaper
+        // is watched for once for all panels, by `MenuBarAppearanceManager`, which calls
+        // `desktopPictureDidChange()`. Only the capture fallback for a moving wallpaper
+        // before macOS 27 needs a slow, tolerant timer (`captureFallbackTask`). The
+        // application menu frame needs no timer: `ApplicationMenuFrames` follows it.
         observeNotifications(named: NSWorkspace.activeSpaceDidChangeNotification, in: NSWorkspace.shared.notificationCenter) { panel in
             panel.insertUpdateFlag(.desktopWallpaper)
         }
         observeNotifications(named: NSApplication.didChangeScreenParametersNotification, in: NotificationCenter.default) { panel in
             panel.insertUpdateFlag(.desktopWallpaper)
         }
-        observeNotifications(named: Notification.Name("com.apple.desktop"), in: DistributedNotificationCenter.default()) { panel in
-            DesktopPicture.invalidate()
-            panel.insertUpdateFlag(.desktopWallpaper)
-        }
-        desktopPictureWatcher.onChange = { [weak self] in
-            DesktopPicture.invalidate()
-            self?.insertUpdateFlag(.desktopWallpaper)
-        }
-        desktopPictureWatcher.start()
         if let appearanceManager = appState?.appearanceManager {
             // Only a shape draws the wallpaper, so it is read when one is chosen.
             shapeKindObserver = ObservationLoop.observe {
@@ -403,13 +385,6 @@ final class MenuBarOverlayPanel: NSPanel {
         }
     }
 
-    /// Reads the application menu frame again once a click settles, off the main thread.
-    private func scheduleApplicationMenuFrameRefresh() {
-        applicationMenuDebouncer.schedule { [weak self] in
-            self?.appState?.applicationMenuFrames.refresh(reason: "click", settling: false)
-        }
-    }
-
     /// Inserts the given update flag into the panel's current list of update flags.
     private func insertUpdateFlag(_ flag: UpdateFlag) {
         updateFlags.insert(flag)
@@ -449,6 +424,11 @@ final class MenuBarOverlayPanel: NSPanel {
         contentView?.needsDisplay = true
     }
 
+    /// Reads the wallpaper and its palette again, after it changed.
+    func desktopPictureDidChange() {
+        insertUpdateFlag(.desktopWallpaper)
+    }
+
     /// Stores the frame of the menu bar's application menu.
     private func updateApplicationMenuFrame(for screen: NSScreen) {
         guard
@@ -469,7 +449,7 @@ final class MenuBarOverlayPanel: NSPanel {
     ///
     /// The picture is read from its file (`DesktopPicture`), with no capture and no Screen
     /// Recording. Only a moving wallpaper has no file: before macOS 27 it is captured when
-    /// Screen Recording is already granted; on macOS 27 nothing is captured (a capture lights
+    /// Screen Recording is already granted and the Mac is in use; on macOS 27 nothing is captured (a capture lights
     /// the recording indicator) and the shape stands on the flat colour of the bar.
     private func updateDesktopWallpaper(for display: CGDirectDisplayID, with windows: [WindowInfo]) {
         guard
@@ -477,6 +457,9 @@ final class MenuBarOverlayPanel: NSPanel {
             appState.appearanceManager.configuration.shapeKind != .noShape,
             let menuBarWindow = WindowInfo.menuBarWindow(from: windows, for: display)
         else {
+            // A read still under way must not hand a panel without a shape its strip.
+            wallpaperTask?.cancel()
+            wallpaperTask = nil
             usesCaptureFallback = false
             if desktopWallpaper != nil {
                 desktopWallpaper = nil
@@ -516,6 +499,12 @@ final class MenuBarOverlayPanel: NSPanel {
                 return
             }
             usesCaptureFallback = true
+            // Every update comes here, from an event as well as from the loop. Nothing is
+            // captured while the screen is locked, the Mac sleeps or the session is away: the
+            // picture stays, and the panels are drawn again once the bar has settled.
+            guard !appState.systemActivityMonitor.isPaused else {
+                return
+            }
             let wallpaper = ScreenCapture.captureWindow(with: wallpaperWindow.windowID, screenBounds: menuBarBounds)
             if desktopWallpaper?.dataProvider?.data != wallpaper?.dataProvider?.data {
                 desktopWallpaper = wallpaper
@@ -524,12 +513,15 @@ final class MenuBarOverlayPanel: NSPanel {
     }
 
     /// Reads the palette of the wallpaper under the menu bar, while a tint follows it.
-    private func updateWallpaperColors(for screen: NSScreen) {
+    ///
+    /// It takes the height of the menu bar from the same window as the wallpaper does, so
+    /// both ask for the same strip and share one decode.
+    private func updateWallpaperColors(for screen: NSScreen, with windows: [WindowInfo]) {
         paletteTask?.cancel()
         guard
             let appState,
             appState.appearanceManager.configuration.usesWallpaperTint,
-            let height = screen.getMenuBarHeight()
+            let height = WindowInfo.menuBarWindow(from: windows, for: screen.displayID)?.bounds.height
         else {
             if wallpaperColors != nil {
                 wallpaperColors = nil
@@ -573,7 +565,7 @@ final class MenuBarOverlayPanel: NSPanel {
         }
         if flags.contains(.desktopWallpaper) {
             updateDesktopWallpaper(for: screen.displayID, with: windows)
-            updateWallpaperColors(for: screen)
+            updateWallpaperColors(for: screen, with: windows)
         }
     }
 

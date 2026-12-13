@@ -129,6 +129,17 @@ nonisolated enum AgentLaunches27 {
         return itemOwnerFolders.contains { inside.hasPrefix($0) }
     }
 
+    /// Whether one of the given processes may own a menu bar item
+    /// (``mayOwnItem(bundlePath:policy:)``).
+    ///
+    /// A process without a bundle counts: nothing tells it apart from an app that owns an item,
+    /// as in the item manager's launch rule.
+    static func anyMayOwnItem(_ instances: [(bundlePath: String?, policy: Policy)]) -> Bool {
+        instances.contains { instance in
+            instance.bundlePath == nil || mayOwnItem(bundlePath: instance.bundlePath, policy: instance.policy)
+        }
+    }
+
     /// How the concealer answers a change of the running applications.
     ///
     /// An added application counts when holzBar knows it or it may own an item

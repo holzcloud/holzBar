@@ -107,6 +107,20 @@ struct SourcePIDLookupScheduleTests {
         #expect(SourcePIDLookupSchedule.shouldRescan(failedAt: start, now: start + .seconds(1), skippedAppIsReady: true))
     }
 
+    @Test("A quit voids a miss when the app was skipped by its scan or had a menu bar item")
+    func quitVoidsMiss() {
+        func voids(skipped: [pid_t], quit: Set<pid_t>, hadBar: Bool = false) -> Bool {
+            SourcePIDLookupSchedule.quitVoidsMiss(skipped: skipped, quit: quit, quitAppHadBar: hadBar)
+        }
+        // The hung app that the scan skipped was forced to quit.
+        #expect(voids(skipped: [app, 300], quit: [app]))
+        // An app with a bar may have been the second claimant of a contested window.
+        #expect(voids(skipped: [], quit: [app], hadBar: true))
+        // A helper that quits, skipped by no scan and without a bar, keeps the miss.
+        #expect(!voids(skipped: [300], quit: [app]))
+        #expect(!voids(skipped: [], quit: [app]))
+    }
+
     @Test("An app that has not reported finishing launching 10 s after its process started never will")
     func neverFinishesLaunching() {
         #expect(!SourcePIDLookupSchedule.neverFinishesLaunching(isFinishedLaunching: false, runningFor: .zero))
