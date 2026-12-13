@@ -23,6 +23,7 @@ cask "holzbar" do
     "holzbar@beta",
     "jordanbaird-ice",
   ]
+  depends_on arch: :arm64 if version != "2.0.0"
   depends_on macos: :sonoma
 
   app "holzBar.app"
