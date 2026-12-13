@@ -27,6 +27,17 @@ import Foundation
 nonisolated enum WhatsNewHistory {
     /// The releases, newest first.
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "2.0.1",
+            new: [],
+            improved: [
+                WhatsNewItem(
+                    symbol: "cpu",
+                    title: "Apple silicon",
+                    detail: "holzBar needs a Mac with Apple silicon; Intel Macs keep 2.0.0."
+                ),
+            ],
+            fixed: []
+        ),
         WhatsNewRelease(version: "2.0.0",
             new: [
                 WhatsNewItem(
