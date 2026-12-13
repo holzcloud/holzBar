@@ -4,8 +4,8 @@
 # The beta channel: the newest alpha, beta or plain release. Updated by
 # .github/workflows/release.yml for every release.
 cask "holzbar@beta" do
-  version "2.0.0"
-  sha256 "62b389bff75144ba22d1549da44bc4402e98a1edc5e9097a837c36df3375f028"
+  version "2.0.1-beta1"
+  sha256 "d071ecfd0f918bdbf0ef73b3c3abc3c2f03bf0b06cff2df092feeff4c43d9e15"
 
   url "https://github.com/holzcloud/holzBar/releases/download/v#{version}/holzBar-#{version}.zip"
   name "holzBar"
