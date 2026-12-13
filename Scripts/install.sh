@@ -21,6 +21,20 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEST="${DEST:-$HOME/Applications}"
 
+# The Release build is arm64 only, so holzBar needs a Mac with Apple silicon: an Intel Mac is
+# refused before anything is built. A shell that runs under Rosetta on Apple silicon reads 1 too.
+if [ "$(sysctl -n hw.optional.arm64 2> /dev/null)" != 1 ]; then
+    echo "error: holzBar needs a Mac with Apple silicon; on an Intel Mac, 2.0.0 is the last version." >&2
+    exit 1
+fi
+
+# The no-network and private-API checks of CI's no-network job, run on the sources this script
+# builds: a build from source stops before it is built when it would reach the network or use an
+# unlisted private interface. Python 3 comes with Xcode, which the build needs anyway.
+echo "==> Checking the sources"
+python3 -I "$ROOT/.github/scripts/privacy-check.py" network
+python3 -I "$ROOT/.github/scripts/privacy-check.py" private
+
 # Builds into a new private folder (mktemp -d creates it with mode 0700, in the per-user
 # TMPDIR), removed when the script ends. A fixed path in /tmp let another account on the
 # Mac create it first and swap the app between the build and the install. Set DERIVED to
@@ -39,8 +53,9 @@ echo "==> Building"
 # signature, library validation refuses any embedded framework that carries a team of its
 # own ("mapping process and mapped file (non-platform) have different Team IDs", reported on
 # jordanbaird/Ice#1006 by @Theralley), and `codesign --verify` would not notice. holzBar
-# embeds no framework and links no package, and the system framework it opens at runtime is
-# a platform binary, so everything it needs loads.
+# embeds only its own helper framework, NowPlayingRemote.framework, built and signed by this
+# same build and loaded by Apple's perl, not by holzBar; it links no package, and the system
+# framework it opens at runtime is a platform binary, so everything it needs loads.
 #
 # CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO keeps Xcode from adding get-task-allow, which would
 # let any process of yours attach a debugger to holzBar and use its permissions (as in CI).
@@ -58,6 +73,9 @@ echo "==> Verifying the signature before installing"
 # The whole point: never install something that will not launch. The check also fails on
 # any entitlement but the Calendar one, or a missing hardened runtime.
 "$ROOT/Scripts/check-signature.sh" "$APP"
+# The same form as CI checks. That Apple's perl loads the helper is checked in CI and in the
+# release, not here: the Now Playing bridge of the app is the only place holzBar starts perl.
+"$ROOT/Scripts/check-shipped-form.sh" "$APP"
 codesign -dv "$APP" 2>&1 | grep -E 'Identifier=|TeamIdentifier=|^CodeDirectory' | sed 's/^/    /'
 
 echo "==> Installing to $DEST"
