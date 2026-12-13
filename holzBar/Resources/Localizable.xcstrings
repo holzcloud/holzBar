@@ -199245,6 +199245,1553 @@
           }
         }
       }
+    },
+    "Less work when idle" : {
+      "comment" : "What's New 2.0.1: title. holzBar uses less CPU and energy while nothing happens.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méně práce v nečinnosti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger Arbeit im Leerlauf"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos trabajo en reposo"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins de travail au repos"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kevesebb munka tétlenségben"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lebih sedikit kerja saat diam"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno lavoro a riposo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アイドル時の処理を削減"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "대기 중 작업 감소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minder werk in rust"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej pracy w bezczynności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos trabalho em repouso"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main lavur en il ruaus"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше работы в простое"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindre arbete i viloläge"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boştayken daha az iş"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менше роботи під час простою"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "闲置时工作更少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閒置時工作更少"
+          }
+        }
+      }
+    },
+    "holzBar reads the menu bar less often, watches drags and scrolling only where they matter and takes no wallpaper pictures while the Mac is not in use." : {
+      "comment" : "What's New 2.0.1: improvement",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar čte řádek nabídek méně často, sleduje přetahování a rolování jen tam, kde na tom záleží, a nesnímá tapetu, když se Mac nepoužívá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar liest die Menüleiste seltener, beobachtet Ziehen und Scrollen nur dort, wo es darauf ankommt, und nimmt das Hintergrundbild nicht auf, während der Mac nicht benutzt wird."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar lee la barra de menús con menos frecuencia, vigila el arrastre y el desplazamiento solo donde importa y no captura el fondo de pantalla mientras el Mac no se usa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar lit la barre des menus moins souvent, surveille les glissements et le défilement seulement là où cela compte et ne capture pas le fond d’écran tant que le Mac n’est pas utilisé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar ritkábban olvassa a menüsort, a húzást és a görgetést csak ott figyeli, ahol számít, és nem készít képet a háttérképről, amíg a Mac nincs használatban."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar lebih jarang membaca bar menu, memantau seretan dan gulir hanya di tempat yang berarti, dan tidak mengambil gambar wallpaper saat Mac tidak dipakai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar legge la barra dei menu meno spesso, controlla trascinamenti e scorrimento solo dove contano e non cattura lo sfondo mentre il Mac non è in uso."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar はメニューバーの読み取りを減らし、ドラッグとスクロールは必要な場所でだけ監視し、Mac を使っていない間は壁紙を撮影しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 메뉴 막대를 덜 자주 읽고, 드래그와 스크롤은 필요한 곳에서만 살피며, Mac을 사용하지 않는 동안에는 배경화면을 캡처하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar leest de menubalk minder vaak, let alleen op slepen en scrollen waar dat ertoe doet en legt de achtergrond niet vast zolang de Mac niet in gebruik is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar rzadziej odczytuje pasek menu, śledzi przeciąganie i przewijanie tylko tam, gdzie ma to znaczenie, i nie przechwytuje tapety, gdy Mac nie jest używany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar lê a barra de menus com menos frequência, observa o arrasto e a rolagem só onde importa e não captura a imagem de fundo enquanto o Mac não está em uso."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar legia il trav da menu pli darar, observa il trair ed il scrollar mo là nua che quai quinta e na fa nagins maletgs dal fund davos entant ch’il Mac na vegn betg duvrà."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar реже читает строку меню, следит за перетаскиванием и прокруткой только там, где это важно, и не снимает обои, пока Mac не используется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar läser menyraden mer sällan, bevakar dragningar och rullning bara där det spelar roll och fångar inte skrivbordsbilden medan Macen inte används."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar menü çubuğunu daha seyrek okur, sürükleme ve kaydırmayı yalnızca önemli olduğu yerde izler ve Mac kullanılmazken duvar kâğıdının görüntüsünü almaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar рідше читає смугу меню, стежить за перетягуванням і прокручуванням лише там, де це важливо, і не знімає шпалери, поки Mac не використовується."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 读取菜单栏的次数更少，仅在需要处关注拖移和滚动，并且在 Mac 未被使用时不截取墙纸。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 讀取選單列的次數更少，只在需要之處注意拖移和捲動，且在 Mac 未使用時不擷取背景圖片。"
+          }
+        }
+      }
+    },
+    "Faster panels" : {
+      "comment" : "What's New 2.0.1: title. The Shelf, search and other panels open faster.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlejší panely"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellere Fenster"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paneles más rápidos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panneaux plus rapides"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyorsabb panelek"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panel lebih cepat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pannelli più rapidi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パネルの表示を高速化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 빠른 패널"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snellere panelen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybsze panele"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painéis mais rápidos"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panels pli sperts"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Панели открываются быстрее"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbare paneler"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha hızlı paneller"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидші панелі"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面板更快"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "面板更快"
+          }
+        }
+      }
+    },
+    "The holzBar Shelf, search, group panels and Layout open with the pictures holzBar already has, and the Notch hub no longer waits for volume, brightness or devices." : {
+      "comment" : "What's New 2.0.1: improvement",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, hledání, panely skupin a uspořádání se otevírají s obrázky, které holzBar už má, a centrum u výřezu už nečeká na hlasitost, jas ani zařízení."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die holzBar Shelf, die Suche, die Gruppenfenster und die Anordnung öffnen sich mit den Bildern, die holzBar bereits hat, und der Notch-Hub wartet nicht mehr auf Lautstärke, Helligkeit oder Geräte."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La holzBar Shelf, la búsqueda, los paneles de grupo y la disposición se abren con las imágenes que holzBar ya tiene, y el centro del notch ya no espera al volumen, el brillo ni los dispositivos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La holzBar Shelf, la recherche, les panneaux de groupe et la disposition s’ouvrent avec les images que holzBar a déjà, et le hub de l’encoche n’attend plus le volume, la luminosité ni les appareils."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar Shelf, a keresés, a csoportpanelek és az elrendezés a holzBarnál már meglévő képekkel nyílnak meg, és a Notch-központ nem vár többé a hangerőre, a fényerőre vagy az eszközökre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, pencarian, panel grup, dan tata letak terbuka dengan gambar yang sudah dimiliki holzBar, dan Pusat Notch tidak lagi menunggu volume, kecerahan, atau perangkat."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La holzBar Shelf, la ricerca, i pannelli dei gruppi e la disposizione si aprono con le immagini che holzBar ha già, e l’hub del notch non aspetta più volume, luminosità o dispositivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf、検索、グループパネル、レイアウトは holzBar がすでに持っている画像で開き、ノッチハブは音量、明るさ、デバイスを待たなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, 검색, 그룹 패널, 레이아웃이 holzBar에 이미 있는 이미지로 열리고, 노치 허브는 더 이상 음량, 밝기, 기기를 기다리지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De holzBar Shelf, zoeken, groepspanelen en de indeling openen met de afbeeldingen die holzBar al heeft, en de notch-hub wacht niet meer op volume, helderheid of apparaten."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, wyszukiwanie, panele grup i układ otwierają się z obrazami, które holzBar już ma, a centrum notcha nie czeka już na głośność, jasność ani urządzenia."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar Shelf, a busca, os painéis de grupo e o layout abrem com as imagens que o holzBar já tem, e o hub do notch não espera mais por volume, brilho ou dispositivos."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La holzBar Shelf, la tschertga, ils panels da gruppas e la disposiziun s’avran cun ils maletgs che holzBar ha gia, e l’hub da la notch na spetga betg pli sin il volumen, la clerezza u ils apparats."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, поиск, панели групп и раскладка открываются с изображениями, которые уже есть у holzBar, а центр у выреза больше не ждёт громкость, яркость и устройства."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, sökningen, gruppanelerna och layouten öppnas med de bilder holzBar redan har, och notchcentrumet väntar inte längre på volym, ljusstyrka eller enheter."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, arama, grup panelleri ve düzen, holzBar’da zaten bulunan görüntülerle açılır; Notch Merkezi artık ses, parlaklık veya aygıtları beklemez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf, пошук, панелі груп і розкладка відкриваються з зображеннями, які holzBar уже має, а центр біля вирізу більше не чекає на гучність, яскравість чи пристрої."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf、搜索、分组面板和布局会用 holzBar 已有的图像打开，刘海中心也不再等待音量、亮度或设备。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar Shelf、搜尋、群組面板和佈局會以 holzBar 已有的影像開啟，瀏海中心也不再等待音量、亮度或裝置。"
+          }
+        }
+      }
+    },
+    "Faster launch" : {
+      "comment" : "What's New 2.0.1: title. holzBar is ready sooner after it starts.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rychlejší spuštění"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schnellerer Start"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arranque más rápido"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancement plus rapide"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gyorsabb indulás"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Peluncuran lebih cepat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avvio più rapido"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起動を高速化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 빠른 실행"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sneller starten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szybsze uruchamianie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inicialização mais rápida"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start pli spert"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Более быстрый запуск"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Snabbare start"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha hızlı açılış"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидший запуск"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启动更快"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "啟動更快"
+          }
+        }
+      }
+    },
+    "The Notch hub, alerts and automation start before the first menu bar read, and on macOS 15 and later windows are built only when you open them." : {
+      "comment" : "What's New 2.0.1: improvement",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrum u výřezu, upozornění a automatizace se spouštějí před prvním čtením řádku nabídek a od macOS 15 se okna vytvářejí až při otevření."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Notch-Hub, die Hinweise und die Automatisierung starten vor dem ersten Lesen der Menüleiste, und ab macOS 15 werden Fenster erst beim Öffnen aufgebaut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El centro del notch, los avisos y la automatización arrancan antes de la primera lectura de la barra de menús, y en macOS 15 y posteriores las ventanas solo se crean al abrirlas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le hub de l’encoche, les alertes et l’automatisation démarrent avant la première lecture de la barre des menus, et à partir de macOS 15 les fenêtres ne sont construites qu’à leur ouverture."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Notch-központ, a riasztások és az automatizálás a menüsor első olvasása előtt indul, a macOS 15-től pedig az ablakok csak megnyitáskor jönnek létre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pusat Notch, peringatan, dan otomatisasi mulai sebelum bar menu pertama kali dibaca, dan di macOS 15 atau lebih baru jendela baru dibuat saat Anda membukanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’hub del notch, gli avvisi e l’automazione partono prima della prima lettura della barra dei menu, e da macOS 15 le finestre vengono create solo quando le apri."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノッチハブ、通知、オートメーションは最初のメニューバー読み取りより前に始まり、macOS 15 以降ではウインドウは開くときに初めて作られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노치 허브, 알림, 자동화가 메뉴 막대를 처음 읽기 전에 시작되며, macOS 15 이상에서는 윈도우를 열 때에만 만듭니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De notch-hub, meldingen en automatisering starten vóór de eerste keer dat de menubalk wordt gelezen, en vanaf macOS 15 worden vensters pas gemaakt wanneer je ze opent."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrum notcha, alerty i automatyzacja uruchamiają się przed pierwszym odczytem paska menu, a od macOS 15 okna powstają dopiero po ich otwarciu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O hub do notch, os avisos e a automação começam antes da primeira leitura da barra de menus, e no macOS 15 e posteriores as janelas só são criadas quando você as abre."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’hub da la notch, ils avertiments e l’automatisaziun cumenzan avant l’emprima lectura dal trav da menu, e davent da macOS 15 vegnan las fanestras construidas pir cur che ti las avras."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Центр у выреза, оповещения и автоматизация запускаются до первого чтения строки меню, а в macOS 15 и новее окна создаются только при открытии."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notchcentrumet, varningarna och automationen startar före den första läsningen av menyraden, och från macOS 15 byggs fönster först när du öppnar dem."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch Merkezi, uyarılar ve otomasyon, menü çubuğu ilk kez okunmadan önce başlar; macOS 15 ve sonrasında pencereler yalnızca açıldıklarında oluşturulur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Центр біля вирізу, сповіщення й автоматизація запускаються до першого читання смуги меню, а в macOS 15 і новіших вікна створюються лише під час відкриття."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刘海中心、提醒和自动化会在首次读取菜单栏之前启动；在 macOS 15 及更高版本上，窗口仅在打开时才创建。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏海中心、提醒和自動化會在第一次讀取選單列之前啟動；在 macOS 15 及以上版本，視窗只在打開時才建立。"
+          }
+        }
+      }
+    },
+    "Less memory" : {
+      "comment" : "What's New 2.0.1: title. holzBar uses less memory.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Méně paměti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weniger Arbeitsspeicher"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos memoria"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moins de mémoire"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kevesebb memória"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memori lebih hemat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Meno memoria"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メモリ使用量を削減"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메모리 사용 감소"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minder geheugen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniej pamięci"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menos memória"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Main memoria"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Меньше памяти"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindre minne"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha az bellek"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менше пам’яті"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "占用内存更少"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用的記憶體更少"
+          }
+        }
+      }
+    },
+    "holzBar keeps the wallpaper and a custom icon no larger than needed, and releases closed panels and pictures it no longer uses." : {
+      "comment" : "What's New 2.0.1: improvement",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar uchovává tapetu a vlastní ikonu jen v potřebné velikosti a uvolňuje zavřené panely a obrázky, které už nepoužívá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar hält das Hintergrundbild und ein eigenes Symbol nur so groß wie nötig und gibt geschlossene Fenster und nicht mehr benutzte Bilder frei."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar guarda el fondo de pantalla y un icono personalizado sin superar el tamaño necesario, y libera los paneles cerrados y las imágenes que ya no usa."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar ne garde le fond d’écran et une icône personnalisée qu’à la taille nécessaire, et libère les panneaux fermés et les images qui ne servent plus."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar a háttérképet és az egyéni ikont legfeljebb a szükséges méretben tartja meg, és felszabadítja a bezárt paneleket és a már nem használt képeket."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar menyimpan wallpaper dan ikon khusus tidak lebih besar daripada yang diperlukan, serta melepaskan panel yang ditutup dan gambar yang tidak lagi dipakai."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar tiene lo sfondo e un’icona personalizzata non più grandi del necessario e libera i pannelli chiusi e le immagini che non usa più."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar は壁紙とカスタムアイコンを必要な大きさまでにとどめ、閉じたパネルと使わなくなった画像を解放します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar는 배경화면과 사용자 아이콘을 필요한 크기까지만 보관하고, 닫힌 패널과 더 이상 쓰지 않는 이미지를 해제합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar bewaart de achtergrond en een eigen symbool niet groter dan nodig en geeft gesloten panelen en ongebruikte afbeeldingen vrij."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar przechowuje tapetę i własną ikonę w rozmiarze nie większym niż potrzebny oraz zwalnia zamknięte panele i nieużywane już obrazy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar mantém a imagem de fundo e um ícone personalizado sem passar do tamanho necessário e libera painéis fechados e imagens que não usa mais."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar tegna il fund davos ed ina atgna icona be uschè gronds sco necessari, e libra panels serrads e maletgs ch’el na dovra betg pli."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar хранит обои и свой значок не крупнее, чем нужно, и освобождает закрытые панели и ненужные изображения."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar behåller skrivbordsbilden och en egen symbol inte större än nödvändigt och frigör stängda paneler och bilder som inte längre används."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar duvar kâğıdını ve özel simgeyi gerektiğinden büyük tutmaz; kapatılan panelleri ve artık kullanmadığı görüntüleri bellekten bırakır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar зберігає шпалери та власну іконку не більшими, ніж потрібно, і звільняє закриті панелі та зображення, які вже не використовує."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 保存的墙纸和自定义图标不超过所需大小，并释放已关闭的面板和不再使用的图像。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 保留的背景圖片和自訂圖像不會超過所需大小，並釋放已關閉的面板和不再使用的影像。"
+          }
+        }
+      }
+    },
+    "Smaller app" : {
+      "comment" : "What's New 2.0.1: title. The app and its download take less disk space.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menší aplikace"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleinere App"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App más pequeña"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App plus petite"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kisebb alkalmazás"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App lebih kecil"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App più piccola"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリを小型化"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "더 작아진 앱"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kleinere app"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mniejsza aplikacja"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App menor"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App pli pitschna"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение стало меньше"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mindre app"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daha küçük uygulama"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Менша програма"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 更小"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App 更小"
+          }
+        }
+      }
+    },
+    "holzBar takes about a quarter of the space of 2.0.0, and its download is about a third as large." : {
+      "comment" : "What's New 2.0.1: improvement",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar zabírá asi čtvrtinu místa verze 2.0.0 a stahovaný soubor je asi třetinový."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar belegt etwa ein Viertel des Platzes von 2.0.0, und der Download ist etwa ein Drittel so groß."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar ocupa alrededor de una cuarta parte del espacio de la 2.0.0, y su descarga es aproximadamente un tercio de grande."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar occupe environ un quart de l’espace de la version 2.0.0, et son téléchargement est environ trois fois plus petit."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar a 2.0.0 helyigényének körülbelül negyedét foglalja el, a letöltés mérete pedig körülbelül a harmada."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar memakai sekitar seperempat ruang versi 2.0.0, dan unduhannya sekitar sepertiga besarnya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar occupa circa un quarto dello spazio della 2.0.0 e il download è grande circa un terzo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar の容量は 2.0.0 の約 4 分の 1、ダウンロードの大きさは約 3 分の 1 になりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 차지하는 공간은 2.0.0의 약 4분의 1이며, 다운로드 크기는 약 3분의 1입니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar neemt ongeveer een kwart van de ruimte van 2.0.0 in, en de download is ongeveer een derde zo groot."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar zajmuje około jednej czwartej miejsca wersji 2.0.0, a pobierany plik jest mniej więcej trzy razy mniejszy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar ocupa cerca de um quarto do espaço da 2.0.0, e o download tem cerca de um terço do tamanho."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar dovra var in quart dal spazi da 2.0.0, e la telechargiada è var in terz uschè gronda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar занимает около четверти места версии 2.0.0, а загрузка стала примерно втрое меньше."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar tar ungefär en fjärdedel så mycket plats som 2.0.0, och hämtningen är ungefär en tredjedel så stor."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar, 2.0.0’ın yaklaşık dörtte biri kadar yer kaplar; indirme boyutu da yaklaşık üçte biridir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar займає приблизно чверть місця версії 2.0.0, а завантаження приблизно втричі менше."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 占用的空间约为 2.0.0 的四分之一，下载大小约为其三分之一。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 佔用的空間約為 2.0.0 的四分之一，下載大小約為其三分之一。"
+          }
+        }
+      }
+    },
+    "Crash reports" : {
+      "comment" : "What's New 2.0.1: title. Reports macOS writes when an app crashes.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zprávy o pádech"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Absturzberichte"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Informes de fallos"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapports de plantage"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Összeomlási jelentések"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan kerusakan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Resoconti di arresto anomalo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "クラッシュレポート"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "충돌 보고서"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Crashrapporten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raporty o awariach"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relatórios de falhas"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rapports da collaps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отчёты о сбоях"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kraschrapporter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Çökme raporları"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звіти про збої"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "崩溃报告"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當機報告"
+          }
+        }
+      }
+    },
+    "Every release now publishes its debug symbols, so a crash report can be read; the documentation explains how under Read a crash report." : {
+      "comment" : "What's New 2.0.1: improvement. Read a crash report is the heading of a section of the English documentation and stays in English.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Každé vydání nyní zveřejňuje své ladicí symboly, takže zprávu o pádu lze přečíst; jak na to, popisuje dokumentace v části Read a crash report."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jede Version veröffentlicht jetzt ihre Debug-Symbole, damit ein Absturzbericht lesbar ist; wie das geht, steht in der Dokumentation unter Read a crash report."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada versión publica ahora sus símbolos de depuración, para que se pueda leer un informe de fallos; la documentación explica cómo en Read a crash report."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque version publie désormais ses symboles de débogage, pour qu’un rapport de plantage soit lisible ; la documentation explique comment sous Read a crash report."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostantól minden kiadás közzéteszi a hibakeresési szimbólumait, így egy összeomlási jelentés elolvasható; a módját a dokumentáció Read a crash report része írja le."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setiap rilis kini menerbitkan simbol debug-nya sehingga laporan kerusakan dapat dibaca; caranya dijelaskan di dokumentasi pada Read a crash report."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ogni versione ora pubblica i propri simboli di debug, così un resoconto di arresto anomalo si può leggere; la documentazione spiega come in Read a crash report."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべてのリリースでデバッグシンボルを公開するようになり、クラッシュレポートを読み解けます。方法はドキュメントの Read a crash report で説明しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이제 모든 릴리스에서 디버그 심볼을 공개하므로 충돌 보고서를 읽을 수 있습니다. 방법은 문서의 Read a crash report에 설명되어 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elke release publiceert nu zijn debugsymbolen, zodat een crashrapport te lezen is; de documentatie legt onder Read a crash report uit hoe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Każde wydanie publikuje teraz symbole debugowania, dzięki czemu można odczytać raport o awarii; sposób opisuje dokumentacja w sekcji Read a crash report."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cada versão agora publica seus símbolos de depuração, para que um relatório de falhas possa ser lido; a documentação explica como em Read a crash report."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mintga versiun publitgescha ussa ses simbols da debug, uschia ch’ins po leger in rapport da collaps; la documentaziun declera co sut Read a crash report."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Теперь каждый выпуск публикует свои отладочные символы, чтобы отчёт о сбое можно было прочитать; как это сделать, описано в документации в разделе Read a crash report."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Varje utgåva publicerar nu sina felsökningssymboler, så att en kraschrapport går att läsa; dokumentationen förklarar hur under Read a crash report."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Artık her sürüm hata ayıklama simgelerini yayımlıyor, böylece bir çökme raporu okunabiliyor; nasıl yapılacağı belgelerde Read a crash report altında anlatılıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тепер кожен випуск публікує свої символи налагодження, щоб звіт про збій можна було прочитати; як це зробити, пояснює документація в розділі Read a crash report."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "现在每个版本都会发布调试符号，因此崩溃报告可以读懂；方法见文档中的 Read a crash report。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在每個版本都會發佈除錯符號，讓當機報告可以讀懂；方法請見文件中的 Read a crash report。"
+          }
+        }
+      }
+    },
+    "In the Notch hub, a timer preset such as 25 min no longer breaks onto two lines." : {
+      "comment" : "What's New 2.0.1: fix. A timer preset is one of the buttons that start a timer of a fixed length.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V centru u výřezu se předvolba časovače, například 25 min, už nezalamuje na dva řádky."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Notch-Hub bricht eine Timer-Vorgabe wie 25 Min. nicht mehr auf zwei Zeilen um."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el centro del notch, un temporizador predefinido como 25 min ya no se parte en dos líneas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans le hub de l’encoche, une durée prédéfinie comme 25 min ne passe plus sur deux lignes."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Notch-központban az olyan időzítő-előbeállítás, mint a 25 perc, már nem törik két sorba."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Pusat Notch, preset timer seperti 25 mnt tidak lagi terpotong menjadi dua baris."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nell’hub del notch, una durata predefinita come 25 min non va più su due righe."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノッチハブで、25 分などのタイマーのプリセットが 2 行に折り返されなくなりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노치 허브에서 25분 같은 타이머 프리셋이 더 이상 두 줄로 나뉘지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In de notch-hub wordt een vooraf ingestelde timer zoals 25 min niet meer over twee regels verdeeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W centrum notcha gotowe ustawienie minutnika, takie jak 25 min, nie łamie się już na dwa wiersze."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No hub do notch, um temporizador predefinido como 25 min não quebra mais em duas linhas."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En l’hub da la notch na va ina valur predefinida dal temporisader sco 25 min betg pli sin duas lingias."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В центре у выреза кнопка таймера, например 25 мин, больше не переносится на две строки."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I notchcentrumet bryts ett förval för timern, till exempel 25 min, inte längre på två rader."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch Merkezi’nde 25 dk gibi bir zamanlayıcı ön ayarı artık iki satıra bölünmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У центрі біля вирізу заготовка таймера, як-от 25 хв, більше не переноситься на два рядки."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在刘海中心，25 分钟之类的计时器预设不再换成两行。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在瀏海中心，25 分鐘之類的計時器預設不再換成兩行。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

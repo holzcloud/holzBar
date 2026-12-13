@@ -31,12 +31,44 @@ nonisolated enum WhatsNewHistory {
             new: [],
             improved: [
                 WhatsNewItem(
+                    symbol: "leaf",
+                    title: "Less work when idle",
+                    detail: "holzBar reads the menu bar less often, watches drags and scrolling only where they matter and takes no wallpaper pictures while the Mac is not in use."
+                ),
+                WhatsNewItem(
+                    symbol: "bolt",
+                    title: "Faster panels",
+                    detail: "The holzBar Shelf, search, group panels and Layout open with the pictures holzBar already has, and the Notch hub no longer waits for volume, brightness or devices."
+                ),
+                WhatsNewItem(
+                    symbol: "timer",
+                    title: "Faster launch",
+                    detail: "The Notch hub, alerts and automation start before the first menu bar read, and on macOS 15 and later windows are built only when you open them."
+                ),
+                WhatsNewItem(
+                    symbol: "memorychip",
+                    title: "Less memory",
+                    detail: "holzBar keeps the wallpaper and a custom icon no larger than needed, and releases closed panels and pictures it no longer uses."
+                ),
+                WhatsNewItem(
+                    symbol: "shippingbox",
+                    title: "Smaller app",
+                    detail: "holzBar takes about a quarter of the space of 2.0.0, and its download is about a third as large."
+                ),
+                WhatsNewItem(
                     symbol: "cpu",
                     title: "Apple silicon",
                     detail: "holzBar needs a Mac with Apple silicon; Intel Macs keep 2.0.0."
                 ),
+                WhatsNewItem(
+                    symbol: "doc.text.magnifyingglass",
+                    title: "Crash reports",
+                    detail: "Every release now publishes its debug symbols, so a crash report can be read; the documentation explains how under Read a crash report."
+                ),
             ],
-            fixed: []
+            fixed: [
+                WhatsNewFix(text: "In the Notch hub, a timer preset such as 25 min no longer breaks onto two lines."),
+            ]
         ),
         WhatsNewRelease(version: "2.0.0",
             new: [
