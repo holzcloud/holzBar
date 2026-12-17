@@ -4,8 +4,8 @@
 # The stable channel: the newest plain release (no -alpha or -beta suffix). Updated by
 # .github/workflows/release.yml for every plain release.
 cask "holzbar" do
-  version "2.0.0"
-  sha256 "62b389bff75144ba22d1549da44bc4402e98a1edc5e9097a837c36df3375f028"
+  version "2.0.1"
+  sha256 "a8388d941078ae4840f5d193b3cef10e261cf32ec82fa13675fff25970c6fd4f"
 
   url "https://github.com/holzcloud/holzBar/releases/download/v#{version}/holzBar-#{version}.zip"
   name "holzBar"
