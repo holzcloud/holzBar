@@ -67,6 +67,14 @@ struct ManagerSwitchTests {
         #expect(!ManagerSwitch.pollsForAccessibility(isOn: false))
     }
 
+    @Test("Monitors may run with the switch on, and with it off only once Accessibility is granted")
+    func monitorsGate() {
+        #expect(ManagerSwitch.monitorsMayRun(isOn: true, hasAccessibility: false))
+        #expect(ManagerSwitch.monitorsMayRun(isOn: true, hasAccessibility: true))
+        #expect(!ManagerSwitch.monitorsMayRun(isOn: false, hasAccessibility: false))
+        #expect(ManagerSwitch.monitorsMayRun(isOn: false, hasAccessibility: true))
+    }
+
     @Test("The switch is a local-only Boolean that no settings file can set")
     func keyStaysLocal() {
         #expect(Defaults.Key.managesMenuBar.rawValue == "ManagesMenuBar")

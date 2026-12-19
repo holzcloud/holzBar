@@ -42,6 +42,12 @@ nonisolated enum InputMonitors {
 
     /// The settings that decide which monitors run.
     nonisolated struct Settings: Equatable {
+        /// Whether the menu bar manager is switched on. While it is off, none of the monitors
+        /// that serve its own features run: show on click, hover and scroll, smart rehide, the
+        /// secondary context menu, usage counting, recording the arrangement, the section of a
+        /// Command-drag and showing all sections on a drag. What a module or the appearance
+        /// overlay needs is decided as before.
+        var managesMenuBar = true
         var showOnClick = false
         var showOnHover = false
         var showOnScroll = false
@@ -104,7 +110,21 @@ nonisolated enum InputMonitors {
     }
 
     /// The monitors the given settings need.
-    static func needed(for settings: Settings) -> Set<Kind> {
+    static func needed(for requested: Settings) -> Set<Kind> {
+        var settings = requested
+        if !settings.managesMenuBar {
+            settings.showOnClick = false
+            settings.showOnHover = false
+            settings.showOnScroll = false
+            settings.autoRehide = false
+            settings.rehidesSmartly = false
+            settings.secondaryContextMenu = false
+            settings.usesShelf = false
+            settings.showAllSectionsOnUserDrag = false
+            settings.savesUserArrangement = false
+            settings.setsSectionOnCommandDrag = false
+            settings.countsUsage = false
+        }
         var kinds = Set<Kind>()
         if settings.showOnHover {
             kinds.insert(.mouseMoved)
