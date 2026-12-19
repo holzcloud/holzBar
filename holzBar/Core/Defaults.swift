@@ -347,6 +347,10 @@ nonisolated extension Defaults {
         /// of `DisplayCutoutOverride` (0 to 3). Local to this Mac, because it describes this Mac's
         /// display: never exported or imported.
         case notchHubCutout = "NotchHubCutout"
+        /// Where the Notch hub opens, as the raw value of `NotchHubGeometry.Placement` (0 at the
+        /// notch, 1 below the notch). Local to this Mac, because it depends on this Mac's displays:
+        /// never exported or imported.
+        case notchHubPlacement = "NotchHubPlacement"
         /// The tab the Notch hub showed last. Local to the Mac: never exported or imported.
         case notchHubLastTab = "NotchHubLastTab"
         /// The timers of the Notch hub's Timers module, as JSON (`TimerBoard`). Local to this
@@ -694,6 +698,7 @@ nonisolated extension Defaults.Key {
             .revealAnimationStyle,
             .notchHubDisplays,
             .notchHubCutout,
+            .notchHubPlacement,
             .timersFinishSound,
             .nowPlayingPlayers,
             .rehideStrategy,
@@ -817,6 +822,8 @@ nonisolated extension Defaults.Key {
             .wholeNumber(0...3)
         case .notchHubCutout:
             .wholeNumber(0...3)
+        case .notchHubPlacement:
+            .wholeNumber(0...1)
         case .timersFinishSound:
             .wholeNumber(0...5)
         case .nowPlayingPlayers:
@@ -927,6 +934,7 @@ nonisolated extension Defaults.Key {
         .indicatorsReplacesSystemDisplay,
         .systemAlertsNotifications,
         .notchHubCutout,
+        .notchHubPlacement,
         .notificationsExcludedApps,
         .newAppQuestionPending,
         .newAppQuestionDeclined,

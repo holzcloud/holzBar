@@ -715,4 +715,161 @@ struct NotchHubGeometryTests {
         #expect(Geometry.detachedAlert(display: notchedA, valueWidth: -1) == nil)
         #expect(Geometry.detachedAlert(display: notchedA, valueWidth: .infinity) == nil)
     }
+
+    // MARK: Hub position
+
+    private let belowNotch = Geometry.Placement.belowNotch
+
+    @Test("The placement has the stored raw values 0 and 1, and a value no case knows has no placement")
+    func placementRawValues() {
+        #expect(Geometry.Placement.atNotch.rawValue == 0)
+        #expect(Geometry.Placement.belowNotch.rawValue == 1)
+        #expect(Geometry.Placement.allCases == [.atNotch, .belowNotch])
+        #expect(Geometry.Placement(rawValue: 2) == nil)
+        #expect(Geometry.Placement(rawValue: -1) == nil)
+        #expect((Geometry.Placement(rawValue: 7) ?? .atNotch) == .atNotch)
+    }
+
+    @Test("The span below the menu bar is 186 points wide, the width of a typical notch")
+    func belowMenuBarSpan() {
+        #expect(Geometry.belowMenuBarSpanWidth == 186)
+    }
+
+    @Test("At the notch the display is the base display, with a notch, an island or no cutout")
+    func atNotchLeavesTheDisplayAlone() {
+        for display in [notchedA, notchedB, notchedC, notchless, islandDisplay, islandDisplayWithoutCutout] {
+            #expect(Geometry.display(for: .atNotch, base: display) == display)
+        }
+    }
+
+    @Test("Below the notch on a notched display: the notch becomes the obstacle, the hub hangs below it")
+    func belowNotchOnANotchedDisplay() throws {
+        for display in [notchedA, notchedC] {
+            let placed = Geometry.display(for: belowNotch, base: display)
+            let notch = try #require(display.notch)
+            #expect(placed.notch == nil)
+            #expect(placed.island == notch)
+            #expect(!placed.hoverIsStrip)
+            let result = try island(placed)
+            #expect(result.isDetached)
+            #expect(result.notch == nil)
+            #expect(result.shape.x + result.shape.width / 2 == (notch.minX + notch.maxX) / 2)
+            #expect(result.shape.y == notch.height + islandGap)
+            #expect(result.hoverZone == Geometry.Rect(x: notch.minX, y: 0, width: notch.maxX - notch.minX, height: notch.height))
+            #expect(Geometry.hasDetachedIsland(display: placed))
+            for rect in [result.shape, result.contextRow, result.content, result.moduleRow] {
+                #expect(rect.minY >= notch.height + islandGap)
+            }
+        }
+    }
+
+    @Test("Below the notch on a notched display is the layout of a display without a notch, moved down")
+    func belowNotchIsTheNotchlessLayoutMovedDown() throws {
+        let placed = try island(Geometry.display(for: belowNotch, base: notchedA))
+        let plain = try island(Geometry.Display(width: 1512, height: 982, menuBarHeight: 32, notch: nil))
+        #expect(placed.shape.width == plain.shape.width)
+        #expect(placed.shape.x == plain.shape.x)
+        #expect(placed.shape.y == plain.shape.y + 32 + islandGap)
+        #expect(placed.topRowHeight == plain.topRowHeight)
+    }
+
+    @Test("Below the notch without a notch: a span of 186 centred, as high as the menu bar, the strip as hover zone")
+    func belowNotchWithoutANotch() throws {
+        let placed = Geometry.display(for: belowNotch, base: notchless)
+        #expect(placed.notch == nil)
+        #expect(placed.island == Geometry.Notch(minX: 1187, maxX: 1373, height: 24))
+        #expect(placed.hoverIsStrip)
+        let result = try island(placed)
+        #expect(result.isDetached)
+        #expect(result.notch == nil)
+        #expect(result.shape.y == 24 + islandGap)
+        #expect(result.shape.x + result.shape.width / 2 == 1280)
+        // The zone is the strip at the top edge, not the 186 wide obstacle over the menu bar.
+        #expect(result.hoverZone == Geometry.Rect(x: 1180, y: 0, width: 200, height: 3))
+        #expect(result.hoverZone.height < 24)
+        #expect(Geometry.seed(display: placed) == Geometry.Rect(x: 1180, y: 24 + islandGap, width: 200, height: 0))
+    }
+
+    @Test("Below the notch without a notch: the span is as high as the menu bar, with a fallback, and fits the display")
+    func belowNotchSpanFollowsTheDisplay() throws {
+        let unknownBar = Geometry.Display(width: 1512, height: 982, menuBarHeight: .nan, notch: nil)
+        #expect(Geometry.display(for: belowNotch, base: unknownBar).island?.height == Geometry.fallbackMenuBarHeight)
+        let narrow = Geometry.Display(width: 150, height: 300, menuBarHeight: 24, notch: nil)
+        let placed = Geometry.display(for: belowNotch, base: narrow)
+        #expect(placed.island == Geometry.Notch(minX: 0, maxX: 150, height: 24))
+    }
+
+    @Test("Below the notch, a Dynamic Island display and a display whose width makes no sense stay as they are")
+    func belowNotchLeavesOthersAlone() {
+        #expect(Geometry.display(for: belowNotch, base: islandDisplay) == islandDisplay)
+        let withBoth = Geometry.Display(
+            width: 1512, height: 982, menuBarHeight: 40,
+            notch: Geometry.Notch(minX: 663, maxX: 849, height: 32),
+            island: Geometry.Notch(minX: 726.5, maxX: 785.5, height: 40)
+        )
+        #expect(Geometry.display(for: belowNotch, base: withBoth) == withBoth)
+        for width in [0, -5, Double.nan, .infinity] {
+            let broken = Geometry.Display(width: width, height: 982, menuBarHeight: 32, notch: nil)
+            // A width that is not a number is never equal to itself, so the fields are compared.
+            let placed = Geometry.display(for: belowNotch, base: broken)
+            #expect(placed.notch == nil)
+            #expect(placed.island == nil)
+            #expect(!placed.hoverIsStrip)
+            #expect(placed.height == 982 && placed.menuBarHeight == 32)
+        }
+    }
+
+    @Test("Below the notch, a notch that makes no sense counts as none")
+    func belowNotchWithAMalformedNotch() {
+        let malformed = Geometry.Display(
+            width: 1512, height: 982, menuBarHeight: 32,
+            notch: Geometry.Notch(minX: 849, maxX: 663, height: 32)
+        )
+        let placed = Geometry.display(for: belowNotch, base: malformed)
+        #expect(placed.hoverIsStrip)
+        #expect(placed.island == Geometry.Notch(minX: 663, maxX: 849, height: 32))
+    }
+
+    @Test("Below the notch, the live state and the alert are detached like those of a Dynamic Island display")
+    func belowNotchLiveAndAlert() throws {
+        for display in [notchedA, notchedC, notchless] {
+            let placed = Geometry.display(for: belowNotch, base: display)
+            let top = try island(placed).topRowHeight
+            let live = try #require(Geometry.live(display: placed))
+            #expect(live.isDetached)
+            #expect(live.shape.minY == top + islandGap)
+            #expect(live.hoverZone == live.shape)
+            let alert = try #require(Geometry.detachedAlert(display: placed, valueWidth: 30))
+            #expect(alert.isDetached)
+            #expect(alert.shape.minY == top + islandGap)
+            // The menu bar's room is not used below the notch.
+            let tight = Geometry.LiveRoom(left: 0, right: 0)
+            #expect(Geometry.live(display: placed, room: tight) == live)
+        }
+    }
+
+    @Test("One display and one placement give one layout: at the notch it is today's, below it is detached")
+    func onePlacementOneLayout() throws {
+        for display in [notchedA, notchedB, notchedC, notchless, islandDisplay] {
+            let at = try island(Geometry.display(for: .atNotch, base: display))
+            let below = try island(Geometry.display(for: belowNotch, base: display))
+            #expect(at == (try island(display)))
+            #expect(below.isDetached)
+            #expect(below.notch == nil)
+            if display.island == nil {
+                #expect(at.isDetached == false)
+                #expect(at.notch != nil || display.notch == nil)
+                #expect(below.shape.y > at.shape.y)
+            } else {
+                #expect(below == at)
+            }
+        }
+        #expect(try island(Geometry.display(for: .atNotch, base: notchedA)).notch != nil)
+    }
+
+    @Test("A strip as hover zone does not change a layout that is not detached")
+    func hoverStripOnlyAffectsDetachedLayouts() throws {
+        let strip = Geometry.Display(width: 2560, height: 1440, menuBarHeight: 24, notch: nil, hoverIsStrip: true)
+        #expect(try island(strip) == island(notchless))
+    }
 }

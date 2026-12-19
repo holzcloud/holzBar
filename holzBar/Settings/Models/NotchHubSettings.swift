@@ -64,8 +64,15 @@ final class NotchHubSettings {
         }
     }
 
-    /// Loads the stored settings. A value of the displays or the cutout that no case knows is
-    /// ignored.
+    /// Where the hub opens: from the notch (the Notch hub) or below it. Stored on this Mac only.
+    var placement: NotchHubGeometry.Placement = .atNotch {
+        didSet {
+            Defaults.set(placement.rawValue, forKey: .notchHubPlacement)
+        }
+    }
+
+    /// Loads the stored settings. A value of the displays, the cutout or the placement that no
+    /// case knows is ignored.
     func performSetup(with appState: AppState) {
         Defaults.ifPresent(key: .notchHubShowsActiveFirst, assign: &showsActiveFirst)
         Defaults.ifPresent(key: .notchHubOpensOnHover, assign: &opensOnHover)
@@ -79,6 +86,11 @@ final class NotchHubSettings {
         Defaults.ifPresent(key: .notchHubCutout) { (rawValue: Int) in
             if let stored = DisplayCutoutOverride(rawValue: rawValue) {
                 cutoutOverride = stored
+            }
+        }
+        Defaults.ifPresent(key: .notchHubPlacement) { (rawValue: Int) in
+            if let stored = NotchHubGeometry.Placement(rawValue: rawValue) {
+                placement = stored
             }
         }
     }

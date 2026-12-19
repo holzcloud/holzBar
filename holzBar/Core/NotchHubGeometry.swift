@@ -40,8 +40,20 @@ nonisolated enum NotchHubGeometry {
     static let hoverZoneHeight: Double = 3
     /// The height of the top row where the display reports no usable menu bar height.
     static let fallbackMenuBarHeight: Double = 24
+    /// The width of the span the hub hangs below on a display without a notch in the mode below
+    /// the notch: the width of a typical notch, so that the hub's width rules, which take the
+    /// notch's width into account, give the same shape on every Mac.
+    static let belowMenuBarSpanWidth: Double = 186
 
     // MARK: Values
+
+    /// Where the hub opens on a display. The raw values are stored, so a new case goes at the end.
+    nonisolated enum Placement: Int, CaseIterable, Sendable {
+        /// The Notch hub: it grows from the notch, or from the top edge on a display without one.
+        case atNotch = 0
+        /// The hub hangs below the notch, or centred below the menu bar on a display without one.
+        case belowNotch = 1
+    }
 
     /// A rectangle in the display's coordinates, origin at the top-left.
     nonisolated struct Rect: Equatable, Sendable {
@@ -84,6 +96,10 @@ nonisolated enum NotchHubGeometry {
         /// Apple's Dynamic Island on this display, drawn above everything holzBar can draw. When it
         /// is set and valid, ``notch`` is not used: the hub lies below the island.
         var island: Notch?
+        /// Whether the hover zone of a detached layout is the strip at the top edge instead of the
+        /// obstacle's rectangle. Set only for the obstacle holzBar places itself where the display
+        /// has no notch, whose rectangle lies over the menu bar's items.
+        var hoverIsStrip = false
     }
 
     /// The rectangles of the open island, relative to the display.
@@ -373,12 +389,13 @@ nonisolated enum NotchHubGeometry {
             height: moduleRow.maxY + DesignTokens.Island.rowBottom - offset
         )
         let notchRect = notch.map { Rect(x: $0.minX, y: 0, width: $0.maxX - $0.minX, height: $0.height) }
-        let hoverZone = detached?.rect ?? notchRect ?? Rect(
+        let strip = Rect(
             x: centre - hoverZoneWidth / 2,
             y: 0,
             width: hoverZoneWidth,
             height: hoverZoneHeight
         )
+        let hoverZone = detached.map { display.hoverIsStrip ? strip : $0.rect } ?? notchRect ?? strip
         return IslandLayout(
             shape: shape,
             notch: notchRect,
@@ -496,6 +513,37 @@ nonisolated enum NotchHubGeometry {
             return nil
         }
         return notch
+    }
+
+    /// The display as the hub is laid out on it in the given placement. At the notch it is `base`.
+    /// Below the notch a display with a notch has the notch handed over as the obstacle the hub
+    /// hangs below, the way it hangs below Apple's Dynamic Island, and a display without a cutout
+    /// gets an obstacle of ``belowMenuBarSpanWidth`` as high as the menu bar, centred, whose hover
+    /// zone is the strip at the top edge (``Display/hoverIsStrip``). A display with Apple's Dynamic
+    /// Island, and one whose width makes no sense, stay as they are. One display and one placement
+    /// give one layout, so the Notch hub and the hub below the notch never show together.
+    static func display(for placement: Placement, base: Display) -> Display {
+        guard placement == .belowNotch, base.width.isFinite, base.width > 0 else {
+            return base
+        }
+        guard detachedIsland(of: base) == nil else {
+            return base
+        }
+        var result = base
+        if let notch = validated(base.notch, in: base.width) {
+            result.notch = nil
+            result.island = notch
+            result.hoverIsStrip = false
+            return result
+        }
+        let span = min(belowMenuBarSpanWidth, base.width)
+        result.island = Notch(
+            minX: (base.width - span) / 2,
+            maxX: (base.width + span) / 2,
+            height: resolvedTopRowHeight(of: base, notch: nil)
+        )
+        result.hoverIsStrip = true
+        return result
     }
 
     /// Whether the display's layouts are detached: it has a Dynamic Island that is valid, the
