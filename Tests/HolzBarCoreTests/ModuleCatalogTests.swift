@@ -45,6 +45,7 @@ struct ModuleCatalogTests {
         #expect(drag.area == .menuBar)
         #expect(drag.permission == nil)
         #expect(drag.symbol == "arrow.left.arrow.right")
+        #expect(drag.isPreview)
         #expect(drag.titleKey == "Drag in the Menu Bar")
         #expect(ModuleCatalog.modules(in: .menuBar).map(\.id) == ["widgets", "menu-bar-drag", "apple-items", "dock-badges"])
         // Off until the user switches it on.

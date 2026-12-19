@@ -100,7 +100,8 @@ nonisolated enum ModuleCatalog {
             symbol: "arrow.left.arrow.right",
             titleKey: "Drag in the Menu Bar",
             summaryKey: "Move menu bar items by dragging them, without holding ⌘ Command.",
-            permission: nil
+            permission: nil,
+            isPreview: true
         ),
         ModuleDescriptor(
             id: "apple-items",
