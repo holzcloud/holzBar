@@ -22,6 +22,23 @@ import UniformTypeIdentifiers
 enum SettingsBackup {
     private static let logger = Logger(category: "SettingsBackup")
 
+    /// A settings file that holds more layout profiles than holzBar takes. Nothing of the file is
+    /// applied.
+    private struct TooManyProfilesError: LocalizedError {
+        /// The reason, for the heading's second line.
+        private var message: String {
+            String(localized: "This file holds more layout profiles than holzBar takes. Remove some, export the file again, then import it. Maximum: \(LayoutProfileList.maximumProfiles)")
+        }
+
+        var errorDescription: String? {
+            message
+        }
+
+        var recoverySuggestion: String? {
+            message
+        }
+    }
+
     /// Keys that describe this Mac or a particular app's windows rather than
     /// the user's choices.
     static let excludedKeyPrefixes = [
@@ -167,6 +184,13 @@ enum SettingsBackup {
                 }
                 guard let settings = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
                     throw CocoaError(.fileReadCorruptFile)
+                }
+                // A list with more profiles than the limit is refused whole, before the question
+                // and before anything is replaced; the load's own cap stays as a safety net.
+                if let profiles = settings[Defaults.Key.layoutProfiles.rawValue] as? Data,
+                   LayoutProfileList.isOverImportLimit(profiles) {
+                    logger.notice("The import was refused: the file holds more profiles than the limit")
+                    throw TooManyProfilesError()
                 }
                 var informativeText = String(localized: "holzBar will replace its current settings with the ones from “\(url.lastPathComponent)” and restart.")
                 // Scripts are set up only on this Mac, so the file's rules that use one are left
