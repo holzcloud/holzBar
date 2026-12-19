@@ -167,6 +167,7 @@ sources=(
   NowPlayingTrack
   OnboardingPolicy
   OpenMenuWait
+  OrderRestoreGuard
   OutputVolumePlan
   OverflowAutoMove
   OwnArrangedItem
@@ -365,6 +366,7 @@ tests=(
   NowPlayingRemoteMessageTests
   OnboardingPolicyTests
   OpenMenuWaitTests
+  OrderRestoreGuardTests
   OutputVolumePlanTests
   OverflowAutoMoveTests
   OwnArrangedItemTests

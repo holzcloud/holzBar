@@ -109,7 +109,7 @@ extension MenuBarItemManager {
             return
         }
         let merged = ItemOrder.merge(
-            saved: storedOrder() ?? [],
+            saved: savedItemOrder() ?? [],
             current: ordered.map { keys?[$0.windowID] ?? identityKey(for: $0) }
         )
         Defaults.set(merged, forKey: .itemOrder)
@@ -130,10 +130,10 @@ extension MenuBarItemManager {
         (Bridging.getWindowBounds(for: item.windowID) ?? item.bounds).minX
     }
 
-    /// The stored order under the keys they match today, or `nil` when none is stored yet. The
+    /// The saved order under the keys they match today, or `nil` when none is stored yet. The
     /// value can be written by any process of the user, so it is capped before its keys are
     /// matched (several regular expressions each) and sanitized again after.
-    private func storedOrder() -> [String]? {
+    func savedItemOrder() -> [String]? {
         Defaults.stringArray(forKey: .itemOrder).map { raw in
             ItemOrder.sanitized(ItemOrder.sanitized(raw).map(storedIdentityKey))
         }
@@ -661,7 +661,7 @@ extension MenuBarItemManager {
     ///   - sections: The only sections to reorder, or `nil` for all.
     ///   - appState: The app state.
     private func restoreOrder(trigger: SectionRestoreTrigger, sections: Set<MenuBarSection.Name>?, appState: AppState) async {
-        let stored = storedOrder()
+        let stored = savedItemOrder()
         guard stored != nil || trigger == .launch else {
             return
         }
@@ -761,7 +761,7 @@ extension MenuBarItemManager {
     /// Whether the item still carries a launch placeholder title while its app is young
     /// (`ItemPlaceholder.isProvisional`). Only items with a placeholder title look up their
     /// application.
-    private func isProvisionalPlaceholder(_ item: MenuBarItem) -> Bool {
+    func isProvisionalPlaceholder(_ item: MenuBarItem) -> Bool {
         guard ItemIdentity.isPlaceholderTitle(item.tag.title) else {
             return false
         }

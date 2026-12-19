@@ -199,8 +199,8 @@ final class AppState {
     /// Storage for ``overflowAutoMove27``, typed loosely so the property exists on every macOS.
     @ObservationIgnored private var overflowAutoMove27Storage: AnyObject?
 
-    /// Whether the setup got far enough for Automatic to start; the mode loaded from the stored
-    /// settings before that must not start it.
+    /// Whether the setup got far enough for Automatic and the restore of the saved order to start;
+    /// the values loaded from the stored settings before that must not start them.
     @ObservationIgnored private var mayStartAutomaticMove = false
 
     /// Moves apps to Hidden by itself when macOS 27 folds them, in the mode Automatic; created on
@@ -231,6 +231,42 @@ final class AppState {
             overflowAutoMove27.start()
         } else {
             existingOverflowAutoMove27?.stop()
+        }
+    }
+
+    /// Storage for ``orderRestore27``, typed loosely so the property exists on every macOS.
+    @ObservationIgnored private var orderRestore27Storage: AnyObject?
+
+    /// Puts the items back in the saved order; created when the setting turns on (or at the
+    /// setup with it on) and the menu bar is managed.
+    @available(macOS 27.0, *)
+    var orderRestore27: OrderRestore27 {
+        if let restore = orderRestore27Storage as? OrderRestore27 {
+            return restore
+        }
+        let restore = OrderRestore27(appState: self)
+        orderRestore27Storage = restore
+        return restore
+    }
+
+    /// The restore of the saved order when it exists; reading it never creates it, so with the
+    /// setting off there is none.
+    @available(macOS 27.0, *)
+    var existingOrderRestore27: OrderRestore27? {
+        orderRestore27Storage as? OrderRestore27
+    }
+
+    /// The setting that puts items back in their saved order, or the switch of the menu bar
+    /// management, changed, or the setup finished: the restore runs only with both on, and an
+    /// existing one stops (and forgets its counts) otherwise.
+    func orderRestoreDidChange() {
+        guard #available(macOS 27.0, *), mayStartAutomaticMove else {
+            return
+        }
+        if settings.general.restoresItemOrder, settings.general.managesMenuBar {
+            orderRestore27.start()
+        } else {
+            existingOrderRestore27?.stop()
         }
     }
 
@@ -447,6 +483,7 @@ final class AppState {
             // Automatic starts here when it is the stored mode; before this point it must not.
             mayStartAutomaticMove = true
             makeRoomModeDidChange()
+            orderRestoreDidChange()
         }
         // The item manager watches for item changes from here on; what it sees while the first
         // read runs is read once afterwards.
@@ -701,6 +738,11 @@ final class AppState {
                 self?.managesMenuBarDidChange(isOn: isOn)
             }
         )
+        observers.append(
+            ObservationLoop.observe { general.restoresItemOrder } onChange: { [weak self] _ in
+                self?.orderRestoreDidChange()
+            }
+        )
     }
 
     /// Starts or stops what moves or asks by itself when the menu bar management is switched on
@@ -708,6 +750,7 @@ final class AppState {
     /// Switching on reads the bar again and puts the items back in their saved sections.
     private func managesMenuBarDidChange(isOn: Bool) {
         makeRoomModeDidChange()
+        orderRestoreDidChange()
         if #available(macOS 27.0, *) {
             if isOn {
                 if settings.advanced.asksWhereNewAppGoes {
