@@ -53,6 +53,20 @@ struct ManagerSwitchTests {
         #expect(!ManagerSwitch.allowsAutomaticLayoutWork(isOn: false))
     }
 
+    @Test("A launch sets up with the switch off whatever the permissions are, and as before with it on")
+    func launchRule() {
+        #expect(ManagerSwitch.launchSetsUp(isOn: false, permissionsAreMissing: true))
+        #expect(ManagerSwitch.launchSetsUp(isOn: false, permissionsAreMissing: false))
+        #expect(ManagerSwitch.launchSetsUp(isOn: true, permissionsAreMissing: false))
+        #expect(!ManagerSwitch.launchSetsUp(isOn: true, permissionsAreMissing: true))
+    }
+
+    @Test("The Accessibility check restarts on activation only while on")
+    func accessibilityPolling() {
+        #expect(ManagerSwitch.pollsForAccessibility(isOn: true))
+        #expect(!ManagerSwitch.pollsForAccessibility(isOn: false))
+    }
+
     @Test("The switch is a local-only Boolean that no settings file can set")
     func keyStaysLocal() {
         #expect(Defaults.Key.managesMenuBar.rawValue == "ManagesMenuBar")

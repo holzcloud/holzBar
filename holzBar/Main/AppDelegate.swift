@@ -133,18 +133,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Depending on the permissions state, either perform setup
-        // or prompt to grant permissions.
-        switch appState.permissions.permissionsState {
-        case .hasAll:
-            appState.permissions.logger.debug("Passed all permissions checks")
-            appState.performSetup(hasPermissions: true)
-        case .hasRequired:
-            appState.permissions.logger.debug("Passed required permissions checks")
-            appState.performSetup(hasPermissions: true)
-        case .missing:
+        // or prompt to grant permissions. While the menu bar manager is switched off
+        // nothing asks for access, so the setup goes ahead whatever the state is. The
+        // settings are not loaded yet, so the stored switch is read directly.
+        let managerIsOn = ManagerSwitch.isOn(stored: Defaults.object(forKey: .managesMenuBar) as? Bool)
+        let permissionsState = appState.permissions.permissionsState
+        guard ManagerSwitch.launchSetsUp(isOn: managerIsOn, permissionsAreMissing: permissionsState == .missing) else {
             appState.permissions.logger.debug("Failed required permissions checks")
             appState.performSetup(hasPermissions: false)
+            return
         }
+        if !managerIsOn {
+            appState.permissions.logger.debug("Permissions are not asked while the menu bar manager is off")
+        } else if permissionsState == .hasAll {
+            appState.permissions.logger.debug("Passed all permissions checks")
+        } else {
+            appState.permissions.logger.debug("Passed required permissions checks")
+        }
+        appState.performSetup(hasPermissions: true)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
