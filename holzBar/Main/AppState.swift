@@ -616,6 +616,17 @@ final class AppState {
         return true
     }
 
+    /// Switches the menu bar manager on. While Accessibility is not granted the permissions
+    /// window opens as well, so the manager never runs on without the permission it needs.
+    func turnOnMenuBarManager() {
+        settings.general.managesMenuBar = true
+        guard !permissions.accessibility.hasPermission else {
+            return
+        }
+        activate(for: .permissions)
+        openWindow(.permissions)
+    }
+
     /// Configures the internal observers for the app state.
     private func configureObservers() {
         // Brings holzBar up to date once the bar has settled after the Mac was not in use.

@@ -201149,6 +201149,720 @@
           }
         }
       }
+    },
+    "Menu bar manager" : {
+      "comment" : "Title of the first group in the General pane of Settings. The group holds one switch that turns the menu bar manager part of holzBar on and off.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Správa řádku nabídek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüleistenverwaltung"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestión de la barra de menús"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestion de la barre des menus"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüsor kezelése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengelolaan bilah menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestione della barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーの管理"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 관리"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menubalkbeheer"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzanie paskiem menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciamento da barra de menus"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administraziun da la bara da menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление строкой меню"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menyradshantering"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu yönetimi"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування смугою меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏管理"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列管理"
+          }
+        }
+      }
+    },
+    "Manage menu bar items" : {
+      "comment" : "Label of the switch that turns the menu bar manager on and off. Off, holzBar does not hide or move menu bar items.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spravovat položky řádku nabídek"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüleistenelemente verwalten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestionar los elementos de la barra de menús"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer les éléments de la barre des menus"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menüsor-elemek kezelése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kelola item bilah menu"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestisci gli elementi della barra dei menu"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバー項目を管理"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 항목 관리"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menubalkitems beheren"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzaj elementami paska menu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerenciar itens da barra de menus"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Administrar ils elements da la bara da menu"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управлять элементами строки меню"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hantera menyradsobjekt"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu öğelerini yönet"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керувати елементами смуги меню"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理菜单栏项目"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "管理選單列項目"
+          }
+        }
+      }
+    },
+    "While this is off, holzBar hides no items, shows no dividers or Shelf, moves nothing and asks for no Accessibility access. Your layout stays saved and comes back when you turn it on." : {
+      "comment" : "Help text of the switch Manage menu bar items. Accessibility is the name of the macOS privacy setting. Shelf is the name of holzBar's second bar and stays untranslated.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dokud je to vypnuté, holzBar žádné položky neskrývá, nezobrazuje oddělovače ani Shelf, nic nepřesouvá a nežádá o přístup k Zpřístupnění. Vaše rozvržení zůstane uložené a vrátí se, až to znovu zapnete."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solange dies aus ist, blendet holzBar keine Elemente aus, zeigt keine Trenner und kein Shelf, bewegt nichts und bittet nicht um den Zugriff über die Bedienungshilfen. Dein Layout bleibt gespeichert und kommt zurück, wenn du es einschaltest."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mientras esté desactivado, holzBar no oculta elementos, no muestra separadores ni Shelf, no mueve nada y no pide acceso a Accesibilidad. Tu disposición sigue guardada y vuelve cuando lo actives."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tant que ceci est désactivé, holzBar ne masque aucun élément, n’affiche ni séparateurs ni Shelf, ne déplace rien et ne demande pas l’accès à l’Accessibilité. Votre disposition reste enregistrée et revient quand vous le réactivez."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Amíg ez ki van kapcsolva, a holzBar nem rejt el elemeket, nem mutat elválasztókat és Shelfet, semmit nem mozgat, és nem kér hozzáférést a Kisegítő lehetőségekhez. Az elrendezés mentve marad, és visszatér, ha újra bekapcsolod."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selama ini mati, holzBar tidak menyembunyikan item, tidak menampilkan pemisah atau Shelf, tidak memindahkan apa pun, dan tidak meminta akses Aksesibilitas. Tata letak Anda tetap tersimpan dan kembali saat Anda menyalakannya lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Finché è disattivato, holzBar non nasconde elementi, non mostra separatori né Shelf, non sposta nulla e non chiede l’accesso a Accessibilità. La tua disposizione resta salvata e torna quando lo riattivi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフの間、holzBarは項目を隠さず、区切りもShelfも表示せず、何も移動せず、アクセシビリティへのアクセスも求めません。レイアウトは保存されたままで、オンに戻すと元に戻ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "꺼져 있는 동안 holzBar는 항목을 숨기지 않고, 구분선이나 Shelf를 표시하지 않으며, 아무것도 옮기지 않고, 손쉬운 사용 접근 권한도 요청하지 않습니다. 레이아웃은 저장된 채로 남아 있다가 다시 켜면 돌아옵니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zolang dit uit staat, verbergt holzBar geen items, toont het geen scheidingstekens of Shelf, verplaatst het niets en vraagt het geen toegang tot Toegankelijkheid. Je indeling blijft bewaard en komt terug als je dit weer aanzet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy ta opcja jest wyłączona, holzBar nie ukrywa elementów, nie pokazuje separatorów ani Shelf, niczego nie przenosi i nie prosi o dostęp do Dostępności. Twój układ pozostaje zapisany i wraca po ponownym włączeniu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enquanto estiver desativado, o holzBar não oculta itens, não mostra divisores nem o Shelf, não move nada e não pede acesso a Acessibilidade. Seu layout continua salvo e volta quando você o ativar."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uschè ditg ch’i è deactivà, na zuppa holzBar nagins elements, na mussa nagins separaturs ni Shelf, na sposta nagut e na dumonda betg l’access a Bedienungshilfen. Tia disposiziun resta memorisada e turna cura che ti l’activeschas puspè."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пока это выключено, holzBar не скрывает элементы, не показывает разделители и Shelf, ничего не перемещает и не запрашивает доступ к универсальному доступу. Ваша раскладка остаётся сохранённой и вернётся, когда вы включите это снова."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Så länge detta är av döljer holzBar inga objekt, visar inga avdelare eller Shelf, flyttar ingenting och ber inte om åtkomst till Hjälpmedel. Din layout förblir sparad och kommer tillbaka när du slår på det igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu kapalıyken holzBar öğeleri gizlemez, ayırıcıları veya Shelf’i göstermez, hiçbir şeyi taşımaz ve Erişilebilirlik erişimi istemez. Düzeniniz kayıtlı kalır ve yeniden açtığınızda geri gelir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки це вимкнено, holzBar не приховує елементи, не показує роздільники й Shelf, нічого не переміщує і не просить доступу до Доступності. Ваше розташування залишається збереженим і повертається, коли ви знову це ввімкнете."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭时，holzBar 不会隐藏项目，不显示分隔符和 Shelf，不移动任何内容，也不会请求辅助功能权限。你的布局会保持保存，重新开启后即可恢复。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉時，holzBar 不會隱藏項目，不顯示分隔線和 Shelf，不移動任何內容，也不會要求輔助使用權限。你的版面配置會保持儲存，重新開啟後即可恢復。"
+          }
+        }
+      }
+    },
+    "The menu bar manager is off. holzBar hides no items, and your layout stays saved." : {
+      "comment" : "Notice at the top of the Layout, Showing and Hiding and Shelf panes while the menu bar manager switch is off. It is followed by a button Turn On.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Správa řádku nabídek je vypnutá. holzBar žádné položky neskrývá a vaše rozvržení zůstává uložené."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Menüleistenverwaltung ist aus. holzBar blendet keine Elemente aus, und dein Layout bleibt gespeichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gestión de la barra de menús está desactivada. holzBar no oculta elementos y tu disposición sigue guardada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gestion de la barre des menus est désactivée. holzBar ne masque aucun élément et votre disposition reste enregistrée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A menüsor kezelése ki van kapcsolva. A holzBar nem rejt el elemeket, és az elrendezés mentve marad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengelolaan bilah menu mati. holzBar tidak menyembunyikan item, dan tata letak Anda tetap tersimpan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La gestione della barra dei menu è disattivata. holzBar non nasconde elementi e la tua disposizione resta salvata."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーの管理はオフです。holzBarは項目を隠さず、レイアウトは保存されたままです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 관리가 꺼져 있습니다. holzBar는 항목을 숨기지 않으며 레이아웃은 저장된 채로 유지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menubalkbeheer staat uit. holzBar verbergt geen items en je indeling blijft bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zarządzanie paskiem menu jest wyłączone. holzBar nie ukrywa elementów, a Twój układ pozostaje zapisany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O gerenciamento da barra de menus está desativado. O holzBar não oculta itens, e seu layout continua salvo."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’administraziun da la bara da menu è deactivada. holzBar na zuppa nagins elements e tia disposiziun resta memorisada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Управление строкой меню выключено. holzBar не скрывает элементы, а ваша раскладка остаётся сохранённой."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menyradshanteringen är av. holzBar döljer inga objekt och din layout förblir sparad."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu yönetimi kapalı. holzBar öğeleri gizlemez ve düzeniniz kayıtlı kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Керування смугою меню вимкнено. holzBar не приховує елементи, а ваше розташування залишається збереженим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏管理已关闭。holzBar 不会隐藏项目，你的布局会保持保存。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列管理已關閉。holzBar 不會隱藏項目，你的版面配置會保持儲存。"
+          }
+        }
+      }
+    },
+    "Use the hub only" : {
+      "comment" : "Button in the Permissions window that starts holzBar without the menu bar manager, so that only the hub is used and no Accessibility access is needed. The hub is the Notch hub, the panel at the notch.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Používat jen centrum"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur den Hub nutzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar solo el hub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser seulement le hub"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak a központ használata"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gunakan hub saja"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usa solo l’hub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハブだけを使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허브만 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen de hub gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Używaj tylko centrum"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Usar apenas o hub"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Duvrar be il hub"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Использовать только центр"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Använd bara centrumet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca merkezi kullan"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Користуватися лише центром"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅使用中心"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅使用中心"
+          }
+        }
+      }
+    },
+    "Without the menu bar manager holzBar hides nothing and needs no Accessibility access." : {
+      "comment" : "Note in the Permissions window that explains the button Use the hub only. Accessibility is the name of the macOS privacy setting.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez správy řádku nabídek holzBar nic neskrývá a nepotřebuje přístup k Zpřístupnění."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne die Menüleistenverwaltung blendet holzBar nichts aus und braucht keinen Zugriff über die Bedienungshilfen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin la gestión de la barra de menús, holzBar no oculta nada y no necesita acceso a Accesibilidad."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans la gestion de la barre des menus, holzBar ne masque rien et n’a pas besoin de l’accès à l’Accessibilité."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A menüsor kezelése nélkül a holzBar semmit nem rejt el, és nincs szüksége hozzáférésre a Kisegítő lehetőségekhez."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tanpa pengelolaan bilah menu, holzBar tidak menyembunyikan apa pun dan tidak memerlukan akses Aksesibilitas."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza la gestione della barra dei menu, holzBar non nasconde nulla e non richiede l’accesso a Accessibilità."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーの管理がなければ、holzBarは何も隠さず、アクセシビリティへのアクセスも必要としません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 관리가 없으면 holzBar는 아무것도 숨기지 않으며 손쉬운 사용 접근 권한이 필요하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zonder menubalkbeheer verbergt holzBar niets en heeft het geen toegang tot Toegankelijkheid nodig."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bez zarządzania paskiem menu holzBar niczego nie ukrywa i nie potrzebuje dostępu do Dostępności."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem o gerenciamento da barra de menus, o holzBar não oculta nada e não precisa de acesso a Acessibilidade."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senza l’administraziun da la bara da menu na zuppa holzBar nagut e n’ha betg dabsegn d’access a Bedienungshilfen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без управления строкой меню holzBar ничего не скрывает и не требует доступа к универсальному доступу."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utan menyradshantering döljer holzBar ingenting och behöver ingen åtkomst till Hjälpmedel."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu yönetimi olmadan holzBar hiçbir şeyi gizlemez ve Erişilebilirlik erişimine ihtiyaç duymaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без керування смугою меню holzBar нічого не приховує і не потребує доступу до Доступності."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有菜单栏管理时，holzBar 不会隐藏任何内容，也不需要辅助功能权限。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "沒有選單列管理時，holzBar 不會隱藏任何內容，也不需要輔助使用權限。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

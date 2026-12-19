@@ -12,11 +12,13 @@ extension SettingsCatalog {
     /// The searchable settings of the General pane, in the order the pane shows them. The dot
     /// switch is an entry only on macOS 27, where it exists.
     enum GeneralPane {
+        static let manager = String(localized: "Menu bar manager")
         static let startup = String(localized: "Startup")
         static let icon = String(localized: "Icon in the menu bar")
 
         static let entries: [SettingsEntry] = {
             var entries: [SettingsEntry] = [
+                .generalManagesMenuBar,
                 .generalLaunchAtLogin,
                 .generalAllowLoginItem,
                 .generalShowWhatsNew,
@@ -34,6 +36,14 @@ extension SettingsCatalog {
 }
 
 extension SettingsEntry {
+    static let generalManagesMenuBar = SettingsEntry(
+        id: "generalManagesMenuBar",
+        pane: .general,
+        group: SettingsCatalog.GeneralPane.manager,
+        label: String(localized: "Manage menu bar items"),
+        info: String(localized: "While this is off, holzBar hides no items, shows no dividers or Shelf, moves nothing and asks for no Accessibility access. Your layout stays saved and comes back when you turn it on.")
+    )
+
     static let generalLaunchAtLogin = SettingsEntry(
         id: "generalLaunchAtLogin",
         pane: .general,

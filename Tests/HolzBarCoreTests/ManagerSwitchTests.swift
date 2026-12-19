@@ -75,6 +75,20 @@ struct ManagerSwitchTests {
         #expect(ManagerSwitch.monitorsMayRun(isOn: false, hasAccessibility: true))
     }
 
+    @Test("A click on the icon toggles the section while on, opens the hub or else the menu while off")
+    func iconClick() {
+        #expect(ManagerSwitch.iconClick(isOn: true, hubIsActive: true) == .toggleSection)
+        #expect(ManagerSwitch.iconClick(isOn: true, hubIsActive: false) == .toggleSection)
+        #expect(ManagerSwitch.iconClick(isOn: false, hubIsActive: true) == .openHub)
+        #expect(ManagerSwitch.iconClick(isOn: false, hubIsActive: false) == .showMenu)
+    }
+
+    @Test("The menu offers the manager's commands only while on")
+    func menuCommands() {
+        #expect(ManagerSwitch.menuOffersSectionCommands(isOn: true))
+        #expect(!ManagerSwitch.menuOffersSectionCommands(isOn: false))
+    }
+
     @Test("The switch is a local-only Boolean that no settings file can set")
     func keyStaysLocal() {
         #expect(Defaults.Key.managesMenuBar.rawValue == "ManagesMenuBar")
