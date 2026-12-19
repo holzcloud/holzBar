@@ -177,6 +177,10 @@ nonisolated extension Defaults {
         /// Whether a Command-drag of an app's item across the holzBar icon sets the app's section
         /// (macOS 27; on by default).
         case commandDragSetsSection = "CommandDragSetsSection"
+        /// Whether holzBar puts the items of the bar back in the saved order when macOS or an app
+        /// moves them (macOS 27; off by default). Stored on this Mac only: it starts synthetic
+        /// drags, so a settings file must never switch it on.
+        case restoresItemOrder = "RestoresItemOrder"
         /// Whether holzBar draws a stand-in icon for a visible app whose icon macOS 27 hides
         /// anyway (on by default).
         case standInIcons = "StandInIcons"
@@ -606,6 +610,7 @@ nonisolated extension Defaults.Key {
             .clockOpensNotificationCenter,
             .appliesLayoutChangesImmediately,
             .commandDragSetsSection,
+            .restoresItemOrder,
             .standInIcons,
             .showsNotchOverflowInShelf,
             .shelfFindsByTyping,
@@ -894,7 +899,7 @@ nonisolated extension Defaults.Key {
     /// displays' identifiers are those of this Mac), how far software dimming darkens each display
     /// (also keyed by display), and the two switches that turn a private
     /// interface on: Now Playing's Read all apps, Display controls' External monitors, System
-    /// readouts' Read GPU load and Dock badges' Read badge counts, Indicators' Replace the system display, the System alerts' System notifications switch (a per-Mac
+    /// readouts' Read GPU load and Dock badges' Read badge counts, Indicators' Replace the system display, the switch that puts items back in their saved order (it starts synthetic drags), the System alerts' System notifications switch (a per-Mac
     /// permission state) and the display cutout, which describes this Mac's hardware. The bundle
     /// identifiers of the new menu bar apps whose question waits (and, with them, of those the
     /// user asked never to be asked about) name the apps the user runs and stay here too. So does the marker that offers the undo
@@ -918,6 +923,7 @@ nonisolated extension Defaults.Key {
         .readoutsReadsGPU,
         .dockBadgesReadsCounts,
         .managesMenuBar,
+        .restoresItemOrder,
         .indicatorsReplacesSystemDisplay,
         .systemAlertsNotifications,
         .notchHubCutout,

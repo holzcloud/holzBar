@@ -147,6 +147,14 @@ final class GeneralSettings {
         }
     }
 
+    /// A Boolean value that indicates whether holzBar puts the items of the bar back in the saved
+    /// order when macOS or an app moves them (macOS 27). Stored on this Mac only.
+    var restoresItemOrder = false {
+        didSet {
+            Defaults.set(restoresItemOrder, forKey: .restoresItemOrder)
+        }
+    }
+
     /// A Boolean value that indicates whether holzBar draws a stand-in icon for a visible app
     /// whose icon macOS 27 hides anyway. Off, no stand-in exists and nothing observes the apps.
     var standInIcons = true {
@@ -366,6 +374,7 @@ final class GeneralSettings {
         Defaults.ifPresent(key: .clockOpensNotificationCenter, assign: &clockOpensNotificationCenter)
         Defaults.ifPresent(key: .appliesLayoutChangesImmediately, assign: &appliesLayoutChangesImmediately)
         Defaults.ifPresent(key: .commandDragSetsSection, assign: &commandDragSetsSection)
+        Defaults.ifPresent(key: .restoresItemOrder, assign: &restoresItemOrder)
         Defaults.ifPresent(key: .standInIcons, assign: &standInIcons)
         Defaults.ifPresent(key: .showsNotchOverflowInShelf, assign: &showsNotchOverflowInShelf)
         Defaults.ifPresent(key: .smartCategories, assign: &smartCategories)

@@ -835,6 +835,11 @@ extension MenuBarItemManager {
                     needsOrderSave = false
                     saveOrderOnly()
                 }
+                // The restore of the saved order looks at the bar after the order is saved, so
+                // an arrangement of the user is the saved order before it is compared.
+                if #available(macOS 27.0, *), !Task.isCancelled {
+                    appState?.existingOrderRestore27?.barWasRead(items: items)
+                }
                 return
             }
 
