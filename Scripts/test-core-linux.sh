@@ -19,8 +19,15 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-scratch="$(mktemp -d)"
-trap 'rm -rf "$scratch"' EXIT
+if [[ -n "${HOLZBAR_TEST_CACHE:-}" ]]; then
+  # Persistent scratch (used by Scripts/fast-check.sh): only changed files are built again.
+  scratch="$HOLZBAR_TEST_CACHE"
+  mkdir -p "$scratch"
+  rm -rf "$scratch/Sources" "$scratch/Tests"
+else
+  scratch="$(mktemp -d)"
+  trap 'rm -rf "$scratch"' EXIT
+fi
 
 sources=(
   AboutUpdateCommands
@@ -454,7 +461,7 @@ else
 fi
 
 # The heredoc is unquoted so that ${platforms} expands; the body has no other dollar sign.
-cat > "$scratch/Package.swift" <<SWIFT
+cat > "$scratch/Package.swift.new" <<SWIFT
 // swift-tools-version:6.2
 import PackageDescription
 
@@ -472,6 +479,11 @@ let package = Package(
     ]
 )
 SWIFT
+if cmp -s "$scratch/Package.swift.new" "$scratch/Package.swift" 2>/dev/null; then
+  rm "$scratch/Package.swift.new"
+else
+  mv "$scratch/Package.swift.new" "$scratch/Package.swift"
+fi
 
 cd "$scratch"
 swift test "$@"
