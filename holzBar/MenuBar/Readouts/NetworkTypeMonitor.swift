@@ -53,6 +53,28 @@ final class NetworkTypeMonitor {
         monitor = nil
     }
 
+    /// Reads the kind of the network once: starts a monitor, takes its first answer and stops it
+    /// again. `nil` when no answer comes within `timeout`. Nothing outlives the call.
+    static func readOnce(timeout: Duration = .seconds(1)) async -> NetworkType? {
+        let monitor = NetworkTypeMonitor()
+        let answer = OneAnswer()
+        let timer = Task {
+            do {
+                try await Task.sleep(for: timeout)
+            } catch {
+                return
+            }
+            answer.finish(nil)
+        }
+        let type = await withCheckedContinuation { (continuation: CheckedContinuation<NetworkType?, Never>) in
+            answer.continuation = continuation
+            monitor.start { answer.finish($0) }
+        }
+        timer.cancel()
+        monitor.stop()
+        return type
+    }
+
     private func deliver(
         _ type: NetworkType,
         from sender: NWPathMonitor,
@@ -63,5 +85,17 @@ final class NetworkTypeMonitor {
             return
         }
         onChange(type)
+    }
+}
+
+/// The one answer of ``NetworkTypeMonitor/readOnce(timeout:)``: the first of the update and the
+/// timeout resumes the waiting call, any later one is ignored.
+@MainActor
+private final class OneAnswer {
+    var continuation: CheckedContinuation<NetworkType?, Never>?
+
+    func finish(_ type: NetworkType?) {
+        continuation?.resume(returning: type)
+        continuation = nil
     }
 }

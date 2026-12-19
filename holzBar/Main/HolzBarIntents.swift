@@ -13,7 +13,7 @@ import AppIntents
 // only does what the user put into a shortcut, so nothing here asks first (unlike
 // `holzbar://profile/<name>`, which any app can open). Another app or a web page can start a
 // shortcut, though, so a display set to Collapse keeps its hidden items hidden from an action
-// as it does from a URL command.
+// as it does from a URL command. The status action only reads and returns no names.
 
 // MARK: - Errors
 
@@ -261,6 +261,25 @@ struct GetActiveAutomationRulesIntent: AppIntent {
     func perform() async throws -> some IntentResult & ReturnsValue<[String]> {
         let manager = try intentAppState().automation
         return .result(value: manager.activeRules.map(\.name))
+    }
+}
+
+// MARK: - Status
+
+/// Returns what holzBar knows about this Mac and about itself as one JSON text: the master
+/// switch, the sections as flags and counts, the modules, and the System readouts values that
+/// are switched on. It holds no names and changes nothing.
+struct GetHolzBarStatusIntent: AppIntent {
+    static let title: LocalizedStringResource = "Get holzBar Status"
+
+    static let description = IntentDescription(
+        "Returns what holzBar knows about this Mac and about itself as JSON text: the menu bar manager, the sections, the modules and the system values. It holds no names."
+    )
+
+    @MainActor
+    func perform() async throws -> some IntentResult & ReturnsValue<String> {
+        let appState = try intentAppState()
+        return .result(value: await LocalStatusReader.read(appState: appState))
     }
 }
 
