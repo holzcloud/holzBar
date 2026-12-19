@@ -1005,9 +1005,25 @@ private struct HolzBarShelfContentView: View {
     }
 
     /// The steps of a drag for a tile, or `nil` when it cannot be dragged: only an item of the
-    /// hidden or always-hidden section that holzBar can move is dragged.
+    /// hidden or always-hidden section that holzBar can move is dragged. An item macOS keeps in
+    /// place gets a drag that is refused at its start, with a notice.
     private func dragActions(for tile: ShelfTile, item: MenuBarItem, image: NSImage?) -> HolzBarShelfDragActions? {
-        guard appState.settings.general.shelfDragsTiles, tile.group != .visible, item.isMovable else {
+        guard appState.settings.general.shelfDragsTiles, tile.group != .visible else {
+            return nil
+        }
+        if item.isHeldByMacOS {
+            return HolzBarShelfDragActions(
+                image: image,
+                canBegin: {
+                    appState.layoutUndo.showNotice(String(localized: "macOS holds this item in place."), place: .menuBar)
+                    return false
+                },
+                began: {},
+                moved: {},
+                ended: {}
+            )
+        }
+        guard item.isMovable else {
             return nil
         }
         return HolzBarShelfDragActions(
