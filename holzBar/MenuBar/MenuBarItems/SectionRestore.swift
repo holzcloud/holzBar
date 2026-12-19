@@ -79,7 +79,7 @@ extension MenuBarItemManager {
     /// are not on the bar now (their apps are not running) are kept. An item that still carries a
     /// launch placeholder title (`ItemPlaceholder`) is not saved: its key is not its own yet.
     func saveSections() {
-        guard backend.canMoveItems else {
+        guard backend.canMoveItems, allowsAutomaticLayoutWork else {
             return
         }
         var stored = storedSectionIndexes()
@@ -119,6 +119,9 @@ extension MenuBarItemManager {
     /// Saves only the order of the cached items, for a backend that cannot move items (the
     /// sections are not saved there). Only the number of items is logged.
     func saveOrderOnly() {
+        guard allowsAutomaticLayoutWork else {
+            return
+        }
         saveOrder(of: itemCache.managedItems)
     }
 
@@ -309,7 +312,7 @@ extension MenuBarItemManager {
         items givenItems: [MenuBarItem]?,
         controlItems givenControlItems: ControlItemPair?
     ) async {
-        guard backend.canMoveItems, let appState else {
+        guard backend.canMoveItems, allowsAutomaticLayoutWork, let appState else {
             return
         }
         guard !isReconcilingSections else {

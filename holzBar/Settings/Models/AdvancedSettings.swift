@@ -103,8 +103,11 @@ final class AdvancedSettings {
             Defaults.set(asksWhereNewAppGoes, forKey: .asksWhereNewAppGoes)
             if #available(macOS 27.0, *) {
                 if asksWhereNewAppGoes {
-                    // The model is created by this event, never by a view reading it.
-                    _ = appState?.newAppQuestions27
+                    // The model is created by this event, never by a view reading it, and not
+                    // while holzBar does not manage the menu bar.
+                    if appState?.settings.general.managesMenuBar ?? true {
+                        _ = appState?.newAppQuestions27
+                    }
                 } else {
                     // Off means no cost: every waiting question goes, and so does the kept list.
                     appState?.existingNewAppQuestions27?.switchDidTurnOff()

@@ -861,7 +861,7 @@ final class AutomationManager {
     private func followItemRules(facts: AutomationFacts) {
         // A pending pass reads everything again when it runs, so it is not postponed. While
         // holzBar's own move settles the cache may show the old sections.
-        guard itemRuleTask == nil, !isMovingItems, let appState else {
+        guard itemRuleTask == nil, !isMovingItems, let appState, appState.settings.general.managesMenuBar else {
             return
         }
         let follows = itemFollows(facts: facts)
@@ -952,7 +952,8 @@ final class AutomationManager {
     /// that from the move: the item counts as reached or not by where it ended up, and the next
     /// look decides from there.
     private func moveItems() async -> ItemPassOutcome {
-        guard let appState else {
+        // The rules move nothing while holzBar does not manage the menu bar.
+        guard let appState, appState.settings.general.managesMenuBar else {
             return .done
         }
         // A move must not race the launch restore.
