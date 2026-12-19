@@ -132,12 +132,12 @@ final class LayoutBarItemView: NSView {
         // VoiceOver reads every item as a button with its name and section, and offers the
         // moves as actions (see Accessibility below).
         setAccessibilityElement(true)
-        self.isEnabled = item.isMovable
-        if #available(macOS 27.0, *) {
+        self.isEnabled = item.isMovable && !item.isHeldByMacOS
+        if item.isHeldByMacOS {
+            self.toolTip = String(localized: "macOS holds this item in place.")
+        } else if #available(macOS 27.0, *) {
             // macOS 27 hides whole apps, so an item is placed by its app.
-            if !item.isMovable {
-                self.toolTip = String(localized: "macOS 27 doesn't let apps hide this system item.")
-            } else if item.sourceApplication?.bundleIdentifier == nil {
+            if item.sourceApplication?.bundleIdentifier == nil {
                 self.isEnabled = false
                 self.toolTip = String(localized: "macOS 27 hides whole apps, and holzBar can't tell which app this item belongs to.")
             }

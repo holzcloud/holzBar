@@ -127,15 +127,13 @@ final class LayoutEditor {
 
     /// Why an item cannot be moved from the pane (the tile's own tooltip), or `nil` when it can.
     func paneMoveRefusal(for item: MenuBarItem) -> String? {
+        if item.isHeldByMacOS {
+            return String(localized: "macOS holds this item in place.")
+        }
         if #available(macOS 27.0, *) {
-            if !item.isMovable {
-                return String(localized: "macOS 27 doesn't let apps hide this system item.")
-            }
             if item.sourceApplication?.bundleIdentifier == nil {
                 return String(localized: "macOS 27 hides whole apps, and holzBar can't tell which app this item belongs to.")
             }
-        } else if !item.isMovable {
-            return String(localized: "Menu bar item is not movable.")
         }
         return nil
     }
@@ -554,7 +552,7 @@ final class LayoutEditor {
     }
 
     private func entry(for item: MenuBarItem, key: String) -> LayoutDraft.Entry {
-        var isLocked = item.isControlItem || !item.isMovable
+        var isLocked = item.isControlItem || item.isHeldByMacOS
         var group = key
         if #available(macOS 27.0, *) {
             // macOS 27 hides whole applications; an item without one cannot be placed.
