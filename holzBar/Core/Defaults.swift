@@ -154,6 +154,10 @@ nonisolated extension Defaults {
         case holzBarIcon = "IceIcon"
         case customHolzBarIconIsTemplate = "CustomIceIconIsTemplate"
         case useShelf = "UseIceBar"
+        /// Whether holzBar hides, divides and arranges menu bar items (a boolean, on by default).
+        /// Off, it hides nothing, shows no divider and no Shelf, moves nothing and keeps the saved
+        /// layout untouched. Stored on this Mac only: never exported or imported.
+        case managesMenuBar = "ManagesMenuBar"
         /// Whether the holzBar Shelf fades in when it opens. Earlier versions wrote it; it is read
         /// only to choose the animation style of a user who never chose one
         /// (`RevealAnimationStyle.migrated`).
@@ -648,6 +652,7 @@ nonisolated extension Defaults.Key {
             .displayControlsExternalMonitors,
             .readoutsReadsGPU,
             .dockBadgesReadsCounts,
+            .managesMenuBar,
             .systemAlertsCPU,
             .systemAlertsMemoryPressure,
             .systemAlertsThermal,
@@ -912,6 +917,7 @@ nonisolated extension Defaults.Key {
         .displayControlsDimLevels,
         .readoutsReadsGPU,
         .dockBadgesReadsCounts,
+        .managesMenuBar,
         .indicatorsReplacesSystemDisplay,
         .systemAlertsNotifications,
         .notchHubCutout,

@@ -1,0 +1,69 @@
+// SPDX-FileCopyrightText: 2026 holzcloud
+// SPDX-License-Identifier: GPL-3.0-only
+
+import Testing
+@testable import HolzBarCore
+
+@Suite("Manage the menu bar switch")
+struct ManagerSwitchTests {
+    private let ownBundle = "com.holzcloud.holzBar"
+
+    @Test("Nothing stored means on, a stored value is what it says")
+    func storedValue() {
+        #expect(ManagerSwitch.isOn(stored: nil))
+        #expect(ManagerSwitch.isOn(stored: true))
+        #expect(!ManagerSwitch.isOn(stored: false))
+    }
+
+    @Test("The target passes through while on and is always empty while off")
+    func target() {
+        let sets: [Set<String>] = [["a", "b"], ["c"]]
+        #expect(ManagerSwitch.target(sets, isOn: true) == sets)
+        #expect(ManagerSwitch.target(sets, isOn: false).isEmpty)
+        #expect(ManagerSwitch.target([], isOn: true).isEmpty)
+        #expect(ManagerSwitch.target([], isOn: false).isEmpty)
+    }
+
+    @Test("Both dividers are out while off; on, the always-hidden one follows its setting")
+    func dividers() {
+        for alwaysHidden in [false, true] {
+            for enabled in [false, true] {
+                #expect(!ManagerSwitch.dividerBelongsInMenuBar(
+                    isAlwaysHidden: alwaysHidden, alwaysHiddenEnabled: enabled, isOn: false
+                ))
+            }
+        }
+        #expect(ManagerSwitch.dividerBelongsInMenuBar(isAlwaysHidden: false, alwaysHiddenEnabled: false, isOn: true))
+        #expect(ManagerSwitch.dividerBelongsInMenuBar(isAlwaysHidden: false, alwaysHiddenEnabled: true, isOn: true))
+        #expect(!ManagerSwitch.dividerBelongsInMenuBar(isAlwaysHidden: true, alwaysHiddenEnabled: false, isOn: true))
+        #expect(ManagerSwitch.dividerBelongsInMenuBar(isAlwaysHidden: true, alwaysHiddenEnabled: true, isOn: true))
+    }
+
+    @Test("The Shelf is never used while off and follows the request while on")
+    func shelf() {
+        #expect(!ManagerSwitch.usesShelf(requested: true, isOn: false))
+        #expect(!ManagerSwitch.usesShelf(requested: false, isOn: false))
+        #expect(ManagerSwitch.usesShelf(requested: true, isOn: true))
+        #expect(!ManagerSwitch.usesShelf(requested: false, isOn: true))
+    }
+
+    @Test("Automatic layout work is allowed only while on")
+    func automaticWork() {
+        #expect(ManagerSwitch.allowsAutomaticLayoutWork(isOn: true))
+        #expect(!ManagerSwitch.allowsAutomaticLayoutWork(isOn: false))
+    }
+
+    @Test("The switch is a local-only Boolean that no settings file can set")
+    func keyStaysLocal() {
+        #expect(Defaults.Key.managesMenuBar.rawValue == "ManagesMenuBar")
+        #expect(Defaults.Key.managesMenuBar.settingsKind == .bool)
+        #expect(Defaults.Key.localOnlyKeys.contains(.managesMenuBar))
+        #expect(Defaults.Key.importableKinds["ManagesMenuBar"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["ManagesMenuBar": false, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["ManagesMenuBar"])
+    }
+}

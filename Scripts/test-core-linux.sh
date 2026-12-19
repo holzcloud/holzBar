@@ -135,6 +135,7 @@ sources=(
   LiveActivity
   LiveActivityItem
   LossyJSONList
+  ManagerSwitch
   MenuBarAnchor
   MenuBarBackendKind
   MenuBarDragDecider
@@ -334,6 +335,7 @@ tests=(
   LegacyRevealRulesTests
   LiveActivityItemTests
   LossyJSONListTests
+  ManagerSwitchTests
   MenuBarAnchorTests
   MenuBarDragDeciderTests
   MenuBarFitTests
