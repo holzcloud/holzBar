@@ -86,9 +86,14 @@ struct LayoutListView: View {
                     .truncationMode(.tail)
                     .foregroundStyle(HolzBarTheme.Palette.textSecondary)
                     .frame(width: HolzBarTheme.LayoutList.appColumnWidth, alignment: .leading)
-                sectionPicker(for: item)
-                    .frame(width: HolzBarTheme.LayoutList.sectionColumnWidth, alignment: .leading)
-                    .focused($focusedRow, equals: item.windowID)
+                if item.isHeldByMacOS {
+                    heldText
+                        .frame(width: HolzBarTheme.LayoutList.sectionColumnWidth, alignment: .leading)
+                } else {
+                    sectionPicker(for: item)
+                        .frame(width: HolzBarTheme.LayoutList.sectionColumnWidth, alignment: .leading)
+                        .focused($focusedRow, equals: item.windowID)
+                }
             }
         }
         .background {
@@ -112,6 +117,16 @@ struct LayoutListView: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// The section column of an item macOS keeps in place: it has no pop-up to focus.
+    private var heldText: some View {
+        Text("Held by macOS")
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .foregroundStyle(HolzBarTheme.Palette.textSecondary)
+            .help(Text("macOS holds this item in place."))
+            .accessibilityHint(Text("macOS holds this item in place."))
     }
 
     private var tintOpacity: Double {
