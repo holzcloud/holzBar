@@ -201030,6 +201030,125 @@
           }
         }
       }
+    },
+    "This file holds more layout profiles than holzBar takes. Remove some, export the file again, then import it. Maximum: %lld" : {
+      "comment" : "Second line of the message when a settings file is refused because it holds more layout profiles than the limit; the number is the limit",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tento soubor obsahuje více profilů uspořádání, než holzBar přijímá. Několik jich smažte, soubor znovu exportujte a potom ho importujte. Maximum: %lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei enthält mehr Layoutprofile, als holzBar übernimmt. Entferne einige, exportiere die Datei erneut und importiere sie dann. Höchstens: %lld"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este archivo contiene más perfiles de disposición de los que holzBar admite. Elimina algunos, vuelve a exportar el archivo e impórtalo después. Máximo: %lld"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce fichier contient plus de profils de disposition que holzBar n'en accepte. Supprimez-en quelques-uns, exportez à nouveau le fichier, puis importez-le. Maximum : %lld"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ez a fájl több elrendezésprofilt tartalmaz, mint amennyit a holzBar elfogad. Töröljön néhányat, exportálja újra a fájlt, majd importálja. Legfeljebb: %lld"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "File ini berisi lebih banyak profil tata letak daripada yang diterima holzBar. Hapus beberapa, ekspor ulang file, lalu impor. Maksimal: %lld"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questo file contiene più profili di layout di quanti ne accetti holzBar. Eliminane alcuni, esporta di nuovo il file, poi importalo. Massimo: %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このファイルには、holzBarが受け付ける数より多くのレイアウトプロファイルが含まれています。いくつか削除してファイルをもう一度書き出し、あらためて読み込んでください。最大: %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 파일에는 holzBar가 받아들이는 것보다 많은 레이아웃 프로파일이 들어 있습니다. 일부를 삭제하고 파일을 다시 내보낸 다음 가져오세요. 최대: %lld"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dit bestand bevat meer indelingsprofielen dan holzBar accepteert. Verwijder er enkele, exporteer het bestand opnieuw en importeer het dan. Maximum: %lld"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ten plik zawiera więcej profili układu, niż przyjmuje holzBar. Usuń kilka, wyeksportuj plik ponownie, a potem go zaimportuj. Maksimum: %lld"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Este arquivo contém mais perfis de layout do que o holzBar aceita. Remova alguns, exporte o arquivo de novo e importe-o em seguida. Máximo: %lld"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Questa datoteca cuntegna dapli profils da disposiziun che holzBar n'accepta. Stizza enqual, exporta la datoteca danovamain e importescha ella lura. Maximum: %lld"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле больше профилей раскладки, чем принимает holzBar. Удалите часть, экспортируйте файл заново и импортируйте его. Максимум: %lld"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den här filen innehåller fler layoutprofiler än holzBar tar emot. Ta bort några, exportera filen igen och importera den sedan. Högst: %lld"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu dosya, holzBar'ın kabul ettiğinden fazla düzen profili içeriyor. Birkaçını silin, dosyayı yeniden dışa aktarın, sonra içe aktarın. En fazla: %lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому файлі більше профілів розкладки, ніж приймає holzBar. Видаліть кілька, експортуйте файл знову й імпортуйте його. Максимум: %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此文件包含的布局配置文件数量超过 holzBar 可接受的上限。请删除一些，重新导出文件，然后再导入。上限：%lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此檔案包含的佈局設定檔數量超過 holzBar 可接受的上限。請刪除一些，重新輸出檔案，然後再輸入。上限：%lld"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
