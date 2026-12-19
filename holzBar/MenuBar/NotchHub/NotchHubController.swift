@@ -145,6 +145,12 @@ final class NotchHubController: HubHost {
         var liveZone: NotchHubGeometry.Rect?
     }
 
+    /// What decides how every display is laid out: the cutout choice and where the hub opens.
+    private struct DisplayConfiguration: Equatable {
+        var cutout: DisplayCutoutOverride
+        var placement: NotchHubGeometry.Placement
+    }
+
     /// What decides whether the hover monitor and its zones exist.
     private struct HoverConfiguration: Equatable {
         var opensOnHover: Bool
@@ -274,7 +280,10 @@ final class NotchHubController: HubHost {
                 self?.updateHover()
             }
             cutoutLoop = ObservationLoop.observe { [weak appState] in
-                appState?.settings.notchHub.cutoutOverride ?? .automatic
+                guard let settings = appState?.settings.notchHub else {
+                    return DisplayConfiguration(cutout: .automatic, placement: .atNotch)
+                }
+                return DisplayConfiguration(cutout: settings.cutoutOverride, placement: settings.placement)
             } onChange: { [weak self] _ in
                 self?.cutoutDidChange()
             }
@@ -950,8 +959,8 @@ final class NotchHubController: HubHost {
         hoverMonitor = monitor
     }
 
-    /// The "Display cutout" choice changed, so every geometry worked out under the old one is
-    /// stale: an open hub closes, as it does when the displays change, the hover zones are built
+    /// The "Display cutout" choice or the hub's position changed, so every geometry worked out
+    /// under the old one is stale: an open hub closes, as it does when the displays change, the hover zones are built
     /// again and a placed live state is laid out again.
     private func cutoutDidChange() {
         close()
@@ -1573,6 +1582,9 @@ final class NotchHubController: HubHost {
     /// The user's "Display cutout" setting can override the detection; it never invents a cutout
     /// where none was found (``DisplayCutout/resolve(detected:override:)``).
     ///
+    /// The user's "Hub position" is applied last (``NotchHubGeometry/display(for:base:)``), so the
+    /// hub, its seed, its live state, its alerts and its hover zones all follow it.
+    ///
     /// The alerts' own surface reads the display through this one function as well.
     func display(of screen: NSScreen) -> NotchHubGeometry.Display {
         let frame = screen.frame
@@ -1609,12 +1621,14 @@ final class NotchHubController: HubHost {
         } else {
             menuBarHeight = NSStatusBar.system.thickness
         }
-        return NotchHubGeometry.Display(
+        let base = NotchHubGeometry.Display(
             width: Double(frame.width),
             height: Double(frame.height),
             menuBarHeight: Double(menuBarHeight),
             notch: notch,
             island: island
         )
+        let placement = appState?.settings.notchHub.placement ?? .atNotch
+        return NotchHubGeometry.display(for: placement, base: base)
     }
 }

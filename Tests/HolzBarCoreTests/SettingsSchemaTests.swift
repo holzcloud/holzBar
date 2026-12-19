@@ -483,6 +483,21 @@ struct SettingsSchemaTests {
         #expect(result.ignored == ["NotchHubCutout"])
     }
 
+    @Test("The Notch hub's position is a local-only whole number from 0 to 1 that no file can set")
+    func notchHubPlacementStaysLocal() {
+        #expect(Defaults.Key.notchHubPlacement.rawValue == "NotchHubPlacement")
+        #expect(Defaults.Key.notchHubPlacement.settingsKind == .number)
+        #expect(Defaults.Key.notchHubPlacement.numberRule == .wholeNumber(0...1))
+        #expect(Defaults.Key.localOnlyKeys.contains(.notchHubPlacement))
+        #expect(Defaults.Key.importableKinds["NotchHubPlacement"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["NotchHubPlacement": 1, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["NotchHubPlacement"])
+    }
+
     @Test("What holzBar does when the menu bar is full travels with a settings file, as 0, 1 or 2 only")
     func makeRoomModeTravels() {
         #expect(Defaults.Key.makeRoomMode.rawValue == "MakeRoomMode")
