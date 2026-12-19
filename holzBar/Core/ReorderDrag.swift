@@ -332,18 +332,23 @@ nonisolated enum ReorderDrag {
         }
 
         /// The first condition that applies, in the fixed order of the cases above, or `nil`.
+        ///
+        /// - Parameter requiresRevealedBar: Whether the bar must be fully revealed. A run that
+        ///   plans only over the items the bar shows (the restore of the saved order) does not
+        ///   need it, and never reveals anything itself; the other conditions stay as they are.
         static func blocker(
             isTrusted: Bool,
             barIsRevealed: Bool,
             buttonIsDown: Bool,
             isOnActiveDisplay: Bool,
             isRunning: Bool,
-            isBlockedThisSession: Bool
+            isBlockedThisSession: Bool,
+            requiresRevealedBar: Bool = true
         ) -> Blocker? {
             if !isTrusted {
                 return .notTrusted
             }
-            if !barIsRevealed {
+            if requiresRevealedBar, !barIsRevealed {
                 return .barNotRevealed
             }
             if buttonIsDown {

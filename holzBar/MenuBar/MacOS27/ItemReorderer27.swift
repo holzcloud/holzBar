@@ -66,10 +66,13 @@ enum ItemReorderer27 {
     ///   stand between the item and its destination,
     ///   ``EventError/userInputNotPaused`` while the user keeps using the mouse, and
     ///   ``EventError/cannotComplete`` when the drag did not land.
+    /// - Parameter requiresRevealedBar: Whether the bar must be fully revealed. The restore of the
+    ///   saved order moves only items the bar shows and passes `false`; everything else keeps `true`.
     static func move(
         _ item: MenuBarItem,
         to destination: MenuBarItemManager.MoveDestination,
-        appState: AppState
+        appState: AppState,
+        requiresRevealedBar: Bool = true
     ) async throws {
         guard item.isMovable else {
             throw EventError.itemNotMovable(item)
@@ -95,7 +98,11 @@ enum ItemReorderer27 {
         case .unknown:
             throw EventError.cannotComplete
         }
-        let outcome = await sort(desired: wanted.compactMap { CGWindowID($0) }, appState: appState)
+        let outcome = await sort(
+            desired: wanted.compactMap { CGWindowID($0) },
+            appState: appState,
+            requiresRevealedBar: requiresRevealedBar
+        )
         if outcome.blocker == .buttonDown || outcome.stop == .interrupted {
             throw EventError.userInputNotPaused
         }
@@ -114,12 +121,19 @@ enum ItemReorderer27 {
     /// run is capped at the number of planned moves plus three. It never throws: the outcome
     /// says what happened.
     ///
-    /// - Parameter desired: The section's items in the wanted order, by window identifier.
-    ///   Items not in it, and items that cannot be dragged, stay where they are.
-    static func sort(desired: [CGWindowID], appState: AppState) async -> Outcome {
+    /// - Parameters:
+    ///   - desired: The section's items in the wanted order, by window identifier.
+    ///     Items not in it, and items that cannot be dragged, stay where they are.
+    ///   - requiresRevealedBar: Whether the bar must be fully revealed to start and between drags.
+    static func sort(desired: [CGWindowID], appState: AppState, requiresRevealedBar: Bool = true) async -> Outcome {
         var outcome = Outcome()
         let startDisplay = Bridging.getActiveMenuBarDisplayID()
-        if let blocker = preflight(appState: appState, startDisplay: startDisplay, isStarting: true) {
+        if let blocker = preflight(
+            appState: appState,
+            startDisplay: startDisplay,
+            isStarting: true,
+            requiresRevealedBar: requiresRevealedBar
+        ) {
             outcome.blocker = blocker
             return outcome
         }
@@ -135,7 +149,12 @@ enum ItemReorderer27 {
                 break
             }
             if session != nil,
-               let blocker = preflight(appState: appState, startDisplay: startDisplay, isStarting: false) {
+               let blocker = preflight(
+                   appState: appState,
+                   startDisplay: startDisplay,
+                   isStarting: false,
+                   requiresRevealedBar: requiresRevealedBar
+               ) {
                 outcome.blocker = blocker
                 break
             }
@@ -186,7 +205,8 @@ enum ItemReorderer27 {
     private static func preflight(
         appState: AppState,
         startDisplay: CGDirectDisplayID?,
-        isStarting: Bool
+        isStarting: Bool,
+        requiresRevealedBar: Bool
     ) -> ReorderDrag.Preflight.Blocker? {
         let active = Bridging.getActiveMenuBarDisplayID()
         return ReorderDrag.Preflight.blocker(
@@ -195,7 +215,8 @@ enum ItemReorderer27 {
             buttonIsDown: MouseHelpers.isButtonPressed(),
             isOnActiveDisplay: active != nil && active == startDisplay,
             isRunning: isStarting && isRunning,
-            isBlockedThisSession: isStarting && isBlockedThisSession
+            isBlockedThisSession: isStarting && isBlockedThisSession,
+            requiresRevealedBar: requiresRevealedBar
         )
     }
 

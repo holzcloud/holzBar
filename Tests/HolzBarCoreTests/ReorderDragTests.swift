@@ -280,6 +280,49 @@ struct ReorderDragTests {
 
     // MARK: Preflight
 
+    @Test("A run that does not need a revealed bar is not stopped by one that is not, and keeps every other order")
+    func preflightWithoutRevealedBar() {
+        typealias Blocker = ReorderDrag.Preflight.Blocker
+        func blocker(
+            trusted: Bool = true,
+            revealed: Bool = false,
+            button: Bool = false,
+            display: Bool = true,
+            running: Bool = false,
+            blocked: Bool = false,
+            requires: Bool = false
+        ) -> Blocker? {
+            ReorderDrag.Preflight.blocker(
+                isTrusted: trusted,
+                barIsRevealed: revealed,
+                buttonIsDown: button,
+                isOnActiveDisplay: display,
+                isRunning: running,
+                isBlockedThisSession: blocked,
+                requiresRevealedBar: requires
+            )
+        }
+        #expect(blocker() == nil)
+        #expect(blocker(revealed: true) == nil)
+        #expect(blocker(trusted: false, button: true, display: false, running: true, blocked: true) == .notTrusted)
+        #expect(blocker(button: true, display: false, running: true, blocked: true) == .buttonDown)
+        #expect(blocker(display: false, running: true, blocked: true) == .notOnActiveDisplay)
+        #expect(blocker(running: true, blocked: true) == .alreadyRunning)
+        #expect(blocker(blocked: true) == .turnedOffThisSession)
+        // The default and an explicit true still ask for the revealed bar.
+        #expect(blocker(requires: true) == .barNotRevealed)
+        #expect(
+            ReorderDrag.Preflight.blocker(
+                isTrusted: true,
+                barIsRevealed: false,
+                buttonIsDown: false,
+                isOnActiveDisplay: true,
+                isRunning: false,
+                isBlockedThisSession: false
+            ) == .barNotRevealed
+        )
+    }
+
     @Test("The first blocker in the fixed order wins, and no blocker gives none")
     func preflightPriority() {
         typealias Blocker = ReorderDrag.Preflight.Blocker

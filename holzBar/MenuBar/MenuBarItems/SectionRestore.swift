@@ -161,6 +161,10 @@ extension MenuBarItemManager {
     /// the old sections never undo the user's move. Where items cannot be moved (macOS 27) only
     /// the order is saved, from a settled bar (`ItemOrder.shouldSaveRequestedOrder`).
     func saveSectionsSoon() {
+        // What the user arranged is the saved order first: the restore of the saved order waits.
+        if #available(macOS 27.0, *) {
+            appState?.existingOrderRestore27?.noteUserArrangement()
+        }
         guard backend.canMoveItems else {
             // Nothing is moved here and the sections are kept per app, so only the order is
             // saved, once the bar has taken the arrangement. The same single delayed read; the
