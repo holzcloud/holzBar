@@ -88,6 +88,15 @@ nonisolated enum ItemOrder {
         return Array(result.prefix(maximumKeys))
     }
 
+    /// Whether a requested save of the order may run now. An order is the user's only when it was
+    /// asked for after an arrangement (a drop, a drag, an apply) and is read from a settled bar:
+    /// never from a bar that is rearranging after a wake or a display change, never while an item
+    /// is being dragged, and never from a plain read of the bar. A request that is held back is
+    /// not lost; the caller keeps it for the next read.
+    static func shouldSaveRequestedOrder(isRequested: Bool, isSettled: Bool, isDragging: Bool) -> Bool {
+        isRequested && isSettled && !isDragging
+    }
+
     private static func valid(_ keys: [String]) -> [String] {
         var seen = Set<String>()
         return keys.filter { key in
