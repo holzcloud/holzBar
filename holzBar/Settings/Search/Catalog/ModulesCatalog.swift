@@ -65,6 +65,7 @@ extension SettingsCatalog {
             .modulesNotchHubOpensOnHover,
             .modulesNotchHubGestures,
             .modulesNotchHubDisplays,
+            .modulesNotchHubPlacement,
             .modulesNotchHubCutout,
             .modulesNotchHubBounces,
             // Settings of the hub modules, in catalog order.
@@ -263,6 +264,15 @@ extension SettingsEntry {
         group: SettingsCatalog.ModulesPane.notch,
         label: String(localized: "Display cutout"),
         info: String(localized: "Where the hub opens around the camera. Automatic tells a notch from Apple's Dynamic Island; choose one if it is wrong. With the Dynamic Island the hub opens below it."),
+        module: NotchHubController.moduleID
+    )
+
+    static let modulesNotchHubPlacement = SettingsEntry(
+        id: "modulesNotchHubPlacement",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.notch,
+        label: String(localized: "Hub position"),
+        info: String(localized: "Where the hub opens. At the notch grows the hub from the notch. Below the notch hangs it under the notch, or centred under the menu bar on a display without a notch. The two never show together."),
         module: NotchHubController.moduleID
     )
 

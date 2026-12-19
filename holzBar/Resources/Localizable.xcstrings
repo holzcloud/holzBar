@@ -202220,6 +202220,482 @@
           }
         }
       }
+    },
+    "Hub position" : {
+      "comment" : "Label of the picker that chooses where the hub opens: at the notch or below it.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poloha centra"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position des Hubs"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posición del hub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Position du hub"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A központ helye"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posisi pusat"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posizione del hub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハブの位置"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허브 위치"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Positie van de hub"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Położenie centrum"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posição do hub"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posiziun dal hub"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Положение хаба"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Centrets plats"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merkezin konumu"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розташування центру"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中枢的位置"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中心的位置"
+          }
+        }
+      }
+    },
+    "Where the hub opens. At the notch grows the hub from the notch. Below the notch hangs it under the notch, or centred under the menu bar on a display without a notch. The two never show together." : {
+      "comment" : "Help text of the Hub position picker in Settings.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kde se centrum otevře. U výřezu vyrůstá z výřezu. Pod výřezem visí pod ním, nebo je na displeji bez výřezu vycentrované pod řádkem nabídek. Obojí se nikdy nezobrazí zároveň."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wo sich der Hub öffnet. Am Notch wächst er aus dem Notch heraus. Unter dem Notch hängt er darunter, auf einem Bildschirm ohne Notch mittig unter der Menüleiste. Beides erscheint nie zugleich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dónde se abre el hub. En el notch, crece desde el notch. Debajo del notch, cuelga debajo de él, o centrado bajo la barra de menús en una pantalla sin notch. Nunca se muestran los dos a la vez."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’endroit où le hub s’ouvre. À l’encoche, il sort de l’encoche. Sous l’encoche, il se place en dessous, ou centré sous la barre des menus sur un écran sans encoche. Les deux ne s’affichent jamais ensemble."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hol nyílik meg a központ. A notchnál a notchból nő ki. A notch alatt alatta lóg, notch nélküli kijelzőn pedig középen, a menüsor alatt jelenik meg. A kettő soha nem látszik egyszerre."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempat pusat terbuka. Di notch, pusat tumbuh dari notch. Di bawah notch, pusat menggantung di bawahnya, atau di tengah di bawah bar menu pada layar tanpa notch. Keduanya tidak pernah tampil bersamaan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dove si apre il hub. Al notch, esce dal notch. Sotto il notch, si appende sotto di esso, oppure al centro sotto la barra dei menu su un monitor senza notch. I due non compaiono mai insieme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハブが開く位置です。「ノッチに」ではノッチから広がります。「ノッチの下に」ではノッチの下に表示され、ノッチのないディスプレイではメニューバーの下の中央に表示されます。両方が同時に表示されることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허브가 열리는 위치입니다. ‘노치에’는 노치에서 펼쳐지고, ‘노치 아래에’는 노치 아래에 걸리며, 노치가 없는 디스플레이에서는 메뉴 막대 아래 가운데에 표시됩니다. 둘이 동시에 나타나지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waar de hub opent. Bij de notch groeit hij uit de notch. Onder de notch hangt hij eronder, of gecentreerd onder de menubalk op een beeldscherm zonder notch. De twee verschijnen nooit tegelijk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdzie otwiera się centrum. Przy notchu wyrasta z notcha. Pod notchem wisi pod nim, a na wyświetlaczu bez notcha jest wyśrodkowane pod paskiem menu. Obie wersje nigdy nie pokazują się razem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onde o hub se abre. No notch, ele cresce a partir do notch. Abaixo do notch, fica pendurado sob ele, ou centralizado sob a barra de menus em uma tela sem notch. Os dois nunca aparecem juntos."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nua che il hub s’avra. Al notch creschi el or dal notch. Sut il notch pende el sut il notch, u en il mez sut la trav da menu sin in monitur senza notch. Ils dus na cumparan mai ensemen."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Где открывается хаб. «У выреза» — он вырастает из выреза. «Под вырезом» — он висит под ним, а на дисплее без выреза располагается по центру под строкой меню. Оба варианта никогда не показываются одновременно."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Var centret öppnas. Vid notchen växer det ut ur notchen. Under notchen hänger det under den, eller centrerat under menyraden på en skärm utan notch. De två visas aldrig samtidigt."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Merkezin nerede açılacağı. Notch’ta, notch’tan büyür. Notch’un altında, onun altında asılı durur; notch’u olmayan ekranda menü çubuğunun altında ortalanır. İkisi hiçbir zaman birlikte görünmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Де відкривається центр. «Біля вирізу» — він виростає з вирізу. «Під вирізом» — висить під ним, а на дисплеї без вирізу розташовується по центру під смугою меню. Обидва варіанти ніколи не показуються разом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中枢打开的位置。“在刘海处”会从刘海处展开；“在刘海下方”会悬挂在刘海下面，在没有刘海的显示器上则位于菜单栏下方居中。两者不会同时显示。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中心開啟的位置。「在瀏海處」會從瀏海處展開；「在瀏海下方」會懸掛在瀏海下面，在沒有瀏海的顯示器上則位於選單列下方置中。兩者不會同時顯示。"
+          }
+        }
+      }
+    },
+    "At the notch" : {
+      "comment" : "A choice of the Hub position picker: the hub grows from the notch.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "U výřezu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Notch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En el notch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’encoche"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A notchnál"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di notch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al notch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノッチに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노치에"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bij de notch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przy notchu"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No notch"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Al notch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У выреза"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vid notchen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch’ta"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Біля вирізу"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在刘海处"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在瀏海處"
+          }
+        }
+      }
+    },
+    "Below the notch" : {
+      "comment" : "A choice of the Hub position picker: the hub hangs below the notch, or centred below the menu bar on a display without a notch.",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pod výřezem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter dem Notch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Debajo del notch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous l’encoche"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A notch alatt"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di bawah notch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sotto il notch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノッチの下に"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노치 아래에"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onder de notch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pod notchem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abaixo do notch"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sut il notch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Под вырезом"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Under notchen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch’un altında"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Під вирізом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在刘海下方"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在瀏海下方"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
