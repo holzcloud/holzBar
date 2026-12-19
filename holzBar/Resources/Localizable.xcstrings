@@ -205292,6 +205292,242 @@
           }
         }
       }
+    },
+    "Get holzBar Status" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Získat stav holzBar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar-Status abrufen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener el estado de holzBar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtenir l’état de holzBar"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar állapotának lekérése"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dapatkan status holzBar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ottieni lo stato di holzBar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBarの状態を取得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 상태 가져오기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar-status ophalen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pobierz stan holzBar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obter o status do holzBar"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leger l’status da holzBar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Получить состояние holzBar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hämta holzBar-status"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar durumunu al"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримати стан holzBar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获取 holzBar 状态"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取得 holzBar 狀態"
+          }
+        }
+      }
+    },
+    "Returns what holzBar knows about this Mac and about itself as JSON text: the menu bar manager, the sections, the modules and the system values. It holds no names." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vrací jako text JSON to, co holzBar ví o tomto Macu a o sobě: správce řádku nabídek, sekce, moduly a systémové hodnoty. Neobsahuje žádná jména."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gibt als JSON-Text zurück, was holzBar über diesen Mac und über sich selbst weiß: den Menüleisten-Manager, die Bereiche, die Module und die Systemwerte. Er enthält keine Namen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devuelve como texto JSON lo que holzBar sabe de este Mac y de sí mismo: el gestor de la barra de menús, las secciones, los módulos y los valores del sistema. No contiene nombres."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renvoie sous forme de texte JSON ce que holzBar sait de ce Mac et de lui-même : le gestionnaire de la barre des menus, les sections, les modules et les valeurs système. Il ne contient aucun nom."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "JSON-szövegként adja vissza, amit a holzBar tud erről a Macről és önmagáról: a menüsor-kezelőt, a szakaszokat, a modulokat és a rendszerértékeket. Nem tartalmaz neveket."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengembalikan apa yang diketahui holzBar tentang Mac ini dan dirinya sendiri sebagai teks JSON: pengelola Bar Menu, bagian, modul, dan nilai sistem. Tidak berisi nama."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restituisce come testo JSON ciò che holzBar sa di questo Mac e di sé: il gestore della barra dei menu, le sezioni, i moduli e i valori di sistema. Non contiene nomi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このMacとholzBar自身について holzBar が把握していること（メニューバーのマネージャ、セクション、モジュール、システム値）をJSONテキストで返します。名前は含まれません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 이 Mac과 자신에 대해 알고 있는 내용(메뉴 막대 관리자, 섹션, 모듈, 시스템 값)을 JSON 텍스트로 반환합니다. 이름은 포함되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geeft als JSON-tekst terug wat holzBar over deze Mac en over zichzelf weet: de menubalkbeheerder, de secties, de modules en de systeemwaarden. Er staan geen namen in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zwraca jako tekst JSON to, co holzBar wie o tym Macu i o sobie: menedżer paska menu, sekcje, moduły i wartości systemowe. Nie zawiera żadnych nazw."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retorna como texto JSON o que o holzBar sabe sobre este Mac e sobre si mesmo: o gerenciador da barra de menus, as seções, os módulos e os valores do sistema. Não contém nomes."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendi sco text JSON quai che holzBar sa davart quest Mac e davart sasez: il manader da la trav da menu, las secziuns, ils moduls e las valurs dal sistem. Il cuntegna nagins noms."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращает в виде JSON-текста то, что holzBar знает об этом Mac и о себе: менеджер строки меню, разделы, модули и системные значения. Имён в нём нет."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Returnerar som JSON-text vad holzBar vet om den här Macen och om sig själv: menyradshanteraren, sektionerna, modulerna och systemvärdena. Den innehåller inga namn."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar’ın bu Mac ve kendisi hakkında bildiklerini JSON metni olarak döndürür: menü çubuğu yöneticisi, bölümler, modüller ve sistem değerleri. Hiçbir ad içermez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повертає у вигляді тексту JSON те, що holzBar знає про цей Mac і про себе: менеджер смуги меню, розділи, модулі та системні значення. Імен у ньому немає."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 JSON 文本返回 holzBar 对这台 Mac 和自身的了解：菜单栏管理器、各分区、各模块和系统数值。其中不包含任何名称。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以 JSON 文字傳回 holzBar 對這部 Mac 與自身的了解：選單列管理器、各區段、各模組與系統數值。其中不包含任何名稱。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

@@ -135,6 +135,7 @@ sources=(
   LegacyRevealRules
   LiveActivity
   LiveActivityItem
+  LocalStatus
   LossyJSONList
   ManagerSwitch
   MenuBarAnchor
@@ -339,6 +340,7 @@ tests=(
   LeadingRunTests
   LegacyRevealRulesTests
   LiveActivityItemTests
+  LocalStatusTests
   LossyJSONListTests
   ManagerSwitchTests
   MenuBarAnchorTests

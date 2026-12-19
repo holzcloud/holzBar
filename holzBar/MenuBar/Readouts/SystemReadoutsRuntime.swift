@@ -127,7 +127,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
     }
 
     /// Whether this Mac has an internal battery, asked once.
-    private static let hasInternalBattery = PowerSources.internalBattery() != nil
+    static let hasInternalBattery = PowerSources.internalBattery() != nil
 
     /// The shortest height of the network curve's scale: 10 kB/s, so a trickle stays a trickle.
     private static let networkScale = ReadoutHistoryScale.rate(floor: 10_000)
@@ -543,42 +543,23 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         guard let readouts = appState?.settings.readouts else {
             return nil
         }
-        var metrics = Set<ReadoutMetric>()
-        if readouts.isOn(.cpu) {
-            // The cluster line needs the load of every core, and the total is the sum of the
-            // cores, so a chip with clusters reads the cores alone; a chip without clusters has
-            // no such line and reads the total.
-            metrics.insert(SystemSamplers.clusterLevels.count >= 2 ? .cpuCores : .cpu)
-            if readouts.showsThermalLine {
-                metrics.insert(.thermal)
-            }
-        }
-        // The GPU is read only with its tile and the private-interface switch both on.
-        if readouts.readsGPU, readouts.isOn(.gpu) {
-            metrics.insert(.gpu)
-        }
-        if readouts.isOn(.memory) {
-            metrics.formUnion([.memory, .swap, .memoryPressure])
-        }
-        if readouts.isOn(.network) {
-            metrics.insert(.network)
-        }
-        if readouts.isOn(.disk) {
-            metrics.insert(.diskSpace)
-        }
-        // A Mac without a battery never draws the tile, so it never follows power events either.
-        if readouts.isOn(.battery), Self.hasInternalBattery {
-            metrics.insert(.power)
-        }
+        // The cluster line needs the load of every core, and the total is the sum of the cores,
+        // so a chip with clusters reads the cores alone; a chip without clusters has no such line
+        // and reads the total.
+        let metrics = ReadoutTilePlan.metrics(
+            stored: readouts.enabledTiles,
+            readsGPU: readouts.readsGPU,
+            hasBattery: Self.hasInternalBattery,
+            splitsCores: SystemSamplers.clusterLevels.count >= 2
+        )
         guard !metrics.isEmpty else {
             return nil
         }
         // A load and a rate are the difference of two readings.
-        let needsBaseline = !metrics.isDisjoint(with: [.cpu, .cpuCores, .network])
         return ReadoutRequest(
             metrics: metrics,
             intervalSeconds: readouts.tileRefreshSeconds,
-            needsBaseline: needsBaseline
+            needsBaseline: ReadoutTilePlan.needsBaseline(metrics)
         )
     }
 
@@ -632,51 +613,25 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         var next = reading
         let now = ContinuousClock.now
         var nextHistories = histories
-        if registeredRequest?.metrics.contains(.cpuCores) == true {
-            if sample.read.contains(.cpuCores) {
-                // The load of each cluster between this reading and the one before it; none while
-                // the levels do not partition the cores, so the tile shows the total only. The
-                // total is the sum of the cores.
-                let pair = baseline.coreTicks(sample.cpuCoreTicks)
-                next.clusters = pair.flatMap {
-                    CPUClusters.loads(levels: SystemSamplers.clusterLevels, previous: $0.previous, current: $0.current)
-                } ?? []
-                next.cpuLoad = pair.flatMap { CPUClusters.totalLoad(previous: $0.previous, current: $0.current) }
-                nextHistories.cpu.append(next.cpuLoad, at: now)
-            }
-        } else if sample.read.contains(.cpu) {
-            next.cpuLoad = baseline.cpuLoad(sample.cpuTicks)
+        let readsCores = registeredRequest?.metrics.contains(.cpuCores) == true
+        next.apply(
+            sample,
+            readsCores: readsCores,
+            baseline: &baseline,
+            clusterLevels: SystemSamplers.clusterLevels
+        )
+        if sample.read.contains(readsCores ? .cpuCores : .cpu) {
             nextHistories.cpu.append(next.cpuLoad, at: now)
         }
-        if sample.read.contains(.thermal) {
-            next.thermal = sample.thermal
-        }
         if sample.read.contains(.memory) {
-            next.memory = sample.memory
             nextHistories.memory.append(next.memory.flatMap(Self.usedShare), at: now)
         }
-        if sample.read.contains(.swap) {
-            next.swap = sample.swap
-        }
-        if sample.read.contains(.memoryPressure) {
-            next.pressure = sample.memoryPressure
-        }
         if sample.read.contains(.network) {
-            next.networkRates = baseline.networkRates(sample.network)
             nextHistories.download.append(next.networkRates?.first, at: now)
             nextHistories.upload.append(next.networkRates?.second, at: now)
         }
         if sample.read.contains(.gpu) {
-            next.gpuPercent = sample.gpuPercent
             nextHistories.gpu.append(next.gpuPercent.map { Double($0) / 100 }, at: now)
-        }
-        if sample.read.contains(.diskSpace) {
-            next.diskSpace = sample.diskSpace
-        }
-        if sample.read.contains(.power) {
-            next.power = sample.power
-            // The first reading that has a battery tells that this Mac has one.
-            next.hasBattery = next.hasBattery || sample.power != nil
         }
         histories = nextHistories
         reading = next
