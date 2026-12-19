@@ -108,6 +108,23 @@ if ! (cd "$pkg" && swift build --sdk "$sdk" --scratch-path "$cache/build" >"$cac
 fi
 echo "==> holzBar type-checks ($(( $(date +%s) - start ))s)"
 
+# SwiftLint (strict, the repository's configuration) on the Swift files this branch changed
+# compared with main, plus uncommitted ones. The full gate lints everything.
+if command -v swiftlint >/dev/null; then
+    echo "==> SwiftLint on the changed files"
+    base="$(git -C "$root" merge-base HEAD main 2>/dev/null || echo HEAD)"
+    lint_files=()
+    while IFS= read -r f; do
+        [[ -f "$root/$f" ]] && lint_files+=("$root/$f")
+    done < <({ git -C "$root" diff --name-only "$base" -- '*.swift'; \
+        git -C "$root" ls-files --others --exclude-standard -- '*.swift'; } | sort -u)
+    if ((${#lint_files[@]})); then
+        (cd "$root" && swiftlint lint --strict --quiet "${lint_files[@]}")
+    fi
+else
+    echo "==> SwiftLint not installed, skipped"
+fi
+
 if [[ "${1:-}" == "--tests" ]]; then
     echo "==> unit tests of holzBar/Core"
     HOLZBAR_TEST_CACHE="$cache/core-tests" "$root/Scripts/test-core-linux.sh"
