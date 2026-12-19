@@ -103,6 +103,8 @@ extension SettingsCatalog {
             .modulesReadoutsTileNetwork,
             .modulesReadoutsTileDisk,
             .modulesReadoutsTileBattery,
+            .modulesReadoutsInputDevice,
+            .modulesReadoutsNetworkType,
             .modulesReadoutsTileRefresh,
             .modulesReadoutsRateUnit,
             // Settings of System alerts, in the order of the pane.
@@ -614,6 +616,28 @@ extension SettingsEntry {
         group: SettingsCatalog.ModulesPane.monitor,
         label: String(localized: "Battery tile"),
         info: String(localized: "Charge, time left and charging state. The charge respects the charge limit."),
+        module: ReadoutsSettings.moduleID
+    )
+
+    static let modulesReadoutsInputDevice = SettingsEntry(
+        id: "modulesReadoutsInputDevice",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.monitor,
+        label: String(localized: "Input device"),
+        info: String(
+            localized: "Shows the current input in the System readouts tab and lets you switch to another one. Reads only while the hub is open and never uses the microphone."
+        ),
+        module: ReadoutsSettings.moduleID
+    )
+
+    static let modulesReadoutsNetworkType = SettingsEntry(
+        id: "modulesReadoutsNetworkType",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.monitor,
+        label: String(localized: "Network type"),
+        info: String(
+            localized: "Shows whether the Mac is on Wi-Fi, Ethernet or another network. Reads only while the hub is open."
+        ),
         module: ReadoutsSettings.moduleID
     )
 

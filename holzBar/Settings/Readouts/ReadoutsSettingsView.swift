@@ -10,7 +10,8 @@ import SwiftUI
 
 /// The System readouts module's settings, in the open area of the module's row: the switch that
 /// reads the GPU load through a private macOS interface, which tiles show, whether the CPU tile
-/// carries the thermal state line, how often the tiles read, and how the network speed counts.
+/// carries the thermal state line, which status rows (the sound input and the network type) show
+/// under the tiles, how often the tiles read, and how the network speed counts.
 /// The view shows no reading of any kind: a live preview here would be a sampling consumer, and
 /// the module reads nothing while its settings are open. It follows only the monitor's flag that
 /// says the GPU part switched itself off.
@@ -53,6 +54,22 @@ struct ReadoutsSettingsView: View {
             if hasBattery == true {
                 SettingsToggleRow(.modulesReadoutsTileBattery, isOn: tileBinding(.battery))
             }
+            SettingsToggleRow(
+                .modulesReadoutsInputDevice,
+                isOn: Binding(
+                    get: { settings.showsInput },
+                    set: { settings.setInput($0) }
+                ),
+                badge: .preview
+            )
+            SettingsToggleRow(
+                .modulesReadoutsNetworkType,
+                isOn: Binding(
+                    get: { settings.showsNetworkType },
+                    set: { settings.setNetworkType($0) }
+                ),
+                badge: .preview
+            )
             SettingsPickerRow(.modulesReadoutsTileRefresh, selection: $settings.tileRefreshSeconds) {
                 ForEach(ReadoutTileRefresh.choices, id: \.self) { seconds in
                     Text("\(seconds) s").tag(seconds)

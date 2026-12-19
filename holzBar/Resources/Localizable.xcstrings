@@ -203286,6 +203286,478 @@
           }
         }
       }
+    },
+    "Input device" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vstupní zařízení"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingabegerät"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo de entrada"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Périphérique d’entrée"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bemeneti eszköz"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perangkat input"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo di ingresso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力デバイス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력 장치"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoerapparaat"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urządzenie wejściowe"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dispositivo de entrada"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apparat d’entrada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Устройство ввода"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingångsenhet"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş aygıtı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пристрій введення"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入设备"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入裝置"
+          }
+        }
+      }
+    },
+    "Network type" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ sítě"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netzwerkart"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de red"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type de réseau"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hálózat típusa"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jenis jaringan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo di rete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ネットワークの種類"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "네트워크 유형"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Netwerktype"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Typ sieci"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipo de rede"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tip da rait"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип сети"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nätverkstyp"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ağ türü"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тип мережі"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "网络类型"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "網路類型"
+          }
+        }
+      }
+    },
+    "Shows the current input in the System readouts tab and lets you switch to another one. Reads only while the hub is open and never uses the microphone." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazuje aktuální vstup na kartě Údaje o systému a umožňuje přepnout na jiný. Čte jen tehdy, když je centrum otevřené, a nikdy nepoužívá mikrofon."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt den aktuellen Eingang im Tab „Systemanzeigen“ und lässt dich zu einem anderen wechseln. Liest nur, solange der Hub offen ist, und nutzt nie das Mikrofon."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra la entrada actual en la pestaña Lecturas del sistema y permite cambiar a otra. Solo lee mientras el centro está abierto y nunca usa el micrófono."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche l’entrée actuelle dans l’onglet Relevés système et permet d’en choisir une autre. Ne lit que lorsque le hub est ouvert et n’utilise jamais le microphone."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megjeleníti az aktuális bemenetet a Rendszerértékek lapon, és lehetővé teszi másikra váltást. Csak akkor olvas, amíg a központ nyitva van, és soha nem használja a mikrofont."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menampilkan input saat ini di tab Pembacaan sistem dan memungkinkan Anda beralih ke yang lain. Hanya membaca saat pusat terbuka dan tidak pernah memakai mikrofon."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra l’ingresso attuale nella scheda Letture di sistema e permette di passare a un altro. Legge solo mentre l’hub è aperto e non usa mai il microfono."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム情報タブに現在の入力を表示し、別の入力に切り替えられます。ハブが開いている間だけ読み取り、マイクは使用しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 수치 탭에 현재 입력을 표시하고 다른 입력으로 전환할 수 있습니다. 허브가 열려 있는 동안에만 읽으며 마이크는 사용하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont de huidige invoer op het tabblad Systeemwaarden en laat je naar een andere overschakelen. Leest alleen zolang de hub open is en gebruikt nooit de microfoon."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje bieżące wejście na karcie Odczyty systemu i pozwala przełączyć się na inne. Odczytuje dane tylko przy otwartym centrum i nigdy nie używa mikrofonu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra a entrada atual na aba Leituras do sistema e permite trocar para outra. Só lê enquanto o hub está aberto e nunca usa o microfone."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mussa l’entrada actuala en la tegn Indicaziuns dal sistem e lascha midar sin in’autra. Legia mo, cur che la hub è averta, e na duvra mai il microfon."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает текущий вход на вкладке «Показатели системы» и позволяет переключиться на другой. Считывает данные, только пока центр открыт, и никогда не использует микрофон."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar den aktuella ingången på fliken Systemvärden och låter dig byta till en annan. Läser bara medan centret är öppet och använder aldrig mikrofonen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem göstergeleri sekmesinde geçerli girişi gösterir ve başka bir girişe geçmenizi sağlar. Yalnızca merkez açıkken okur ve mikrofonu asla kullanmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує поточний вхід на вкладці «Показники системи» і дає змогу перемкнутися на інший. Зчитує дані лише поки центр відкритий і ніколи не використовує мікрофон."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“系统读数”标签页中显示当前输入，并可切换到另一个输入。仅在中心打开时读取，从不使用麦克风。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「系統讀數」標籤頁中顯示目前的輸入，並可切換到另一個輸入。僅在中心開啟時讀取，絕不使用麥克風。"
+          }
+        }
+      }
+    },
+    "Shows whether the Mac is on Wi-Fi, Ethernet or another network. Reads only while the hub is open." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazuje, zda je Mac připojen přes Wi-Fi, Ethernet, nebo jinou síť. Čte jen tehdy, když je centrum otevřené."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt, ob der Mac mit WLAN, Ethernet oder einem anderen Netzwerk verbunden ist. Liest nur, solange der Hub offen ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muestra si el Mac está en Wi-Fi, Ethernet u otra red. Solo lee mientras el centro está abierto."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indique si le Mac est connecté en Wi-Fi, en Ethernet ou à un autre réseau. Ne lit que lorsque le hub est ouvert."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Megjeleníti, hogy a Mac Wi-Fi-n, Etherneten vagy más hálózaton van-e. Csak akkor olvas, amíg a központ nyitva van."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menampilkan apakah Mac terhubung ke Wi-Fi, Ethernet, atau jaringan lain. Hanya membaca saat pusat terbuka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra se il Mac è su Wi-Fi, Ethernet o un’altra rete. Legge solo mentre l’hub è aperto."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac が Wi-Fi、Ethernet、またはその他のネットワークに接続しているかを表示します。ハブが開いている間だけ読み取ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac이 Wi-Fi, 이더넷 또는 다른 네트워크에 연결되어 있는지 표시합니다. 허브가 열려 있는 동안에만 읽습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toont of de Mac via wifi, Ethernet of een ander netwerk verbonden is. Leest alleen zolang de hub open is."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokazuje, czy Mac jest połączony przez Wi-Fi, Ethernet czy inną sieć. Odczytuje dane tylko przy otwartym centrum."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra se o Mac está no Wi-Fi, no Ethernet ou em outra rede. Só lê enquanto o hub está aberto."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mussa sch’il Mac è collià via Wi-Fi, Ethernet u in’autra rait. Legia mo, cur che la hub è averta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывает, подключён ли Mac по Wi-Fi, Ethernet или к другой сети. Считывает данные, только пока центр открыт."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visar om Macen är på Wi-Fi, Ethernet eller ett annat nätverk. Läser bara medan centret är öppet."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’in Wi-Fi’de, Ethernet’te veya başka bir ağda olup olmadığını gösterir. Yalnızca merkez açıkken okur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показує, чи Mac підключений через Wi-Fi, Ethernet чи іншу мережу. Зчитує дані лише поки центр відкритий."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示 Mac 使用的是 Wi-Fi、以太网还是其他网络。仅在中心打开时读取。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示 Mac 使用的是 Wi-Fi、乙太網路還是其他網路。僅在中心開啟時讀取。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
