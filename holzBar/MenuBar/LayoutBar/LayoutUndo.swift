@@ -45,7 +45,8 @@ final class LayoutUndo {
     struct ToastContent: Equatable, Identifiable {
         let id: UUID
         let sentence: String
-        /// Whether the toast reports an undo that could not put everything back.
+        /// Whether the toast reports an undo that could not put everything back, or a refusal
+        /// notice; either has no Undo button.
         let isFailure: Bool
         let place: Place
         /// The history entry the toast belongs to, so a notice can find its own toast.
@@ -359,6 +360,12 @@ final class LayoutUndo {
                 await self?.restoreArrangement(before) ?? true
             }
         )
+    }
+
+    /// Shows a notice without an Undo button, for something holzBar refused to do.
+    func showNotice(_ sentence: String, place: Place) {
+        setToast(ToastContent(id: UUID(), sentence: sentence, isFailure: true, place: resolved(place)))
+        LayoutBarItemView.announce(sentence)
     }
 
     /// Shows a toast when an undo could not put everything back; otherwise nothing.

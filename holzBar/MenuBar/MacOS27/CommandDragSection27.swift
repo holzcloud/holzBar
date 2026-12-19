@@ -160,7 +160,7 @@ final class CommandDragSection27 {
         switch hit.kind {
         case .holzBarIcon, .hiddenDivider, .alwaysHiddenDivider, .holzBarOther:
             return makePress(.skipped(.notAnAppItem))
-        case .app, .system:
+        case .app, .system, .heldByMacOS:
             break
         }
         let identity = appState.itemManager.identityKey(for: item)

@@ -38,6 +38,16 @@ nonisolated struct MenuBarItem: CustomStringConvertible {
         tag.isMovable
     }
 
+    /// A Boolean value that indicates whether macOS keeps this item in place: it cannot be moved,
+    /// or on macOS 27 it belongs to the system's menu bar agent. The one place the app asks.
+    var isHeldByMacOS: Bool {
+        MenuBarDrop.isHeldByMacOS(
+            isMovable: isMovable,
+            isMenuBarAgentItem: tag.namespace == .menuBarAgent,
+            generation: MenuBarBackendKind.current == .accessibility27 ? .macOS27 : .before27
+        )
+    }
+
     /// A Boolean value that indicates whether this item can be hidden.
     var canBeHidden: Bool {
         tag.canBeHidden

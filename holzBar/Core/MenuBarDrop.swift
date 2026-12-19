@@ -53,6 +53,8 @@ nonisolated enum MenuBarDrop {
             case alwaysHiddenDivider
             /// Any other item of holzBar's, such as a widget.
             case holzBarOther
+            /// An item macOS keeps in place.
+            case heldByMacOS
         }
 
         /// The item's window identifier (a synthetic one on macOS 27).
@@ -115,12 +117,15 @@ nonisolated enum MenuBarDrop {
         case notAnAppItem
         /// The drop is not on the bar.
         case outsideTheBar
+        /// The dragged item is one macOS keeps in place.
+        case heldByMacOS
 
         /// The refusal in fixed words.
         var word: String {
             switch self {
             case .notAnAppItem: "not an app item"
             case .outsideTheBar: "outside the bar"
+            case .heldByMacOS: "held by macOS"
             }
         }
     }
@@ -287,6 +292,9 @@ nonisolated enum MenuBarDrop {
     ///
     /// - Parameter currentSection: The section the dragged item is in, `nil` when unknown.
     static func intent(for target: Target?, dragged: Item, in bar: Bar, currentSection: Section?) -> Intent {
+        guard dragged.kind != .heldByMacOS else {
+            return .refused(.heldByMacOS)
+        }
         guard dragged.kind == .app else {
             return .refused(.notAnAppItem)
         }
@@ -305,6 +313,16 @@ nonisolated enum MenuBarDrop {
             }
             return .macOSOrders(item: dragged.id)
         }
+    }
+
+    /// Whether macOS keeps an item in place: an item that cannot be moved, and on macOS 27 any
+    /// item of the system's menu bar agent.
+    ///
+    /// - Parameters:
+    ///   - isMovable: Whether holzBar can move the item.
+    ///   - isMenuBarAgentItem: Whether the item belongs to the system's menu bar agent.
+    static func isHeldByMacOS(isMovable: Bool, isMenuBarAgentItem: Bool, generation: Generation) -> Bool {
+        !isMovable || (generation == .macOS27 && isMenuBarAgentItem)
     }
 
     /// Where macOS placed an item, read from the bar after the drop: left of its right neighbour,

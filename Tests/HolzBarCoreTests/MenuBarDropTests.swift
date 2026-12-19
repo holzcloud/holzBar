@@ -267,6 +267,45 @@ struct MenuBarDropTests {
         #expect(MenuBarDrop.summary(generation: .macOS27, zone: .item, intent: nil, result: .noChange) == "macOS 27, item, none, no change")
     }
 
+    // MARK: A held item
+
+    @Test("An item that cannot be moved is held, and on macOS 27 so is any item of the menu bar agent")
+    func heldPredicate() {
+        #expect(!MenuBarDrop.isHeldByMacOS(isMovable: true, isMenuBarAgentItem: false, generation: .macOS27))
+        #expect(!MenuBarDrop.isHeldByMacOS(isMovable: true, isMenuBarAgentItem: false, generation: .before27))
+        #expect(MenuBarDrop.isHeldByMacOS(isMovable: false, isMenuBarAgentItem: false, generation: .before27))
+        #expect(MenuBarDrop.isHeldByMacOS(isMovable: false, isMenuBarAgentItem: false, generation: .macOS27))
+        #expect(MenuBarDrop.isHeldByMacOS(isMovable: true, isMenuBarAgentItem: true, generation: .macOS27))
+        #expect(!MenuBarDrop.isHeldByMacOS(isMovable: true, isMenuBarAgentItem: true, generation: .before27))
+    }
+
+    @Test("A held item is refused whatever the target, an app item still sets its section")
+    func heldIntent() {
+        let held = Fixture.item(Fixture.controlCenter, .heldByMacOS, x: 1300, width: 80)
+        let targets: [MenuBarDrop.Target?] = [.section(.hidden), .leftOf(Fixture.c), .rightOf(Fixture.a), nil]
+        for target in targets {
+            let intent = MenuBarDrop.intent(for: target, dragged: held, in: on27, currentSection: .visible)
+            #expect(intent == .refused(.heldByMacOS))
+        }
+        let app = MenuBarDrop.intent(for: .section(.hidden), dragged: dragged, in: on27, currentSection: .visible)
+        #expect(app == .setSection(item: Fixture.b, section: .hidden))
+    }
+
+    @Test("A held item released on the open Shelf is refused in words that carry no name and no position")
+    func heldOnTheShelf() {
+        let held = Fixture.item(Fixture.controlCenter, .heldByMacOS, x: 1300, width: 80)
+        let bar = Fixture.bar(generation: .macOS27)
+        let shelf = CGRect(x: 600, y: 33, width: 300, height: 367)
+        let resolution = MenuBarDrop.resolve(
+            forDropAt: CGPoint(x: 700, y: 120), draggedID: held.id, in: bar, shelfZone: shelf
+        )
+        #expect(resolution.zone == .shelf)
+        let intent = MenuBarDrop.intent(for: resolution.target, dragged: held, in: bar, currentSection: nil)
+        #expect(intent == .refused(.heldByMacOS))
+        let line = MenuBarDrop.summary(generation: .macOS27, zone: resolution.zone, intent: intent, result: .notApplied)
+        #expect(line == "macOS 27, shelf, refused, held by macOS, not applied")
+    }
+
     // MARK: Intent
 
     @Test("Before macOS 27 a neighbour target moves the item next to it")
