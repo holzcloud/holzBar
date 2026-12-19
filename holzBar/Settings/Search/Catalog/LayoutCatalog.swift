@@ -17,6 +17,7 @@ extension SettingsCatalog {
         static let changes = String(localized: "Changes")
         static let notices = String(localized: "Notices")
         static let makingRoom = String(localized: "Making room")
+        static let order = String(localized: "Order")
         static let notShown = String(localized: "Not shown by macOS")
         static let newApps = String(localized: "New apps")
         static let suggestions = String(localized: "Suggestions")
@@ -40,6 +41,7 @@ extension SettingsCatalog {
                 entries.append(.layoutStandInIcons)
                 entries.append(.layoutMakeRoomMode)
                 entries.append(.layoutAsksWhereNewAppGoes)
+                entries.append(.layoutRestoresItemOrder)
             }
             entries += [
                 .layoutSuggestRarelyUsed,
@@ -156,6 +158,14 @@ extension SettingsEntry {
         group: SettingsCatalog.LayoutPane.makingRoom,
         label: String(localized: "Ask where a new app goes"),
         info: String(localized: "The first time an app adds a menu bar item, holzBar asks where it should go and remembers your answer. Apple's items and holzBar's own are not asked about.")
+    )
+
+    static let layoutRestoresItemOrder = SettingsEntry(
+        id: "layoutRestoresItemOrder",
+        pane: .layout,
+        group: SettingsCatalog.LayoutPane.order,
+        label: String(localized: "Put items back in their saved order"),
+        info: String(localized: "When macOS or an app moves an item, holzBar puts it back where it was. It never moves an item that is being dragged, waits after your own changes and leaves an item alone that keeps moving.")
     )
 
     static let layoutSuggestRarelyUsed = SettingsEntry(

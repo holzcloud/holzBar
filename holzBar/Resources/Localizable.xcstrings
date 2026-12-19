@@ -201863,6 +201863,363 @@
           }
         }
       }
+    },
+    "Order" : {
+      "comment" : "Title of a group in the Menu Bar Layout settings pane",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pořadí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reihenfolge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orden"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordre"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorrend"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urutan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordine"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並び順"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "순서"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Volgorde"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kolejność"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordem"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Successiun"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sıra"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顺序"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "順序"
+          }
+        }
+      }
+    },
+    "Put items back in their saved order" : {
+      "comment" : "Label of a switch in the Menu Bar Layout settings pane (macOS 27)",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vracet položky do uloženého pořadí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elemente in ihre gespeicherte Reihenfolge zurücksetzen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Devolver los elementos a su orden guardado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remettre les éléments dans l'ordre enregistré"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Elemek visszaállítása a mentett sorrendbe"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kembalikan item ke urutan tersimpan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rimetti gli elementi nell'ordine salvato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "項目を保存した順序に戻す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "항목을 저장된 순서로 되돌리기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Onderdelen terugzetten in hun bewaarde volgorde"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przywracaj elementy do zapisanej kolejności"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colocar os itens de volta na ordem salva"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Metter ils elements puspè en lur successiun memorisada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Возвращать элементы в сохранённый порядок"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lägg tillbaka objekt i sparad ordning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öğeleri kayıtlı sıralarına geri koy"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повертати елементи в збережений порядок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将项目恢复到已保存的顺序"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將項目還原到已儲存的順序"
+          }
+        }
+      }
+    },
+    "When macOS or an app moves an item, holzBar puts it back where it was. It never moves an item that is being dragged, waits after your own changes and leaves an item alone that keeps moving." : {
+      "comment" : "Explanation of the switch that puts items back in their saved order",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když macOS nebo aplikace přesune položku, holzBar ji vrátí tam, kde byla. Položku, která se právě přetahuje, nikdy nepřesouvá, po vašich vlastních změnách počká a položku, která se pořád přesouvá, nechá být."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verschiebt macOS oder eine App ein Element, setzt holzBar es dorthin zurück, wo es war. Ein Element, das gerade gezogen wird, bleibt unberührt; nach eigenen Änderungen wartet holzBar, und ein Element, das immer wieder wandert, bleibt in Ruhe."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando macOS o una app mueve un elemento, holzBar lo devuelve a donde estaba. Nunca mueve un elemento que se está arrastrando, espera después de los cambios propios y deja en paz un elemento que no deja de moverse."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand macOS ou une app déplace un élément, holzBar le remet là où il était. Un élément en cours de glissement n'est jamais déplacé, holzBar attend après vos propres changements et laisse tranquille un élément qui ne cesse de bouger."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a macOS vagy egy alkalmazás elmozdít egy elemet, a holzBar visszateszi oda, ahol volt. A húzás alatt álló elemet soha nem mozdítja, saját módosítások után vár, és békén hagyja azt az elemet, amely folyton mozog."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat macOS atau sebuah app memindahkan item, holzBar mengembalikannya ke tempat semula. Item yang sedang diseret tidak pernah dipindahkan, holzBar menunggu setelah perubahan buatan Anda sendiri, dan membiarkan item yang terus berpindah."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando macOS o un'app sposta un elemento, holzBar lo rimette dove si trovava. Non sposta mai un elemento che si sta trascinando, attende dopo le modifiche fatte da te e lascia stare un elemento che continua a spostarsi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS やアプリが項目を動かしたとき、holzBar は元の位置に戻します。ドラッグ中の項目は動かさず、自分で行った変更の後は待機し、動き続ける項目はそのままにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS나 앱이 항목을 옮기면 holzBar가 원래 있던 자리로 되돌립니다. 드래그 중인 항목은 옮기지 않고, 직접 변경한 뒤에는 기다리며, 계속 움직이는 항목은 그대로 둡니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als macOS of een app een onderdeel verplaatst, zet holzBar het terug waar het stond. Een onderdeel dat wordt gesleept, verplaatst holzBar nooit, na eigen wijzigingen wacht het even en een onderdeel dat steeds weer verspringt, laat het met rust."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy macOS lub aplikacja przesunie element, holzBar odkłada go tam, gdzie był. Nigdy nie rusza elementu, który jest przeciągany, po własnych zmianach czeka i zostawia w spokoju element, który wciąż się przesuwa."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o macOS ou um app move um item, o holzBar o coloca de volta onde estava. Ele nunca move um item que está sendo arrastado, espera depois de mudanças feitas por você e deixa em paz um item que não para de se mover."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cur che macOS u ina app move in element, metta holzBar quel puspè là nua ch'el era. Ina element che vegn tratg na vegn mai mess, suenter atgnas midadas spetga holzBar e in element che sa move adina puspè vegn bandunà."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Когда macOS или приложение перемещает элемент, holzBar возвращает его на прежнее место. Элемент, который перетаскивают, он не трогает, после ваших собственных изменений ждёт, а элемент, который постоянно перемещается, оставляет в покое."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När macOS eller en app flyttar ett objekt lägger holzBar tillbaka det där det var. Ett objekt som dras flyttas aldrig, efter egna ändringar väntar holzBar, och ett objekt som hela tiden flyttar sig lämnas ifred."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS veya bir uygulama bir öğeyi taşıdığında holzBar onu eski yerine koyar. Sürüklenen bir öğeyi asla taşımaz, kendi değişikliklerinizden sonra bekler ve sürekli yer değiştiren bir öğeyi rahat bırakır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли macOS або застосунок переміщує елемент, holzBar повертає його на колишнє місце. Елемент, який перетягують, він ніколи не чіпає, після ваших власних змін чекає, а елемент, що постійно переміщується, залишає в спокої."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当 macOS 或某个 App 移动了项目，holzBar 会把它放回原来的位置。它不会移动正在拖动的项目，会在你自己做出更改后等待，并且不再处理一直在移动的项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "當 macOS 或某個 App 移動了項目，holzBar 會把它放回原來的位置。它不會移動正在拖移的項目，會在你自己做出更改後等待，並且不再處理一直在移動的項目。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
