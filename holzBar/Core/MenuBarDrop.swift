@@ -17,9 +17,9 @@ import CoreGraphics
 /// Turns the point where an item was dropped on the menu bar into the call holzBar makes for it.
 ///
 /// Every drop sends the same intent as a move in the Layout pane. Before macOS 27 that is a move
-/// next to a neighbour; on macOS 27 a drop on holzBar's icon or on the open Shelf sets the
-/// application's section to hidden, and a drop among the other items is left to macOS, which
-/// orders the items within a section.
+/// next to a neighbour; a drop on the open Shelf sets the application's section to the one the
+/// Shelf shows, on both generations. On macOS 27 a drop on holzBar's icon sets it to hidden, and a
+/// drop among the other items is left to macOS, which orders the items within a section.
 nonisolated enum MenuBarDrop {
     /// How the menu bar is built on the macOS that runs holzBar.
     ///
@@ -202,7 +202,8 @@ nonisolated enum MenuBarDrop {
     static let gapEstimate: CGFloat = 4
 
     /// The target of a drop at `point` and where it landed, in this order. Below the bar, on
-    /// macOS 27, the open Shelf's zone is the hidden section and anything else is nothing. In or
+    /// either generation, the open Shelf's zone is the section the Shelf shows and anything else
+    /// is nothing. In or
     /// near the bar, on macOS 27, holzBar's icon (holzBar draws no dividers there, so the icon
     /// names the hidden section) in four places: its frame at the press, that frame widened by
     /// ``iconMargin``, that frame slid by the dragged item's width toward the side the item came
@@ -214,15 +215,17 @@ nonisolated enum MenuBarDrop {
     /// - Parameters:
     ///   - settledIconFrame: The icon's frame in the bar as it is after the drop, if known.
     ///   - shelfZone: The open Shelf's frame, extended up to the bar's bottom edge, if one is open.
+    ///   - shelfSection: The section the open Shelf shows, which a release inside `shelfZone` sets.
     static func resolve(
         forDropAt point: CGPoint,
         draggedID: UInt32,
         in bar: Bar,
         settledIconFrame: CGRect? = nil,
-        shelfZone: CGRect? = nil
+        shelfZone: CGRect? = nil,
+        shelfSection: Section = .hidden
     ) -> Resolution {
-        if bar.generation == .macOS27, point.y > bar.barMaxY, let shelfZone, shelfZone.contains(point) {
-            return Resolution(target: .section(.hidden), zone: .shelf)
+        if point.y > bar.barMaxY, let shelfZone, shelfZone.contains(point) {
+            return Resolution(target: .section(shelfSection), zone: .shelf)
         }
         guard point.y <= bar.barMaxY + tolerance else {
             return Resolution(target: nil, zone: .outsideBar)
@@ -312,6 +315,24 @@ nonisolated enum MenuBarDrop {
                 return .setSection(item: dragged.id, section: .visible)
             }
             return .macOSOrders(item: dragged.id)
+        }
+    }
+
+    /// What a menu bar item of another application is, as far as a drop is concerned. Who made
+    /// the item plays no part: whether macOS lets an item move is decided by the rules for
+    /// movability, so an Apple application's item that can be moved and hidden is an app item.
+    ///
+    /// - Parameters:
+    ///   - isHeld: Whether macOS keeps the item in place.
+    ///   - canBeHidden: Whether the item can be hidden.
+    ///   - isSystemClone: Whether the item is a clone macOS makes of another.
+    static func foreignKind(isHeld: Bool, canBeHidden: Bool, isSystemClone: Bool) -> Item.Kind {
+        if isHeld {
+            .heldByMacOS
+        } else if !canBeHidden || isSystemClone {
+            .system
+        } else {
+            .app
         }
     }
 
