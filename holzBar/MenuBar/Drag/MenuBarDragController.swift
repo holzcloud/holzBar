@@ -45,6 +45,15 @@ final class MenuBarDragController {
     /// No menu bar is taller; a press below this strip is let through without any lookup.
     private static let barStripHeight: CGFloat = 64
 
+    /// A press on an item macOS keeps in place, observed and never held back, so a click on it
+    /// works exactly as without the module.
+    private struct HeldPress {
+        let item: MenuBarDrop.Item
+        let bar: MenuBarDrop.Bar
+        let location: CGPoint
+        let displayID: CGDirectDisplayID
+    }
+
     /// A press on an app's item that is held back, and the bar as it was then.
     private struct Gesture {
         let dragged: MenuBarItem
@@ -59,6 +68,7 @@ final class MenuBarDragController {
     private var tap: EventTap?
     private var decider = MenuBarDragDecider()
     private var gesture: Gesture?
+    private var heldPress: HeldPress?
 
     /// The open Shelf's zone for the gesture going on, read once at its first drag event so the
     /// tap callback does no screen lookups per event.
@@ -187,6 +197,7 @@ final class MenuBarDragController {
     /// Forgets the gesture and tells the Shelf that nothing is dragged over it any more.
     private func endGesture() {
         gesture = nil
+        heldPress = nil
         gestureShelfZone = nil
         hasReadShelfZone = false
         appState?.menuBarManager.shelfPanel.setDropTargeted(false)
@@ -205,6 +216,14 @@ final class MenuBarDragController {
             return event
         }
         let hit = bar.item(at: location)
+        if
+            let hit, hit.kind == .heldByMacOS, generation == .macOS27,
+            appState.menuBarManager.shelfPanel.isVisible
+        {
+            // Observed only: the press goes on to macOS unchanged.
+            heldPress = HeldPress(item: hit, bar: bar, location: location, displayID: displayID)
+            return event
+        }
         let flags = event.flags
         let press = MenuBarDragPress(
             isOnAppItem: hit?.kind == .app,
@@ -283,6 +302,7 @@ final class MenuBarDragController {
 
     private func handleUp(_ event: CGEvent) -> CGEvent? {
         guard let gesture else {
+            noteHeldRelease(at: event.location)
             return event
         }
         let location = event.location
@@ -308,6 +328,33 @@ final class MenuBarDragController {
         default:
             return event
         }
+    }
+
+    /// Refuses, with a notice, an item macOS keeps in place that was released on the open Shelf.
+    /// The release itself goes on to macOS, which leaves the item where it is.
+    private func noteHeldRelease(at location: CGPoint) {
+        guard let press = heldPress else {
+            return
+        }
+        heldPress = nil
+        let moved = hypot(location.x - press.location.x, location.y - press.location.y)
+        guard moved > decider.threshold, let zone = shelfZone(for: press.bar) else {
+            return
+        }
+        let resolution = MenuBarDrop.resolve(
+            forDropAt: location,
+            draggedID: press.item.id,
+            in: press.bar,
+            shelfZone: zone
+        )
+        guard resolution.zone == .shelf else {
+            return
+        }
+        let intent = MenuBarDrop.intent(for: resolution.target, dragged: press.item, in: press.bar, currentSection: nil)
+        let summary = MenuBarDrop.summary(generation: generation, zone: resolution.zone, intent: intent, result: .notApplied)
+        Self.lastDrop = summary
+        logger.debug("A drop: \(summary, privacy: .public)")
+        appState?.layoutUndo.showNotice(String(localized: "macOS holds this item in place."), place: .menuBar)
     }
 
     /// Adds ⌘ Command to an event of a decided drag and keeps it inside the bar, so a drop never
@@ -533,8 +580,10 @@ final class MenuBarDragController {
             kind = .alwaysHiddenDivider
         } else if item.tag.namespace == .holzBar {
             kind = .holzBarOther
+        } else if item.isHeldByMacOS {
+            kind = .heldByMacOS
         } else if
-            !item.isMovable || !item.canBeHidden || item.isSystemClone
+            !item.canBeHidden || item.isSystemClone
                 || item.tag.namespace.description.hasPrefix("com.apple.")
         {
             kind = .system
