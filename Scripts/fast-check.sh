@@ -117,7 +117,8 @@ elif command -v swiftlint >/dev/null; then
     base="$(git -C "$root" merge-base HEAD main 2>/dev/null || echo HEAD)"
     lint_files=()
     while IFS= read -r f; do
-        [[ -f "$root/$f" ]] && lint_files+=("$root/$f")
+        # SwiftLint's configuration lints holzBar/ and NowPlayingRemote/ only (tests are not linted).
+        case "$f" in holzBar/* | NowPlayingRemote/*) [[ -f "$root/$f" ]] && lint_files+=("$root/$f") ;; esac
     done < <({ git -C "$root" diff --name-only "$base" -- '*.swift'; \
         git -C "$root" ls-files --others --exclude-standard -- '*.swift'; } | sort -u)
     if ((${#lint_files[@]})); then
