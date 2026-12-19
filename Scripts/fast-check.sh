@@ -110,7 +110,9 @@ echo "==> holzBar type-checks ($(( $(date +%s) - start ))s)"
 
 # SwiftLint (strict, the repository's configuration) on the Swift files this branch changed
 # compared with main, plus uncommitted ones. The full gate lints everything.
-if command -v swiftlint >/dev/null; then
+if [[ -n "${HOLZBAR_FAST_SKIP_LINT:-}" ]]; then
+    :
+elif command -v swiftlint >/dev/null; then
     echo "==> SwiftLint on the changed files"
     base="$(git -C "$root" merge-base HEAD main 2>/dev/null || echo HEAD)"
     lint_files=()
