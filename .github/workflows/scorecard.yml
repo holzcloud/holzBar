@@ -10,8 +10,6 @@ name: Scorecard
 on:
   push:
     branches: [ main ]
-  schedule:
-    - cron: "41 5 * * 1"
   # Re-scores when a branch protection rule or ruleset changes.
   branch_protection_rule:
 

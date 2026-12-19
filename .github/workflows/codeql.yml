@@ -1,13 +1,11 @@
 # SPDX-FileCopyrightText: 2026 holzcloud
 # SPDX-License-Identifier: GPL-3.0-only
 #
-# CodeQL code scanning of the Swift sources and of the workflows themselves. Weekly and on
-# demand from the Actions tab, never on pull requests: the Swift analysis needs a full macOS
-# build. It is not a required check.
+# CodeQL code scanning of the Swift sources and of the workflows themselves. On demand from
+# the Actions tab, never on pull requests: the Swift analysis needs a full macOS build. It is
+# not a required check.
 name: CodeQL
 on:
-  schedule:
-    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 permissions:
