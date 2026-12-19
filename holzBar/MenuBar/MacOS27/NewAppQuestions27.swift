@@ -69,6 +69,9 @@ final class NewAppQuestions27 {
     /// about are skipped; the others are kept on this Mac until answered (a quit does not lose
     /// them) and asked as soon as the gate is open.
     func noteNewApplications(_ bundleIDs: Set<String>) {
+        guard appState?.settings.general.managesMenuBar ?? true else {
+            return
+        }
         let now = ContinuousClock.now
         let noted = bundleIDs.sorted().filter { noteApplication($0, at: now) }
         if !noted.isEmpty {
@@ -80,7 +83,10 @@ final class NewAppQuestions27 {
     /// Notes the questions kept from before the last quit, once, when the model is created: they
     /// wait for the gate like new ones. An identifier that is refused now is taken out of the list.
     func restoreWaitingQuestions() {
-        guard appState?.settings.advanced.asksWhereNewAppGoes == true else {
+        guard
+            appState?.settings.advanced.asksWhereNewAppGoes == true,
+            appState?.settings.general.managesMenuBar ?? true
+        else {
             return
         }
         let now = ContinuousClock.now

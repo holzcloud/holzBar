@@ -227,7 +227,7 @@ final class AppState {
         guard #available(macOS 27.0, *), mayStartAutomaticMove else {
             return
         }
-        if settings.advanced.makeRoomMode == .automatic {
+        if settings.advanced.makeRoomMode == .automatic, settings.general.managesMenuBar {
             overflowAutoMove27.start()
         } else {
             existingOverflowAutoMove27?.stop()
@@ -441,7 +441,7 @@ final class AppState {
             // With the switch on the question model is created here, so a question kept from
             // before the last quit waits again and no view has to create it; with the switch off
             // nothing is created.
-            if settings.advanced.asksWhereNewAppGoes {
+            if settings.advanced.asksWhereNewAppGoes, settings.general.managesMenuBar {
                 _ = newAppQuestions27
             }
             // Automatic starts here when it is the stored mode; before this point it must not.
@@ -682,6 +682,37 @@ final class AppState {
                 }
             }
         )
+
+        // The switch that turns the menu bar management off and on works at once.
+        let general = settings.general
+        observers.append(
+            ObservationLoop.observe { general.managesMenuBar } onChange: { [weak self] isOn in
+                self?.managesMenuBarDidChange(isOn: isOn)
+            }
+        )
+    }
+
+    /// Starts or stops what moves or asks by itself when the menu bar management is switched on
+    /// or off. The concealer and the dividers follow the switch through observers of their own.
+    /// Switching on reads the bar again and puts the items back in their saved sections.
+    private func managesMenuBarDidChange(isOn: Bool) {
+        makeRoomModeDidChange()
+        if #available(macOS 27.0, *) {
+            if isOn {
+                if settings.advanced.asksWhereNewAppGoes {
+                    _ = newAppQuestions27
+                }
+            } else {
+                existingNewAppQuestions27?.switchDidTurnOff()
+            }
+        }
+        guard isOn else {
+            return
+        }
+        Task {
+            _ = await itemManager.cacheItemsRegardless()
+            await itemManager.reconcileSections(trigger: .settle)
+        }
     }
 
     /// Reads the active space and stores it if it changed.

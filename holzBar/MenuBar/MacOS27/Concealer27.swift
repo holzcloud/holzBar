@@ -1560,7 +1560,8 @@ final class Concealer27 {
     /// every application it has seen on the bar or in the layout, so only new ones are
     /// placed, and the first run only records what is there.
     func placeNewApplications(items: [MenuBarItem]) {
-        guard let appState else {
+        // Nothing is placed, recorded or asked while the menu bar is not managed.
+        guard let appState, appState.settings.general.managesMenuBar else {
             return
         }
         let bundleIDs = Set(items.compactMap { item -> String? in

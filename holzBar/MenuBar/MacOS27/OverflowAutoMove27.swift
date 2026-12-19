@@ -73,7 +73,7 @@ final class OverflowAutoMove27 {
     /// Starts watching and evaluates once. The quiet start begins now, so nothing moves in the
     /// first minute after the mode is switched on.
     func start() {
-        guard loop == nil, let appState else {
+        guard loop == nil, let appState, appState.settings.general.managesMenuBar else {
             return
         }
         if gate == nil {
@@ -138,7 +138,7 @@ final class OverflowAutoMove27 {
     private func evaluate() {
         checkTask?.cancel()
         checkTask = nil
-        guard loop != nil, let appState else {
+        guard loop != nil, let appState, appState.settings.general.managesMenuBar else {
             return
         }
         let makeRoom = appState.makeRoom27
