@@ -105,6 +105,7 @@ extension SettingsCatalog {
             .modulesReadoutsTileBattery,
             .modulesReadoutsInputDevice,
             .modulesReadoutsNetworkType,
+            .modulesReadoutsScansWiFi,
             .modulesReadoutsTileRefresh,
             .modulesReadoutsRateUnit,
             // Settings of System alerts, in the order of the pane.
@@ -637,6 +638,17 @@ extension SettingsEntry {
         label: String(localized: "Network type"),
         info: String(
             localized: "Shows whether the Mac is on Wi-Fi, Ethernet or another network. Reads only while the hub is open."
+        ),
+        module: ReadoutsSettings.moduleID
+    )
+
+    static let modulesReadoutsScansWiFi = SettingsEntry(
+        id: "modulesReadoutsScansWiFi",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.monitor,
+        label: String(localized: "Wi-Fi scan"),
+        info: String(
+            localized: "Lists the Wi-Fi networks around you with their signal strength when you press Scan in the System readouts tab. macOS asks for Location Services for it. holzBar never reads your location."
         ),
         module: ReadoutsSettings.moduleID
     )

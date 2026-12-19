@@ -6,12 +6,28 @@
 //  SPDX-License-Identifier: GPL-3.0-only
 //
 
+import CoreLocation
 import Foundation
 import Observation
 import SwiftUI
 
+/// What the Wi-Fi scan area of the tab shows.
+enum WiFiScanState: Equatable {
+    /// No scan was asked for since the hub opened.
+    case idle
+    /// A scan is running.
+    case scanning
+    /// The networks the last scan found, strongest first; empty when it found none.
+    case rows([WiFiScanRow])
+    /// Location Services does not allow it, so nothing was listed.
+    case needsPermission
+    /// There is no Wi-Fi interface, or the scan failed.
+    case unavailable
+}
+
 /// The running part of the System readouts module of the Notch hub: the readout tiles and, under
-/// them, the status rows (the sound input and the network type).
+/// them, the status rows (the sound input and the network type) and, when its switch is on, the
+/// Wi-Fi scan.
 ///
 /// The hub creates it only while the hub and the module are both on and calls ``shutDown()`` when
 /// either goes off. It is a consumer of the shared ``SystemMonitor`` and nothing more: it measures
@@ -29,6 +45,10 @@ import SwiftUI
 /// stops. The curve tiles (CPU, GPU, memory and network) also keep the last two minutes
 /// of their value in a ``ReadoutHistory``, filled only by the deliveries of the open hub and kept
 /// while the runtime lives, so a hub opened again within two minutes still has its earlier points.
+///
+/// The Wi-Fi scan runs only when the Scan button calls ``startWiFiScan()``: never on a timer, one
+/// at a time and not twice within a few seconds. Its list lives in this object's memory alone and
+/// is cleared when the hub closes, the Mac rests, the module goes off or the switch goes off.
 @MainActor
 @Observable
 final class SystemReadoutsRuntime: HubModuleRuntime {
@@ -67,6 +87,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         var readsGPU: Bool
         var showsInput: Bool
         var showsNetworkType: Bool
+        var scansWiFi: Bool
     }
 
     /// The sound inputs the system reports, as rows. Empty while the input source is not running.
@@ -80,6 +101,14 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
 
     /// The kind of the network, or `nil` until the first update and while the source is not running.
     private(set) var networkType: NetworkType?
+
+    /// What the Wi-Fi scan area shows. Names of networks live here and nowhere else.
+    private(set) var wifiScan = WiFiScanState.idle
+
+    @ObservationIgnored private var scanGate = WiFiScanGate()
+    /// Counts the scans and the clearings, so the result of a scan that was overtaken is dropped.
+    @ObservationIgnored private var scanGeneration = 0
+    @ObservationIgnored private var scanTask: Task<Void, Never>?
 
     @ObservationIgnored private let inputListener = InputDevices.Listener()
     @ObservationIgnored private let networkMonitor = NetworkTypeMonitor()
@@ -121,7 +150,8 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
                 refreshSeconds: readouts?.tileRefreshSeconds ?? ReadoutTileRefresh.defaultSeconds,
                 readsGPU: readouts?.readsGPU ?? false,
                 showsInput: readouts?.showsInput ?? false,
-                showsNetworkType: readouts?.showsNetworkType ?? false
+                showsNetworkType: readouts?.showsNetworkType ?? false,
+                scansWiFi: readouts?.scansWiFi ?? false
             )
         }, onChange: { [weak self] _ in
             self?.choiceDidChange()
@@ -236,6 +266,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         unregister()
         stopInput()
         stopNetworkType()
+        clearWiFiScan()
         histories = Histories()
     }
 
@@ -250,14 +281,29 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         }
     }
 
-    /// How many status rows the settings switched on.
+    /// How many status rows the settings switched on, the scan's header and its list included.
     private var statusRowCount: Int {
-        (showsInputRow ? 1 : 0) + (showsNetworkTypeRow ? 1 : 0)
+        var count = (showsInputRow ? 1 : 0) + (showsNetworkTypeRow ? 1 : 0)
+        if showsWiFiScan {
+            count += 1
+            if case .rows(let rows) = wifiScan {
+                // A network is a line of 32 pt, a card with its gap 40 pt.
+                count += (rows.count * 4 + 4) / 5
+            } else if wifiScan != .idle {
+                count += 1
+            }
+        }
+        return count
     }
 
     /// Whether the user switched at least one status row on.
     fileprivate var hasChosenRows: Bool {
-        statusRowCount > 0
+        showsInputRow || showsNetworkTypeRow || showsWiFiScan
+    }
+
+    /// Whether the Wi-Fi scan switch is on.
+    var showsWiFiScan: Bool {
+        appState?.settings.readouts.scansWiFi ?? false
     }
 
     /// Whether the input row is on.
@@ -330,6 +376,58 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
             startNetworkType()
         } else {
             stopNetworkType()
+        }
+        if !(visibility.isVisible && showsWiFiScan) {
+            clearWiFiScan()
+        }
+    }
+
+    // MARK: Wi-Fi scan
+
+    /// Runs one scan for the networks nearby. Only the Scan button calls it. It does nothing
+    /// unless the switch is on and the hub is open, while a scan runs, or within the gap after
+    /// the last start. Without Location Services it shows the permission line and scans nothing.
+    func startWiFiScan() {
+        guard showsWiFiScan, visibility.isVisible, let monitor = appState?.automation.wifiMonitor else {
+            return
+        }
+        guard scanGate.begin(now: ProcessInfo.processInfo.systemUptime) else {
+            return
+        }
+        monitor.refreshAuthorization()
+        guard WiFiScanAccess.from(rawStatus: monitor.authorization.rawValue) == .allowed else {
+            wifiScan = .needsPermission
+            scanGate.finish()
+            return
+        }
+        wifiScan = .scanning
+        scanGeneration += 1
+        let generation = scanGeneration
+        scanTask = Task { [weak self] in
+            let outcome = await WiFiScanner.scan()
+            guard let self, self.scanGeneration == generation else {
+                return
+            }
+            self.scanTask = nil
+            self.scanGate.finish()
+            switch outcome {
+            case .networks(let entries):
+                self.wifiScan = .rows(WiFiScanList.rows(entries))
+            case .unavailable:
+                self.wifiScan = .unavailable
+            }
+        }
+    }
+
+    /// Forgets the list and any scan under way, and lets the next scan start at once, so the names
+    /// leave memory with the open hub.
+    private func clearWiFiScan() {
+        scanTask?.cancel()
+        scanTask = nil
+        scanGeneration += 1
+        scanGate.reset()
+        if wifiScan != .idle {
+            wifiScan = .idle
         }
     }
 
