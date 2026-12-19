@@ -12,7 +12,11 @@ struct ReadoutTilesTests {
         #expect(ReadoutTileKind.allCases.map(\.rawValue) == ["cpu", "gpu", "memory", "network", "disk", "battery"])
         #expect(ReadoutTileChoice.thermalID == "thermal")
         #expect(ReadoutTileChoice.inputID == "input")
-        #expect(ReadoutTileChoice.knownIDs == ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal", "input"])
+        #expect(ReadoutTileChoice.networkTypeID == "networkType")
+        #expect(
+            ReadoutTileChoice.knownIDs
+                == ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal", "input", "networkType"]
+        )
     }
 
     @Test("A stored list keeps known ids once, in the order of the known ids, and at most 16 are checked")
@@ -43,28 +47,34 @@ struct ReadoutTilesTests {
     @Test("Switching a tile off stores every known id but that one; switching all on again stores nothing")
     func togglingTiles() {
         let off = ReadoutTileChoice.setting("memory", on: false, stored: nil)
-        #expect(off == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input"])
+        #expect(off == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input", "networkType"])
         let offTwice = ReadoutTileChoice.setting("cpu", on: false, stored: off)
-        #expect(offTwice == ["gpu", "network", "disk", "battery", "thermal", "input"])
+        #expect(offTwice == ["gpu", "network", "disk", "battery", "thermal", "input", "networkType"])
         let backOn = ReadoutTileChoice.setting("cpu", on: true, stored: offTwice)
-        #expect(backOn == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input"])
+        #expect(backOn == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input", "networkType"])
         #expect(ReadoutTileChoice.setting("memory", on: true, stored: backOn) == nil)
         #expect(ReadoutTileChoice.setting("memory", on: true, stored: nil) == nil)
         #expect(ReadoutTileChoice.setting("bogus", on: true, stored: ["cpu"]) == ["cpu"])
     }
 
-    @Test("The input row is off in a list stored before it existed, on when listed or nothing is stored")
-    func inputRowChoice() {
-        let id = ReadoutTileChoice.inputID
+    @Test("A status row is off in a list stored before it existed, on when listed or nothing is stored")
+    func statusRowChoice() {
         let before = ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal"]
-        #expect(ReadoutTileChoice.isOn(id, stored: nil))
-        #expect(!ReadoutTileChoice.isOn(id, stored: before))
-        #expect(ReadoutTileChoice.isOn(id, stored: before + [id]))
-        #expect(ReadoutTileChoice.sanitized(["input", "cpu"]) == ["cpu", "input"])
-        // Switching it on completes the list, which stores nothing; switching it off keeps the rest.
-        #expect(ReadoutTileChoice.setting(id, on: true, stored: before) == nil)
-        #expect(ReadoutTileChoice.setting(id, on: false, stored: nil) == before)
-        #expect(ReadoutTileChoice.setting(id, on: true, stored: ["cpu"]) == ["cpu", "input"])
+        let full = before + ["input", "networkType"]
+        for id in [ReadoutTileChoice.inputID, ReadoutTileChoice.networkTypeID] {
+            let other = id == ReadoutTileChoice.inputID ? ReadoutTileChoice.networkTypeID : ReadoutTileChoice.inputID
+            #expect(ReadoutTileChoice.isOn(id, stored: nil))
+            #expect(!ReadoutTileChoice.isOn(id, stored: before))
+            #expect(ReadoutTileChoice.isOn(id, stored: before + [id]))
+            #expect(ReadoutTileChoice.sanitized([id, "cpu"]) == ["cpu", id])
+            // Switching it on with the other on completes the list, which stores nothing;
+            // switching it off keeps the rest.
+            #expect(ReadoutTileChoice.setting(id, on: true, stored: before + [other]) == nil)
+            #expect(ReadoutTileChoice.setting(id, on: true, stored: before) == before + [id])
+            #expect(ReadoutTileChoice.setting(id, on: false, stored: nil) == full.filter { $0 != id })
+            #expect(ReadoutTileChoice.setting(id, on: true, stored: ["cpu"]) == ["cpu", id])
+        }
+        #expect(ReadoutTileChoice.sanitized(["networkType", "input"]) == ["input", "networkType"])
     }
 
     @Test("The refresh snaps to 2, 5, 10 or 30 seconds, 2 by default")

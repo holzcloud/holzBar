@@ -35,9 +35,10 @@ final class ReadoutsSettings {
         }
     }
 
-    /// The ids of the tiles that are on, "thermal" for the thermal state line and "input" for the
-    /// sound input row; `nil` means everything is on, as long as the user has not chosen. Use
-    /// ``isOn(_:)``, ``setTile(_:on:)``, ``setThermalLine(_:)`` and ``setInput(_:)``.
+    /// The ids of the tiles that are on, "thermal" for the thermal state line, "input" for the sound
+    /// input row and "networkType" for the network type row; `nil` means everything is on, as long
+    /// as the user has not chosen. Use ``isOn(_:)``, ``setTile(_:on:)``, ``setThermalLine(_:)``,
+    /// ``setInput(_:)`` and ``setNetworkType(_:)``.
     private(set) var enabledTiles: [String]? {
         didSet {
             if let enabledTiles {
@@ -102,6 +103,16 @@ final class ReadoutsSettings {
     /// Switches the row of the sound input on or off.
     func setInput(_ on: Bool) {
         enabledTiles = ReadoutTileChoice.setting(ReadoutTileChoice.inputID, on: on, stored: enabledTiles)
+    }
+
+    /// Whether the tab shows the row of the network type under the tiles.
+    var showsNetworkType: Bool {
+        ReadoutTileChoice.isOn(ReadoutTileChoice.networkTypeID, stored: enabledTiles)
+    }
+
+    /// Switches the row of the network type on or off.
+    func setNetworkType(_ on: Bool) {
+        enabledTiles = ReadoutTileChoice.setting(ReadoutTileChoice.networkTypeID, on: on, stored: enabledTiles)
     }
 
     /// Loads the stored settings. A stored value that is not a unit is ignored, a tile list keeps

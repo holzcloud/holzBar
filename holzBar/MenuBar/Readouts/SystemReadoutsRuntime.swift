@@ -11,7 +11,7 @@ import Observation
 import SwiftUI
 
 /// The running part of the System readouts module of the Notch hub: the readout tiles and, under
-/// them, the status rows.
+/// them, the status rows (the sound input and the network type).
 ///
 /// The hub creates it only while the hub and the module are both on and calls ``shutDown()`` when
 /// either goes off. It is a consumer of the shared ``SystemMonitor`` and nothing more: it measures
@@ -23,10 +23,10 @@ import SwiftUI
 ///
 /// The tiles show the readings as plain values through the rules of ``ReadoutTiles``; a missing,
 /// stuck or impossible value shows an en dash. Readings stay in memory and are never
-/// logged or stored. The status rows (the sound input) are not tiles and read nothing through the
-/// monitor: each runs a listener of its own, started and stopped by ``updateStatusSources()`` so that
-/// it exists only while the hub is open and the Mac is in use, and a device name leaves memory
-/// when it stops. The curve tiles (CPU, GPU, memory and network) also keep the last two minutes
+/// logged or stored. The status rows are not tiles and read nothing through the monitor: each runs a
+/// listener or path monitor of its own, started and stopped by ``updateStatusSources()`` so that it
+/// exists only while the hub is open and the Mac is in use, and a device name leaves memory when it
+/// stops. The curve tiles (CPU, GPU, memory and network) also keep the last two minutes
 /// of their value in a ``ReadoutHistory``, filled only by the deliveries of the open hub and kept
 /// while the runtime lives, so a hub opened again within two minutes still has its earlier points.
 @MainActor
@@ -66,6 +66,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         var refreshSeconds: Int
         var readsGPU: Bool
         var showsInput: Bool
+        var showsNetworkType: Bool
     }
 
     /// The sound inputs the system reports, as rows. Empty while the input source is not running.
@@ -77,7 +78,11 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
     /// A switch of the default input that was asked for and is not read back yet.
     private(set) var inputSwitch: AudioOutputSwitch?
 
+    /// The kind of the network, or `nil` until the first update and while the source is not running.
+    private(set) var networkType: NetworkType?
+
     @ObservationIgnored private let inputListener = InputDevices.Listener()
+    @ObservationIgnored private let networkMonitor = NetworkTypeMonitor()
     /// Counts the reads of the input devices, so a read that was overtaken is not applied.
     @ObservationIgnored private var inputReadGeneration = 0
     /// The wait for the read-back of a switch of the input.
@@ -115,7 +120,8 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
                 tiles: readouts?.enabledTiles,
                 refreshSeconds: readouts?.tileRefreshSeconds ?? ReadoutTileRefresh.defaultSeconds,
                 readsGPU: readouts?.readsGPU ?? false,
-                showsInput: readouts?.showsInput ?? false
+                showsInput: readouts?.showsInput ?? false,
+                showsNetworkType: readouts?.showsNetworkType ?? false
             )
         }, onChange: { [weak self] _ in
             self?.choiceDidChange()
@@ -229,6 +235,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         settleTask = nil
         unregister()
         stopInput()
+        stopNetworkType()
         histories = Histories()
     }
 
@@ -245,7 +252,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
 
     /// How many status rows the settings switched on.
     private var statusRowCount: Int {
-        appState?.settings.readouts.showsInput == true ? 1 : 0
+        (showsInputRow ? 1 : 0) + (showsNetworkTypeRow ? 1 : 0)
     }
 
     /// Whether the user switched at least one status row on.
@@ -256,6 +263,11 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
     /// Whether the input row is on.
     var showsInputRow: Bool {
         appState?.settings.readouts.showsInput ?? false
+    }
+
+    /// Whether the network type row is on.
+    var showsNetworkTypeRow: Bool {
+        appState?.settings.readouts.showsNetworkType ?? false
     }
 
     // MARK: Visibility
@@ -306,13 +318,33 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
     private func updateStatusSources() {
         let wanted = ReadoutStatusPlan.sources(
             isVisible: visibility.isVisible,
-            showsInput: appState?.settings.readouts.showsInput ?? false,
-            showsNetworkType: false
+            showsInput: showsInputRow,
+            showsNetworkType: showsNetworkTypeRow
         )
         if wanted.contains(.input) {
             startInput()
         } else {
             stopInput()
+        }
+        if wanted.contains(.networkType) {
+            startNetworkType()
+        } else {
+            stopNetworkType()
+        }
+    }
+
+    /// Starts the ``NetworkTypeMonitor``. Does nothing while it runs.
+    private func startNetworkType() {
+        networkMonitor.start { [weak self] type in
+            self?.networkType = type
+        }
+    }
+
+    /// Stops the ``NetworkTypeMonitor`` and forgets the kind, so the row shows a dash until the next update.
+    private func stopNetworkType() {
+        networkMonitor.stop()
+        if networkType != nil {
+            networkType = nil
         }
     }
 
