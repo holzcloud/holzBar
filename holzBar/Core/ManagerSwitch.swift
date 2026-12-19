@@ -68,4 +68,31 @@ nonisolated enum ManagerSwitch {
     static func monitorsMayRun(isOn: Bool, hasAccessibility: Bool) -> Bool {
         isOn || hasAccessibility
     }
+
+    /// What a left click on holzBar's icon does.
+    nonisolated enum IconClick: Equatable {
+        /// Show or hide the section, as the icon always did.
+        case toggleSection
+        /// Open the hub.
+        case openHub
+        /// Show the menu, which offers Settings.
+        case showMenu
+    }
+
+    /// What a left click on the icon does: with the switch on it toggles the section; with it off
+    /// there is nothing to hide, so it opens the hub, or the menu when the hub module is off.
+    /// The control item asks it on a click.
+    static func iconClick(isOn: Bool, hubIsActive: Bool) -> IconClick {
+        guard !isOn else {
+            return .toggleSection
+        }
+        return hubIsActive ? .openHub : .showMenu
+    }
+
+    /// Whether the icon's menu offers the commands of the manager: arranging, searching, the
+    /// sections, profiles, restart and pause. Settings and Quit are always there. The control item
+    /// asks it when it builds the menu.
+    static func menuOffersSectionCommands(isOn: Bool) -> Bool {
+        isOn
+    }
 }

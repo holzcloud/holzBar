@@ -25,6 +25,7 @@ struct SettingsPaneHost<Content: View>: View {
     private let content: Content
 
     @Environment(SettingsSearchModel.self) private var search: SettingsSearchModel?
+    @Environment(AppState.self) private var appState: AppState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(_ pane: SettingsPaneID, @ViewBuilder content: () -> Content) {
@@ -36,6 +37,9 @@ struct SettingsPaneHost<Content: View>: View {
         ScrollViewReader { proxy in
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: HolzBarTheme.SettingsKit.groupGap) {
+                    if let appState, Self.panesNeedingTheManager.contains(pane), !appState.settings.general.managesMenuBar {
+                        managerOffNotice(appState: appState)
+                    }
                     content
                 }
                 .padding(.horizontal, HolzBarTheme.SettingsKit.paneMarginHorizontal)
@@ -52,6 +56,20 @@ struct SettingsPaneHost<Content: View>: View {
                 guard let search, let target else { return }
                 search.revealTarget = nil
                 reveal(target, in: search, proxy: proxy)
+            }
+        }
+    }
+
+    /// The panes that work only while the menu bar manager is on. They keep all their rows.
+    private static var panesNeedingTheManager: Set<SettingsPaneID> {
+        [.showingAndHiding, .shelf, .layout]
+    }
+
+    /// The line at the top of such a pane while the manager is off, with the way to turn it on.
+    private func managerOffNotice(appState: AppState) -> some View {
+        SettingsStateLine(.info, Text("The menu bar manager is off. holzBar hides no items, and your layout stays saved.")) {
+            Button("Turn On") {
+                appState.turnOnMenuBarManager()
             }
         }
     }
