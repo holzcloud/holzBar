@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 holzcloud
 // SPDX-License-Identifier: GPL-3.0-only
 
+import Foundation
 import Testing
 @testable import HolzBarCore
 
@@ -349,6 +350,36 @@ struct ItemIdentityTests {
         #expect(ItemIdentity.learnTitleChangingOwners(previous: previous, current: current, excluding: [own]).isEmpty)
         // The exclusion is what protects them: without it the same reads would be learned.
         #expect(ItemIdentity.learnTitleChangingOwners(previous: previous, current: current, excluding: []) == [own])
+    }
+
+    @Test("A widget or a Dock badges item is one item whatever it shows")
+    func widgetKeysIgnoreWhatTheyShow() {
+        let own = "com.holzcloud.holzBar"
+        let clock = WidgetDefinition.autosaveNamePrefix + "0F8B5C3E-7A41-4D6B-9C2E-1A3B5D7F9E02"
+        let battery = WidgetDefinition.autosaveNamePrefix + "A1B2C3D4-E5F6-4789-8ABC-DEF012345678"
+        let badge = DockBadgeItemName.app("com.example.mail")
+        let group = DockBadgeItemName.group(UUID(uuidString: "11111111-2222-4333-8444-555555555555") ?? UUID())
+        let names = [clock, battery, badge, group]
+
+        // The tag rule and the learner exclusion ask the same question, and every name passes it.
+        for name in names {
+            #expect(OwnArrangedItem.isAutosaveName(name))
+            // The autosave name is an identifier, so canonicalising it keeps it as it is, digits and all.
+            #expect(ItemIdentity.canonicalTitle(name) == name)
+        }
+
+        // Two items of holzBar keep two keys, in either order, and a third-party app that is known to
+        // change its title does not move them.
+        let owners = ItemIdentity.titleChangingOwners(learned: ["com.example.chat"])
+        for order in [names, names.reversed()] {
+            let items: [ItemIdentity.Item] = order.map { (namespace: own, title: $0) }
+            let keys = ItemIdentity.keys(for: items, titleChangingOwners: owners)
+            #expect(Set(keys).count == names.count)
+            #expect(keys == ItemIdentity.keys(for: items, titleChangingOwners: []))
+            for (name, key) in zip(order, keys) {
+                #expect(key == "\(own):\(name)")
+            }
+        }
     }
 
     // MARK: Unread counts as the whole title
