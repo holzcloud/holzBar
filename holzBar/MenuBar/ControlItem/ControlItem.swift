@@ -322,6 +322,13 @@ final class ControlItem {
         }
 
         if isSectionDivider {
+            // The dividers come out of the menu bar while the manager is switched off and return
+            // when it is switched on.
+            observers.append(
+                ObservationLoop.observe { general.managesMenuBar } onChange: { [weak self] _ in
+                    self?.updateMenuBarPresence()
+                }
+            )
             observers.append(
                 ObservationLoop.observe { advanced.sectionDividerStyle } onChange: { [weak self] _ in
                     self?.updateStatusItem()
@@ -366,11 +373,25 @@ final class ControlItem {
                 removeFromMenuBar()
             }
         case .hidden:
-            if !statusItem.isVisible {
-                addToMenuBar()
+            // With the manager switched off the divider stays out; its preferred position is
+            // kept, so it returns to its place when the manager is switched on.
+            if ManagerSwitch.dividerBelongsInMenuBar(
+                isAlwaysHidden: false,
+                alwaysHiddenEnabled: appState.settings.advanced.enableAlwaysHiddenSection,
+                isOn: appState.settings.general.managesMenuBar
+            ) {
+                if !statusItem.isVisible {
+                    addToMenuBar()
+                }
+            } else {
+                removeFromMenuBar()
             }
         case .alwaysHidden:
-            if appState.settings.advanced.enableAlwaysHiddenSection {
+            if ManagerSwitch.dividerBelongsInMenuBar(
+                isAlwaysHidden: true,
+                alwaysHiddenEnabled: appState.settings.advanced.enableAlwaysHiddenSection,
+                isOn: appState.settings.general.managesMenuBar
+            ) {
                 addToMenuBar()
             } else {
                 removeFromMenuBar()
