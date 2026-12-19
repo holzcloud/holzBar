@@ -211,6 +211,41 @@ struct ItemOrderTests {
         #expect(ItemOrder.reappeared(previous: [], current: ["c"], saved: ["c"]) == ["c"])
     }
 
+    // MARK: When a requested order is saved
+
+    @Test("A requested save runs on a settled bar when no item is dragged")
+    func requestedOrderRunsWhenSettled() {
+        #expect(ItemOrder.shouldSaveRequestedOrder(isRequested: true, isSettled: true, isDragging: false))
+    }
+
+    @Test("A request on an unsettled bar waits")
+    func requestedOrderWaitsForSettle() {
+        #expect(!ItemOrder.shouldSaveRequestedOrder(isRequested: true, isSettled: false, isDragging: false))
+    }
+
+    @Test("A request while an item is dragged waits")
+    func requestedOrderWaitsForDrag() {
+        #expect(!ItemOrder.shouldSaveRequestedOrder(isRequested: true, isSettled: true, isDragging: true))
+        #expect(!ItemOrder.shouldSaveRequestedOrder(isRequested: true, isSettled: false, isDragging: true))
+    }
+
+    @Test("Without a request nothing is saved, however settled the bar is")
+    func plainReadNeverSaves() {
+        #expect(!ItemOrder.shouldSaveRequestedOrder(isRequested: false, isSettled: true, isDragging: false))
+        #expect(!ItemOrder.shouldSaveRequestedOrder(isRequested: false, isSettled: false, isDragging: true))
+    }
+
+    @Test("Keys with a namespace, a colon and an identifier survive sanitising and keep an absent item's place")
+    func mergeKeepsKeysOfTheNewBackend() {
+        let wifi = "com.apple.controlcenter:WiFi"
+        let focus = "com.apple.controlcenter:FocusModes"
+        let clock = "com.apple.MenuBarAgent:com.apple.menuextra.clock"
+        let saved = [wifi, focus, clock]
+        #expect(ItemOrder.sanitized(saved) == saved)
+        #expect(ItemOrder.merge(saved: saved, current: [wifi, clock]) == saved)
+        #expect(ItemOrder.merge(saved: saved, current: [clock, wifi]) == [clock, wifi, focus])
+    }
+
     // MARK: Settings
 
     @Test("ItemOrder is an importable string array")
