@@ -6,10 +6,12 @@
 //  SPDX-License-Identifier: GPL-3.0-only
 //
 
+import AppKit
 import SwiftUI
 
 /// The status rows under the tiles of the System readouts tab: the sound input, which a click
-/// switches when there is more than one, and the kind of the network.
+/// switches when there is more than one, the kind of the network and, while its switch is on, the
+/// Wi-Fi scan with its Scan button.
 ///
 /// A row is a card in the hub's tile look with a symbol, a title, the Preview badge and the value.
 /// The input's value is a button with a chevron when two or more inputs exist; it opens an inline
@@ -49,6 +51,9 @@ struct ReadoutStatusRowsView: View {
             }
             if runtime.showsNetworkTypeRow {
                 networkCard
+            }
+            if runtime.showsWiFiScan {
+                scanCard
             }
         }
         .frame(maxWidth: .infinity, alignment: .top)
@@ -122,6 +127,151 @@ struct ReadoutStatusRowsView: View {
         case .offline: Text("No network")
         case nil: Text(verbatim: "–")
         }
+    }
+
+    // MARK: Wi-Fi scan
+
+    /// The scan area: a row with the title, the Preview badge and the Scan button, and under it
+    /// what the last scan brought, the permission line or the other answers. The names are shown as
+    /// they are, one line each, cut at the end, and are never selectable.
+    private var scanCard: some View {
+        card {
+            HStack(spacing: HolzBarTheme.Spacing.xs) {
+                Image(systemName: "wifi")
+                    .font(HolzBarTheme.Hub.compactSymbolFont)
+                    .foregroundStyle(HolzBarTheme.Hub.pillText)
+                    .frame(width: Row.slot, height: Row.slot)
+                    .accessibilityHidden(true)
+                Text("Wi-Fi networks")
+                    .font(HolzBarTheme.Typography.callout)
+                    .foregroundStyle(HolzBarTheme.Hub.pillText)
+                    .lineLimit(1)
+                    .fixedSize()
+                PreviewBadge()
+                    .fixedSize()
+                    .layoutPriority(1)
+                Spacer(minLength: HolzBarTheme.Spacing.xs)
+                scanButton
+            }
+            .frame(height: CGFloat(Row.height))
+            scanContent
+        }
+    }
+
+    private var isScanning: Bool {
+        runtime.wifiScan == .scanning
+    }
+
+    /// The Scan button, replaced by a spinner while a scan runs.
+    @ViewBuilder
+    private var scanButton: some View {
+        if isScanning {
+            ProgressView()
+                .controlSize(.small)
+                .frame(width: Row.spinner, height: Row.spinner)
+                .accessibilityLabel(Text("Scanning"))
+        } else {
+            Button {
+                runtime.startWiFiScan()
+            } label: {
+                Text("Scan")
+                    .font(HolzBarTheme.Hub.pillFont)
+                    .foregroundStyle(HolzBarTheme.Hub.pillText)
+                    .padding(.horizontal, HolzBarTheme.Spacing.xs)
+                    .frame(minHeight: HolzBarTheme.Hub.pillHeight)
+                    .background(HolzBarTheme.Hub.pillFill, in: Capsule())
+                    .frame(minHeight: HolzBarTheme.minimumTargetSize)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+    }
+
+    @ViewBuilder
+    private var scanContent: some View {
+        switch runtime.wifiScan {
+        case .idle, .scanning:
+            EmptyView()
+        case .rows(let rows):
+            if rows.isEmpty {
+                scanNote(Text("No networks found"))
+            } else {
+                VStack(spacing: HolzBarTheme.Spacing.xxs) {
+                    ForEach(rows) { row in
+                        scanRow(row)
+                    }
+                }
+                .padding(.bottom, HolzBarTheme.Spacing.xxs)
+            }
+        case .needsPermission:
+            HStack(spacing: HolzBarTheme.Spacing.xs) {
+                Text("Needs Location Services")
+                    .font(HolzBarTheme.Typography.callout)
+                    .foregroundStyle(HolzBarTheme.Hub.neutral)
+                    .lineLimit(1)
+                Spacer(minLength: HolzBarTheme.Spacing.xs)
+                Button {
+                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_LocationServices") {
+                        NSWorkspace.shared.open(url)
+                    }
+                } label: {
+                    Text("Open Location Settings")
+                        .font(HolzBarTheme.Hub.pillFont)
+                        .foregroundStyle(HolzBarTheme.Hub.pillText)
+                        .lineLimit(1)
+                        .padding(.horizontal, HolzBarTheme.Spacing.xs)
+                        .frame(minHeight: HolzBarTheme.Hub.pillHeight)
+                        .background(HolzBarTheme.Hub.pillFill, in: Capsule())
+                        .frame(minHeight: HolzBarTheme.minimumTargetSize)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, HolzBarTheme.Spacing.xxs)
+        case .unavailable:
+            scanNote(Text("Wi-Fi is not available on this Mac"))
+        }
+    }
+
+    private func scanNote(_ text: Text) -> some View {
+        text
+            .font(HolzBarTheme.Typography.callout)
+            .foregroundStyle(HolzBarTheme.Hub.neutral)
+            .lineLimit(1)
+            .padding(.horizontal, HolzBarTheme.Spacing.xxs)
+            .padding(.bottom, HolzBarTheme.Spacing.xxs)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One network: its signal as bars, its name or "Hidden network". One element for VoiceOver
+    /// that reads the name and the signal.
+    private func scanRow(_ row: WiFiScanRow) -> some View {
+        HStack(spacing: HolzBarTheme.Spacing.xs) {
+            Image(systemName: "cellularbars", variableValue: Double(row.bars) / 4)
+                .font(HolzBarTheme.Hub.compactSymbolFont)
+                .foregroundStyle(HolzBarTheme.Hub.pillText)
+                .frame(width: Row.symbolColumn)
+                .accessibilityHidden(true)
+            if let name = row.name {
+                Text(verbatim: name)
+                    .font(HolzBarTheme.Typography.callout)
+                    .foregroundStyle(HolzBarTheme.Hub.pillText)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            } else {
+                Text("Hidden network")
+                    .font(HolzBarTheme.Typography.callout)
+                    .foregroundStyle(HolzBarTheme.Hub.neutral)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, HolzBarTheme.Spacing.xxs)
+        .frame(maxWidth: .infinity, minHeight: Row.inputRowHeight, maxHeight: Row.inputRowHeight)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(row.name.map { Text(verbatim: $0) } ?? Text("Hidden network"))
+        .accessibilityValue(Text("Signal strength: \(row.bars) of 4"))
     }
 
     // MARK: Input

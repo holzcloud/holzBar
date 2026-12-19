@@ -11,9 +11,9 @@ import Observation
 
 /// Model for the System readouts module's own settings: how the network speed counts, which tiles
 /// show, whether the CPU tile carries the thermal state line, which status rows show under the
-/// tiles, how often the tiles read and whether the GPU load is read, which uses a private macOS
-/// interface. The unit and the GPU switch also serve the widgets, so they work while the module
-/// is off. It saves itself in its `didSet`.
+/// tiles, how often the tiles read, whether the GPU load is read, which uses a private macOS
+/// interface, and whether the tab offers the Wi-Fi scan. The unit and the GPU switch also serve
+/// the widgets, so they work while the module is off. It saves itself in its `didSet`.
 @MainActor
 @Observable
 final class ReadoutsSettings {
@@ -73,6 +73,18 @@ final class ReadoutsSettings {
         }
     }
 
+    /// Whether the tab offers the Wi-Fi scan: the Wi-Fi scan switch. It needs Location Services,
+    /// so it is off by default and stored on this Mac only. holzBar asks for the permission only
+    /// when the user turns it on, after saying why.
+    var scansWiFi = false {
+        didSet {
+            guard scansWiFi != oldValue else {
+                return
+            }
+            Defaults.set(scansWiFi, forKey: .readoutsScansWiFi)
+        }
+    }
+
     @ObservationIgnored private weak var appState: AppState?
 
     /// Whether a tile is on.
@@ -120,6 +132,7 @@ final class ReadoutsSettings {
     func performSetup(with appState: AppState) {
         self.appState = appState
         Defaults.ifPresent(key: .readoutsReadsGPU, assign: &readsGPU)
+        Defaults.ifPresent(key: .readoutsScansWiFi, assign: &scansWiFi)
         Defaults.ifPresent(key: .readoutsRateUnit) { (rawValue: Int) in
             if let unit = ReadoutRateUnit(rawValue: rawValue) {
                 rateUnit = unit

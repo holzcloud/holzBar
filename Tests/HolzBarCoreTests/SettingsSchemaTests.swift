@@ -297,6 +297,20 @@ struct SettingsSchemaTests {
         #expect(result.ignored == ["ReadoutsReadsGPU"])
     }
 
+    @Test("The System readouts switch for the Wi-Fi scan is a local-only Boolean that no file can set")
+    func readoutsScansWiFiStaysLocal() {
+        #expect(Defaults.Key.readoutsScansWiFi.rawValue == "ReadoutsScansWiFi")
+        #expect(Defaults.Key.readoutsScansWiFi.settingsKind == .bool)
+        #expect(Defaults.Key.localOnlyKeys.contains(.readoutsScansWiFi))
+        #expect(Defaults.Key.importableKinds["ReadoutsScansWiFi"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["ReadoutsScansWiFi": true, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["ReadoutsScansWiFi"])
+    }
+
     @Test("The marker that offers the undo of an import is a local-only Boolean that no file can set")
     func previousAppImportUndoPendingStaysLocal() {
         #expect(Defaults.Key.previousAppImportUndoPending.rawValue == "PreviousAppImportUndoPending")

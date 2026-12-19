@@ -446,6 +446,10 @@ nonisolated extension Defaults {
         /// macOS interface (a boolean, off by default; the switch of that part, stored on this
         /// Mac only).
         case readoutsReadsGPU = "ReadoutsReadsGPU"
+        /// Whether the System readouts tab offers the Wi-Fi scan, which lists the networks nearby
+        /// when the user presses Scan and needs Location Services (a boolean, off by default; the
+        /// switch of that part, stored on this Mac only).
+        case readoutsScansWiFi = "ReadoutsScansWiFi"
 
         // MARK: Modules
         /// The identifiers of the optional modules the user switched on (a list of strings;
@@ -660,6 +664,7 @@ nonisolated extension Defaults.Key {
             .displayControlsBrightness,
             .displayControlsExternalMonitors,
             .readoutsReadsGPU,
+            .readoutsScansWiFi,
             .dockBadgesReadsCounts,
             .managesMenuBar,
             .systemAlertsCPU,
@@ -928,6 +933,7 @@ nonisolated extension Defaults.Key {
         .displayControlsExternalMonitors,
         .displayControlsDimLevels,
         .readoutsReadsGPU,
+        .readoutsScansWiFi,
         .dockBadgesReadsCounts,
         .managesMenuBar,
         .restoresItemOrder,

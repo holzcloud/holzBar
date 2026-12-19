@@ -235,6 +235,7 @@ sources=(
   WhatsNewHistory
   WhatsNewPolicy
   WhatsNewRelease
+  WiFiScanRows
 )
 tests=(
   AboutUpdateCommandsTests
@@ -434,6 +435,7 @@ tests=(
   WhatsNewGroupingTests
   WhatsNewHistoryTests
   WhatsNewPolicyTests
+  WiFiScanRowsTests
 )
 
 mkdir -p "$scratch/Sources/HolzBarCore" "$scratch/Tests/HolzBarCoreTests"

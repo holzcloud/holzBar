@@ -78,6 +78,15 @@ final class WiFiNetworkMonitor: NSObject, CLLocationManagerDelegate, CWEventDele
         manager.requestWhenInUseAuthorization()
     }
 
+    /// Reads the permission alone, without the name of the network: the Wi-Fi scan learns from it
+    /// whether it may list networks, and the settings whether to show the warning line.
+    func refreshAuthorization() {
+        let manager = locationManager ?? CLLocationManager()
+        locationManager = manager
+        manager.delegate = self
+        authorization = manager.authorizationStatus
+    }
+
     /// The name of the network now, read for the field of the condition. `nil` without
     /// the permission.
     var currentName: String? {
