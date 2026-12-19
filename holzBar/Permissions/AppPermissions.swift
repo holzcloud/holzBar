@@ -100,10 +100,14 @@ final class AppPermissions {
         }
     }
 
-    /// Checks every permission again (see ``Permission/refresh()``).
+    /// Checks every permission again (see ``Permission/refresh(polling:)``). While the menu bar
+    /// manager is switched off no check repeats on its own: the stored switch is read here, as
+    /// it is always current.
     func refresh() {
+        let managerIsOn = ManagerSwitch.isOn(stored: Defaults.object(forKey: .managesMenuBar) as? Bool)
+        let polling = ManagerSwitch.pollsForAccessibility(isOn: managerIsOn)
         for permission in allPermissions {
-            permission.refresh()
+            permission.refresh(polling: polling)
         }
     }
 

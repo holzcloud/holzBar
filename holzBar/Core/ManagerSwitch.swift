@@ -46,4 +46,18 @@ nonisolated enum ManagerSwitch {
     static func allowsAutomaticLayoutWork(isOn: Bool) -> Bool {
         isOn
     }
+
+    /// Whether holzBar sets itself up at launch without the permissions window. With the switch
+    /// on that is the case unless a required permission is missing; with it off nothing asks
+    /// for a permission, so the setup always goes ahead. The app delegate asks it at launch.
+    static func launchSetsUp(isOn: Bool, permissionsAreMissing: Bool) -> Bool {
+        isOn ? !permissionsAreMissing : true
+    }
+
+    /// Whether the one-second check for Accessibility starts again when holzBar becomes active.
+    /// It does only while the switch is on; a module that asks for the permission starts its own
+    /// bounded check. The permissions manager asks it on activation.
+    static func pollsForAccessibility(isOn: Bool) -> Bool {
+        isOn
+    }
 }

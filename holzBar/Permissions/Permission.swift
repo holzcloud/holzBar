@@ -171,8 +171,11 @@ class Permission: Identifiable {
     /// Nothing polls while the app has the permission. A permission asked for at launch
     /// that is missing checks once a second until it is granted again (``startCheck()``),
     /// so what waits for the grant runs; any other permission is only checked once.
-    func refresh() {
-        if requestsAtLaunch {
+    ///
+    /// - Parameter polling: Whether a permission asked for at launch may start the repeated
+    ///   check. When `false` it is only checked once, like the others.
+    func refresh(polling: Bool = true) {
+        if requestsAtLaunch, polling {
             startCheck()
         } else {
             updateHasPermission()
