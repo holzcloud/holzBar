@@ -60,4 +60,12 @@ nonisolated enum ManagerSwitch {
     static func pollsForAccessibility(isOn: Bool) -> Bool {
         isOn
     }
+
+    /// Whether any input monitor or event tap may run. With the switch on they run as they
+    /// always did; with it off only once Accessibility is granted, which a module asked for, so
+    /// that creating a tap never makes macOS ask for access on the manager's behalf. The input
+    /// manager asks it whenever it re-decides the monitors.
+    static func monitorsMayRun(isOn: Bool, hasAccessibility: Bool) -> Bool {
+        isOn || hasAccessibility
+    }
 }
