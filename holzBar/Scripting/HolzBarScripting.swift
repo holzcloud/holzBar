@@ -10,9 +10,10 @@ import AppKit
 
 // holzBar's AppleScript dictionary (`Resources/holzBar.sdef`).
 //
-// A script can show, hide and toggle a section, apply a profile, turn a rule on or off, and
-// read a few names. It cannot create, change or delete a rule, a profile, a script or a
-// setting, and it cannot touch scripts at all. Every command is turned into the same
+// A script can show, hide and toggle a section, apply a profile, turn a rule on or off, read a
+// few names and read the status text. The status command only reads and returns text: the
+// closed list of fields of the Shortcuts action, with no name in it. A script cannot create,
+// change or delete a rule, a profile, a script or a setting, and it cannot touch scripts at all. Every command is turned into the same
 // `URLCommand` that `holzbar://` URLs use, so it gets the same decision: lasting changes ask
 // the user first, and a display set to Collapse keeps its hidden items hidden. holzBar sends
 // no Apple events itself.
@@ -111,6 +112,51 @@ nonisolated final class HolzBarEnableRuleCommand: HolzBarScriptCommand {
 nonisolated final class HolzBarDisableRuleCommand: HolzBarScriptCommand {
     override func urlCommand(for parameter: String?) -> URLCommand? {
         parameter.flatMap { $0.isEmpty ? nil : URLCommand(name: "automation", arguments: ["disable", $0]) }
+    }
+}
+
+// MARK: - Status
+
+/// Returns the status text of the Shortcuts action "Get holzBar Status", byte for byte. It does
+/// not go through the URL command path: it reads and changes nothing. The Apple event waits for
+/// the read (up to a few seconds) without blocking the main thread: the command is suspended
+/// and finishes when the text is there.
+@objc(HolzBarReadStatusCommand)
+nonisolated final class HolzBarReadStatusCommand: NSScriptCommand {
+    override func performDefaultImplementation() -> Any? {
+        // Apple events arrive on the main thread.
+        let state: AppState? = MainActor.assumeIsolated {
+            guard let appState = AppState.current, appState.isSetUp else {
+                return nil
+            }
+            return appState
+        }
+        guard let state else {
+            scriptErrorNumber = -1708
+            scriptErrorString = String(localized: "holzBar is not ready yet.")
+            return nil
+        }
+        suspendExecution()
+        let finish = ResumeBox(command: self)
+        Task { @MainActor in
+            finish.resume(withResult: await LocalStatusReader.read(appState: state))
+        }
+        return nil
+    }
+}
+
+/// Hands the suspended command to the task that resumes it. The command is touched only on the
+/// main actor, where the task runs.
+private nonisolated final class ResumeBox: @unchecked Sendable {
+    private let command: NSScriptCommand
+
+    init(command: NSScriptCommand) {
+        self.command = command
+    }
+
+    @MainActor
+    func resume(withResult result: String) {
+        command.resumeExecution(withResult: result)
     }
 }
 
