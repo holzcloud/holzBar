@@ -24,8 +24,8 @@
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>holzBar watches your Downloads folder for downloads in progress, to show them at the notch. It never reads what you download.</string>
 	<key>NSLocationUsageDescription</key>
-	<string>holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it. It does not read your location.</string>
+	<string>holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it, and lists the networks nearby when you press Scan. It does not read your location.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it. It does not read your location.</string>
+	<string>holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it, and lists the networks nearby when you press Scan. It does not read your location.</string>
 </dict>
 </plist>
