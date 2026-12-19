@@ -23,16 +23,20 @@ nonisolated enum ReadoutTileKind: String, CaseIterable, Sendable {
 /// Which tiles the user switched on, as one stored allow-list.
 ///
 /// An absent list means every tile is on, so a tile a later version adds is on for everyone who
-/// never chose. The list also holds ``thermalID``, the thermal state line under the CPU tile. A
-/// value from the defaults or from an imported settings file can be anything, so every stored
-/// list goes through ``sanitized(_:)``.
+/// never chose. The list also holds ``thermalID``, the thermal state line under the CPU tile, and
+/// ``inputID``, the row of the sound input under the tiles. A list stored before a row existed
+/// has that row off until the user switches it on. A value from the defaults or from an imported
+/// settings file can be anything, so every stored list goes through ``sanitized(_:)``.
 nonisolated enum ReadoutTileChoice {
     /// The id of the thermal state line under the CPU tile.
     static let thermalID = "thermal"
 
-    /// Every id a stored list may hold, in the order the settings show them: the tiles, then the
-    /// thermal state line.
-    static let knownIDs: [String] = ReadoutTileKind.allCases.map(\.rawValue) + [thermalID]
+    /// The id of the row that shows the sound input under the tiles.
+    static let inputID = "input"
+
+    /// Every id a stored list may hold, in the order the settings show them: the tiles, the
+    /// thermal state line, then the status rows.
+    static let knownIDs: [String] = ReadoutTileKind.allCases.map(\.rawValue) + [thermalID, inputID]
 
     /// How many entries of a stored list are looked at.
     static let maximumChecked = 16

@@ -10,7 +10,8 @@ import Foundation
 import Observation
 import SwiftUI
 
-/// The running part of the System readouts module of the Notch hub: the readout tiles.
+/// The running part of the System readouts module of the Notch hub: the readout tiles and, under
+/// them, the status rows.
 ///
 /// The hub creates it only while the hub and the module are both on and calls ``shutDown()`` when
 /// either goes off. It is a consumer of the shared ``SystemMonitor`` and nothing more: it measures
@@ -22,7 +23,10 @@ import SwiftUI
 ///
 /// The tiles show the readings as plain values through the rules of ``ReadoutTiles``; a missing,
 /// stuck or impossible value shows an en dash. Readings stay in memory and are never
-/// logged or stored. The curve tiles (CPU, GPU, memory and network) also keep the last two minutes
+/// logged or stored. The status rows (the sound input) are not tiles and read nothing through the
+/// monitor: each runs a listener of its own, started and stopped by ``updateStatusSources()`` so that
+/// it exists only while the hub is open and the Mac is in use, and a device name leaves memory
+/// when it stops. The curve tiles (CPU, GPU, memory and network) also keep the last two minutes
 /// of their value in a ``ReadoutHistory``, filled only by the deliveries of the open hub and kept
 /// while the runtime lives, so a hub opened again within two minutes still has its earlier points.
 @MainActor
@@ -61,7 +65,23 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         var tiles: [String]?
         var refreshSeconds: Int
         var readsGPU: Bool
+        var showsInput: Bool
     }
+
+    /// The sound inputs the system reports, as rows. Empty while the input source is not running.
+    private(set) var inputRows: [AudioInputRow] = []
+
+    /// The name of the default input, or `nil` while it is unknown or the source is not running.
+    private(set) var inputName: String?
+
+    /// A switch of the default input that was asked for and is not read back yet.
+    private(set) var inputSwitch: AudioOutputSwitch?
+
+    @ObservationIgnored private let inputListener = InputDevices.Listener()
+    /// Counts the reads of the input devices, so a read that was overtaken is not applied.
+    @ObservationIgnored private var inputReadGeneration = 0
+    /// The wait for the read-back of a switch of the input.
+    @ObservationIgnored private var inputSwitchTask: Task<Void, Never>?
 
     /// The histories of the tiles that draw a curve; the disk and battery tiles have none.
     private struct Histories {
@@ -94,7 +114,8 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
             return Choice(
                 tiles: readouts?.enabledTiles,
                 refreshSeconds: readouts?.tileRefreshSeconds ?? ReadoutTileRefresh.defaultSeconds,
-                readsGPU: readouts?.readsGPU ?? false
+                readsGPU: readouts?.readsGPU ?? false,
+                showsInput: readouts?.showsInput ?? false
             )
         }, onChange: { [weak self] _ in
             self?.choiceDidChange()
@@ -178,7 +199,17 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
 
     var preferredContentHeight: Double? {
         let count = tiles.count
-        return count > 0 ? NotchHubGeometry.contentHeight(overviewTileCount: count) : nil
+        let rows = statusRowCount
+        guard count > 0 || rows > 0 else {
+            return nil
+        }
+        guard rows > 0 else {
+            return NotchHubGeometry.contentHeight(overviewTileCount: count)
+        }
+        // The status rows sit under the tiles; what does not fit scrolls.
+        let tilesHeight = count > 0 ? NotchHubGeometry.contentHeight(overviewTileCount: count) : 0
+        let rowsHeight = Double(rows) * (ReadoutStatusRowsView.cardHeight + ReadoutStatusRowsView.gap)
+        return NotchHubGeometry.contentHeight(overviewTileCount: nil, preferred: tilesHeight + rowsHeight)
     }
 
     func makeBody(host: any HubHost) -> AnyView {
@@ -197,6 +228,7 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         settleTask?.cancel()
         settleTask = nil
         unregister()
+        stopInput()
         histories = Histories()
     }
 
@@ -211,10 +243,28 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         }
     }
 
+    /// How many status rows the settings switched on.
+    private var statusRowCount: Int {
+        appState?.settings.readouts.showsInput == true ? 1 : 0
+    }
+
+    /// Whether the user switched at least one status row on.
+    fileprivate var hasChosenRows: Bool {
+        statusRowCount > 0
+    }
+
+    /// Whether the input row is on.
+    var showsInputRow: Bool {
+        appState?.settings.readouts.showsInput ?? false
+    }
+
     // MARK: Visibility
 
     /// Feeds an event to the visibility rule and does what it says.
     private func apply(_ event: ReadoutVisibility.Event) {
+        defer {
+            updateStatusSources()
+        }
         switch visibility.handle(event, at: .now) {
         case .keep:
             break
@@ -241,10 +291,119 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
 
     /// A tile switch or the refresh changed: while registered, ask the monitor again.
     private func choiceDidChange() {
+        updateStatusSources()
         guard visibility.isVisible else {
             return
         }
         register()
+    }
+
+    // MARK: Status rows
+
+    /// Starts the status sources the choices ask for while the hub is visible and stops the others.
+    /// Each source follows the visibility and the choices, not the tiles: a choice with no tile
+    /// that reads leaves them running.
+    private func updateStatusSources() {
+        let wanted = ReadoutStatusPlan.sources(
+            isVisible: visibility.isVisible,
+            showsInput: appState?.settings.readouts.showsInput ?? false,
+            showsNetworkType: false
+        )
+        if wanted.contains(.input) {
+            startInput()
+        } else {
+            stopInput()
+        }
+    }
+
+    /// Adds the listener of the input devices and reads once at once. Does nothing while running.
+    private func startInput() {
+        guard !inputListener.isRunning else {
+            return
+        }
+        inputListener.start { [weak self] in
+            self?.refreshInput()
+        }
+        refreshInput()
+    }
+
+    /// Removes the listener and empties the rows, so the names leave memory with the open hub.
+    private func stopInput() {
+        inputListener.stop()
+        inputReadGeneration += 1
+        clearInputSwitch()
+        if !inputRows.isEmpty {
+            inputRows = []
+        }
+        if inputName != nil {
+            inputName = nil
+        }
+    }
+
+    /// Reads the devices and the default away from the main actor and shows them unless a newer
+    /// read, or the source stopping, overtook this one.
+    private func refreshInput() {
+        inputReadGeneration += 1
+        let generation = inputReadGeneration
+        Task { [weak self] in
+            let reading = await InputDevices.read()
+            guard let self, self.inputReadGeneration == generation, self.inputListener.isRunning else {
+                return
+            }
+            self.showInput(reading)
+        }
+    }
+
+    /// Builds the rows and the name from what the system reports and ends a switch the read-back
+    /// has settled, either way (``AudioOutputSwitch``): the check is always on the default the
+    /// system reports.
+    private func showInput(_ reading: InputDevices.Reading) {
+        let rows = AudioInputList.rows(reading.devices, currentUID: reading.currentUID)
+        if rows != inputRows {
+            inputRows = rows
+        }
+        let name = AudioInputList.currentName(reading.devices, currentUID: reading.currentUID)
+        if name != inputName {
+            inputName = name
+        }
+        if let inputSwitch, inputSwitch.state(currentUID: reading.currentUID, now: .now) != .pending {
+            clearInputSwitch()
+        }
+    }
+
+    /// Asks the system to make the device with this UID the default input (never the output). The
+    /// row shows a spinner until the default read back equals it, at most
+    /// ``AudioOutputList/switchTimeout``; when the system refuses, or the default changes by
+    /// itself, the check stays on, or returns to, the default the system reports and nothing is
+    /// said. holzBar stores no choice of its own.
+    func selectInput(uid: String) {
+        guard inputListener.isRunning, uid != InputDevices.defaultInputUID() else {
+            return
+        }
+        inputSwitch = AudioOutputSwitch(targetUID: uid, startedAt: .now)
+        guard InputDevices.setDefaultInput(uid: uid) else {
+            clearInputSwitch()
+            return
+        }
+        inputSwitchTask?.cancel()
+        inputSwitchTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(AudioOutputList.switchTimeout))
+            guard !Task.isCancelled, let self else {
+                return
+            }
+            self.inputSwitchTask = nil
+            self.clearInputSwitch()
+            self.refreshInput()
+        }
+        refreshInput()
+    }
+
+    private func clearInputSwitch() {
+        inputSwitchTask?.cancel()
+        inputSwitchTask = nil
+        if inputSwitch != nil {
+            inputSwitch = nil
+        }
     }
 
     // MARK: Monitor
@@ -395,15 +554,21 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
 }
 
 /// The body of the module's tab: the same tiles as the Overview shows for the module, in the same
-/// four columns, or a compact empty state while no tile is switched on.
+/// four columns, the status rows under them, or a compact empty state while neither a tile nor a
+/// row is switched on.
 private struct SystemReadoutsBody: View {
     let runtime: SystemReadoutsRuntime
     let host: any HubHost
 
     var body: some View {
-        if runtime.hasChosenTiles {
+        if runtime.hasChosenTiles || runtime.hasChosenRows {
             ScrollView {
-                HubTileGrid(tiles: runtime.tiles.map { (id: $0.key ?? runtime.moduleID, tile: $0) })
+                VStack(spacing: ReadoutStatusRowsView.gap) {
+                    if runtime.hasChosenTiles {
+                        HubTileGrid(tiles: runtime.tiles.map { (id: $0.key ?? runtime.moduleID, tile: $0) })
+                    }
+                    ReadoutStatusRowsView(runtime: runtime)
+                }
             }
             .scrollIndicators(.hidden)
         } else {
