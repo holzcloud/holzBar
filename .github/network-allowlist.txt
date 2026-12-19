@@ -9,3 +9,8 @@
 # sends nothing.
 holzBar/MenuBar/Automation/AutomationManager.swift: import Network
 holzBar/MenuBar/Automation/AutomationManager.swift: NWPathMonitor
+#
+# The path monitor of the status row only observes whether a path exists and over which kind of
+# interface it runs; it opens no connection and sends nothing.
+holzBar/MenuBar/Readouts/NetworkTypeMonitor.swift: import Network
+holzBar/MenuBar/Readouts/NetworkTypeMonitor.swift: NWPathMonitor

@@ -47,6 +47,9 @@ struct ReadoutStatusRowsView: View {
             if runtime.showsInputRow {
                 inputCard
             }
+            if runtime.showsNetworkTypeRow {
+                networkCard
+            }
         }
         .frame(maxWidth: .infinity, alignment: .top)
     }
@@ -66,6 +69,59 @@ struct ReadoutStatusRowsView: View {
                 HolzBarTheme.shape(CGFloat(DesignTokens.Hub.tileRadius))
                     .stroke(.white.opacity(DesignTokens.Hub.fileTileBorderAlpha), lineWidth: HolzBarTheme.Spacing.hairline)
             }
+    }
+
+    // MARK: Network
+
+    /// The network row: a symbol of the kind, the title, the Preview badge and the kind in words, a
+    /// dash until the first update. It is one element for VoiceOver.
+    private var networkCard: some View {
+        card {
+            HStack(spacing: HolzBarTheme.Spacing.xs) {
+                Image(systemName: networkSymbol)
+                    .font(HolzBarTheme.Hub.compactSymbolFont)
+                    .foregroundStyle(HolzBarTheme.Hub.pillText)
+                    .frame(width: Row.slot, height: Row.slot)
+                    .accessibilityHidden(true)
+                Text("Network")
+                    .font(HolzBarTheme.Typography.callout)
+                    .foregroundStyle(HolzBarTheme.Hub.pillText)
+                    .lineLimit(1)
+                    .fixedSize()
+                PreviewBadge()
+                    .fixedSize()
+                    .layoutPriority(1)
+                Spacer(minLength: HolzBarTheme.Spacing.xs)
+                networkTypeText
+                    .font(HolzBarTheme.Typography.callout)
+                    .foregroundStyle(HolzBarTheme.Hub.neutral)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+            }
+            .frame(height: CGFloat(Row.height))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Network"))
+        .accessibilityValue(networkTypeText)
+    }
+
+    private var networkSymbol: String {
+        switch runtime.networkType {
+        case .wifi: "wifi"
+        case .ethernet: "cable.connector"
+        case .offline: "wifi.slash"
+        case .other, nil: "network"
+        }
+    }
+
+    private var networkTypeText: Text {
+        switch runtime.networkType {
+        case .wifi: Text("Wi-Fi")
+        case .ethernet: Text("Ethernet")
+        case .other: Text("Other")
+        case .offline: Text("No network")
+        case nil: Text(verbatim: "–")
+        }
     }
 
     // MARK: Input
