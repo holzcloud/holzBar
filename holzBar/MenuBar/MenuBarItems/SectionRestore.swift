@@ -116,6 +116,12 @@ extension MenuBarItemManager {
         Self.restoreLogger.debug("Saved the order of \(merged.count, privacy: .public) items")
     }
 
+    /// Saves only the order of the cached items, for a backend that cannot move items (the
+    /// sections are not saved there). Only the number of items is logged.
+    func saveOrderOnly() {
+        saveOrder(of: itemCache.managedItems)
+    }
+
     /// The horizontal position of an item on the bar now.
     private func orderPosition(of item: MenuBarItem) -> CGFloat {
         (Bridging.getWindowBounds(for: item.windowID) ?? item.bounds).minX
@@ -149,9 +155,23 @@ extension MenuBarItemManager {
 
     /// Saves the sections once the bar has taken the arrangement the user just made: a drop
     /// in the Layout pane or a Command-drag on the bar. Until then nothing is restored, so
-    /// the old sections never undo the user's move.
+    /// the old sections never undo the user's move. Where items cannot be moved (macOS 27) only
+    /// the order is saved, from a settled bar (`ItemOrder.shouldSaveRequestedOrder`).
     func saveSectionsSoon() {
         guard backend.canMoveItems else {
+            // Nothing is moved here and the sections are kept per app, so only the order is
+            // saved, once the bar has taken the arrangement. The same single delayed read; the
+            // rules that look at the items again are not asked, as nothing moved.
+            needsOrderSave = true
+            sectionSaveTask?.cancel()
+            sectionSaveTask = Task { [weak self] in
+                do {
+                    try await Task.sleep(for: .milliseconds(1500))
+                } catch {
+                    return
+                }
+                await self?.cacheItemsRegardless()
+            }
             return
         }
         // A rule that controls the item has to look at it again (never a timer: the move is the event).

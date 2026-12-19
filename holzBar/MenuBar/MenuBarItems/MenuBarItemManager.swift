@@ -91,6 +91,11 @@ final class MenuBarItemManager {
     /// items (see `SectionRestore.swift`).
     @ObservationIgnored var needsSectionSave = false
 
+    /// Whether the order of the items is saved after the next item cache, because the user
+    /// arranged items where items cannot be moved (see `saveSectionsSoon()` in
+    /// `SectionRestore.swift`).
+    @ObservationIgnored var needsOrderSave = false
+
     /// Whether the sections are being reconciled.
     @ObservationIgnored var isReconcilingSections = false
 
@@ -817,6 +822,18 @@ extension MenuBarItemManager {
                 cacheFromSavedLayout(items: items, displayID: displayID)
             }
             if isCachedFromLayout {
+                // Where holzBar cannot move items the cache is built from the saved layout and the
+                // read ends here, so the order the user arranged is saved here, from a settled bar
+                // only. A request that is held back stays pending for the next read.
+                if !Task.isCancelled,
+                   ItemOrder.shouldSaveRequestedOrder(
+                       isRequested: needsOrderSave,
+                       isSettled: appState?.systemActivityMonitor.isSettled ?? true,
+                       isDragging: appState?.isDraggingMenuBarItem ?? false
+                   ) {
+                    needsOrderSave = false
+                    saveOrderOnly()
+                }
                 return
             }
 
