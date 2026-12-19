@@ -50,6 +50,14 @@ final class OrderRestore27 {
         var hasFailed = false
     }
 
+    /// What the observation watches: a change of either evaluates the guard again.
+    private struct Watched: Equatable {
+        var isLayoutOpen: Bool
+        var isDragging: Bool
+
+        static let idle = Watched(isLayoutOpen: false, isDragging: false)
+    }
+
     /// How long a wait for a mouse button, or for another run of the reorderer, lasts before the
     /// next look; they have no event of their own.
     private static let recheck = Duration.seconds(5)
@@ -60,6 +68,8 @@ final class OrderRestore27 {
     private var lastBarOrder: [String]?
     /// Whether the last read of the bar showed a move that is still to make.
     private var hasWork = false
+    private var loop: ObservationLoop?
+    private var wasDragging = false
     private var passTask: Task<Void, Never>?
     /// The one one-shot wait; each evaluation replaces it.
     private var wakeTask: Task<Void, Never>?
@@ -78,12 +88,20 @@ final class OrderRestore27 {
         restoreGuard.reset()
         lastBarOrder = nil
         hasWork = false
+        wasDragging = appState?.isDraggingMenuBarItem ?? false
+        loop = ObservationLoop.observe({ [weak self] in
+            self?.watched() ?? Watched.idle
+        }, onChange: { [weak self] watched in
+            self?.watchedDidChange(watched)
+        })
     }
 
     /// Stops: a pass in progress is cancelled (the reorderer releases the button and puts the
     /// pointer back), the wait is dropped and the guard is reset.
     func stop() {
         isStarted = false
+        loop?.cancel()
+        loop = nil
         passTask?.cancel()
         passTask = nil
         wakeTask?.cancel()
@@ -101,6 +119,29 @@ final class OrderRestore27 {
             return
         }
         restoreGuard.noteUserArrangement(at: .now)
+    }
+
+    /// Reads what the observation watches, which registers the observation too: the Layout pane
+    /// opening or closing, and a drag on the bar starting or ending.
+    private func watched() -> Watched {
+        guard let appState else {
+            return Watched.idle
+        }
+        let navigation = appState.navigationState
+        return Watched(
+            isLayoutOpen: navigation.isSettingsPresented && navigation.settingsNavigationIdentifier == .menuBarLayout,
+            isDragging: appState.isDraggingMenuBarItem
+        )
+    }
+
+    /// Layout opened or closed, or a drag started or ended. The end of a drag is an arrangement of
+    /// the user, which holds the restore until it is saved and for a while after.
+    private func watchedDidChange(_ watched: Watched) {
+        if wasDragging, !watched.isDragging {
+            noteUserArrangement()
+        }
+        wasDragging = watched.isDragging
+        evaluate()
     }
 
     /// A read of the bar finished with the saved layout in the cache: notes whether the order on
@@ -139,10 +180,6 @@ final class OrderRestore27 {
         }
         switch restoreGuard.verdict(conditions(appState), at: .now) {
         case .go:
-            guard appState.concealer27.revealState(appState) == .allRevealed else {
-                logger.debug("Restore waits: the bar is not revealed")
-                return
-            }
             startPass()
         case let .wait(reason, end):
             logger.debug("Restore waits: \(reason.rawValue, privacy: .public)")
@@ -282,7 +319,12 @@ final class OrderRestore27 {
                 break
             }
             do {
-                try await ItemReorderer27.move(move.item, to: move.destination, appState: appState)
+                try await ItemReorderer27.move(
+                    move.item,
+                    to: move.destination,
+                    appState: appState,
+                    requiresRevealedBar: false
+                )
                 restoreGuard.recordMove(key: step.key, at: .now)
                 end.moved += 1
             } catch MenuBarItemManager.EventError.userInputNotPaused {

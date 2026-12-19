@@ -585,6 +585,11 @@ final class AppState {
             await ItemReadContext.$current.withValue(.everyone) {
                 _ = await itemManager.cacheItemsRegardless()
             }
+            // The reshuffle of a wake or a display change is the main case of the restore of the
+            // saved order; it asks its guard again now that the system has settled.
+            if #available(macOS 27.0, *) {
+                existingOrderRestore27?.evaluate()
+            }
             // Items that macOS put elsewhere while the displays changed go back.
             await itemManager.reconcileSections(trigger: .settle)
             await itemManager.retryPausedRehide()
@@ -739,8 +744,15 @@ final class AppState {
             }
         )
         observers.append(
-            ObservationLoop.observe { general.restoresItemOrder } onChange: { [weak self] _ in
+            ObservationLoop.observe { general.restoresItemOrder } onChange: { [weak self] isOn in
                 self?.orderRestoreDidChange()
+                guard isOn, let self else {
+                    return
+                }
+                // Turning it on reads the bar once, so a displaced item is found at once.
+                Task {
+                    _ = await self.itemManager.cacheItemsRegardless()
+                }
             }
         )
     }

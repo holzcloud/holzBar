@@ -1170,6 +1170,9 @@ extension MenuBarItemManager {
         case .user:
             moveBackoff.recordUserMove()
             loggedPauseEnd = nil
+            if #available(macOS 27.0, *) {
+                appState.existingOrderRestore27?.noteUserArrangement()
+            }
         case .automatic:
             try checkAutomaticMove(of: item, appState: appState)
         }
