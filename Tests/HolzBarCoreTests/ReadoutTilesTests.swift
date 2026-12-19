@@ -11,7 +11,8 @@ struct ReadoutTilesTests {
     func kindsKeepTheirRawValues() {
         #expect(ReadoutTileKind.allCases.map(\.rawValue) == ["cpu", "gpu", "memory", "network", "disk", "battery"])
         #expect(ReadoutTileChoice.thermalID == "thermal")
-        #expect(ReadoutTileChoice.knownIDs == ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal"])
+        #expect(ReadoutTileChoice.inputID == "input")
+        #expect(ReadoutTileChoice.knownIDs == ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal", "input"])
     }
 
     @Test("A stored list keeps known ids once, in the order of the known ids, and at most 16 are checked")
@@ -42,14 +43,28 @@ struct ReadoutTilesTests {
     @Test("Switching a tile off stores every known id but that one; switching all on again stores nothing")
     func togglingTiles() {
         let off = ReadoutTileChoice.setting("memory", on: false, stored: nil)
-        #expect(off == ["cpu", "gpu", "network", "disk", "battery", "thermal"])
+        #expect(off == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input"])
         let offTwice = ReadoutTileChoice.setting("cpu", on: false, stored: off)
-        #expect(offTwice == ["gpu", "network", "disk", "battery", "thermal"])
+        #expect(offTwice == ["gpu", "network", "disk", "battery", "thermal", "input"])
         let backOn = ReadoutTileChoice.setting("cpu", on: true, stored: offTwice)
-        #expect(backOn == ["cpu", "gpu", "network", "disk", "battery", "thermal"])
+        #expect(backOn == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input"])
         #expect(ReadoutTileChoice.setting("memory", on: true, stored: backOn) == nil)
         #expect(ReadoutTileChoice.setting("memory", on: true, stored: nil) == nil)
         #expect(ReadoutTileChoice.setting("bogus", on: true, stored: ["cpu"]) == ["cpu"])
+    }
+
+    @Test("The input row is off in a list stored before it existed, on when listed or nothing is stored")
+    func inputRowChoice() {
+        let id = ReadoutTileChoice.inputID
+        let before = ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal"]
+        #expect(ReadoutTileChoice.isOn(id, stored: nil))
+        #expect(!ReadoutTileChoice.isOn(id, stored: before))
+        #expect(ReadoutTileChoice.isOn(id, stored: before + [id]))
+        #expect(ReadoutTileChoice.sanitized(["input", "cpu"]) == ["cpu", "input"])
+        // Switching it on completes the list, which stores nothing; switching it off keeps the rest.
+        #expect(ReadoutTileChoice.setting(id, on: true, stored: before) == nil)
+        #expect(ReadoutTileChoice.setting(id, on: false, stored: nil) == before)
+        #expect(ReadoutTileChoice.setting(id, on: true, stored: ["cpu"]) == ["cpu", "input"])
     }
 
     @Test("The refresh snaps to 2, 5, 10 or 30 seconds, 2 by default")

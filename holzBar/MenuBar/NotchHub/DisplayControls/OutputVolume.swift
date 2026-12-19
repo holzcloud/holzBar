@@ -193,7 +193,7 @@ nonisolated enum OutputVolume {
     }
 
     /// The identifiers of every audio device.
-    private static func deviceIDs() -> [AudioObjectID] {
+    static func deviceIDs() -> [AudioObjectID] {
         var address = address(kAudioHardwarePropertyDevices, scope: kAudioObjectPropertyScopeGlobal)
         let system = AudioObjectID(kAudioObjectSystemObject)
         var size = UInt32(0)
@@ -224,7 +224,7 @@ nonisolated enum OutputVolume {
     }
 
     /// How the device is connected.
-    private static func transport(of device: AudioObjectID) -> AudioTransport {
+    static func transport(of device: AudioObjectID) -> AudioTransport {
         guard let value = readUInt32(device, selector: kAudioDevicePropertyTransportType) else {
             return .other
         }
@@ -242,7 +242,7 @@ nonisolated enum OutputVolume {
     }
 
     /// A string property of a device in the global scope, or `nil` when it cannot be read.
-    private static func readString(_ device: AudioObjectID, selector: AudioObjectPropertySelector) -> String? {
+    static func readString(_ device: AudioObjectID, selector: AudioObjectPropertySelector) -> String? {
         var address = address(selector, scope: kAudioObjectPropertyScopeGlobal)
         var value: Unmanaged<CFString>?
         var size = UInt32(MemoryLayout<Unmanaged<CFString>?>.size)
@@ -256,7 +256,7 @@ nonisolated enum OutputVolume {
     }
 
     /// A 32-bit integer property of a device in the global scope, or `nil` when it cannot be read.
-    private static func readUInt32(_ device: AudioObjectID, selector: AudioObjectPropertySelector) -> UInt32? {
+    static func readUInt32(_ device: AudioObjectID, selector: AudioObjectPropertySelector) -> UInt32? {
         var address = address(selector, scope: kAudioObjectPropertyScopeGlobal)
         guard AudioObjectHasProperty(device, &address) else {
             return nil

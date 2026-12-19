@@ -45,6 +45,7 @@ sources=(
   AppearanceMoods
   AppleItemReplacement
   AppVersion
+  AudioInputList
   AudioOutputList
   AutomationEngine
   AutomationRule
@@ -182,6 +183,7 @@ sources=(
   ReadoutFormat
   ReadoutHistory
   ReadoutLedger
+  ReadoutStatusRows
   ReadoutTiles
   ReadoutValues
   ReopenGate
@@ -250,6 +252,7 @@ tests=(
   AppearanceMoodsTests
   AppleItemReplacementTests
   AppVersionTests
+  AudioInputListTests
   AudioOutputListTests
   AutomationEngineTests
   AXSnapshotTests
@@ -381,6 +384,7 @@ tests=(
   ReadoutFormatTests
   ReadoutHistoryTests
   ReadoutLedgerTests
+  ReadoutStatusRowsTests
   ReadoutTilesTests
   ReadoutValuesTests
   ReopenGateTests
