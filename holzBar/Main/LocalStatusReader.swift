@@ -13,8 +13,9 @@ import Foundation
 /// A call reads once and finishes within ``timeout``: it builds the sections, the module switches
 /// and the master switch from holzBar's own state, and reads the system values, the sound input
 /// and the network type only while the System readouts module is on and the tile or row of that
-/// value is on. Nothing is read otherwise, nothing stays registered afterwards and the call asks
-/// for no permission. A second call that comes while one runs takes the first one's result.
+/// value is on. The graphics processor is never read for a call, so its value is always null.
+/// Nothing is read otherwise, nothing stays registered afterwards and the call asks for no
+/// permission. A second call that comes while one runs takes the first one's result.
 ///
 /// The text holds no name: it is made from a ``LocalStatus``, which has no free-text member. The
 /// items of a section are only counted, and the sound devices only counted and sorted by kind.
@@ -110,11 +111,9 @@ enum LocalStatusReader {
     private static func systemStatus(_ appState: AppState) async -> LocalStatus.System {
         let readouts = appState.settings.readouts
         let stored = readouts.enabledTiles
-        let metrics = ReadoutTilePlan.metrics(
+        let metrics = ReadoutTilePlan.statusMetrics(
             stored: stored,
-            readsGPU: readouts.readsGPU,
-            hasBattery: SystemReadoutsRuntime.hasInternalBattery,
-            splitsCores: false
+            hasBattery: SystemReadoutsRuntime.hasInternalBattery
         )
         var input = ReadoutTileInput()
         if !metrics.isEmpty {
@@ -126,10 +125,9 @@ enum LocalStatusReader {
             input = await collect(request, appState: appState)
         }
         input.showsThermalLine = readouts.showsThermalLine
-        // The GPU tile exists only with both its own switch and Read GPU load on; whether the part
-        // switched itself off is the monitor's flag, never a value.
-        input.gpuEnabled = readouts.readsGPU && readouts.isOn(.gpu)
-        input.gpuUnavailable = appState.systemMonitor.gpuIsUnavailable
+        // The GPU is never read for a status call: the private graphics-driver statistic is read
+        // only while a GPU tile or widget is shown. The status reports it as null.
+        input.gpuEnabled = false
         return LocalStatus.System.make(from: input, stored: stored)
     }
 

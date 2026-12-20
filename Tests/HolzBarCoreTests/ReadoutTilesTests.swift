@@ -357,6 +357,13 @@ struct ReadoutTilePlanTests {
         #expect(ReadoutTilePlan.metrics(stored: ["thermal"], readsGPU: false, hasBattery: false, splitsCores: false).isEmpty)
     }
 
+    @Test("A status read never asks for the GPU, whichever tiles are on and whatever the switch says")
+    func statusNeverReadsGPU() {
+        #expect(ReadoutTilePlan.statusMetrics(stored: nil, hasBattery: true) == [.cpu, .thermal, .memory, .swap, .memoryPressure, .network, .diskSpace, .power])
+        #expect(ReadoutTilePlan.statusMetrics(stored: ["gpu"], hasBattery: true).isEmpty)
+        #expect(!ReadoutTilePlan.statusMetrics(stored: ["gpu", "cpu", "memory"], hasBattery: false).contains(.gpu))
+    }
+
     @Test("The status rows read nothing through the monitor, and a plain read needs no baseline")
     func rowsAndPlainReads() {
         #expect(ReadoutTilePlan.metrics(stored: ["input", "networkType"], readsGPU: true, hasBattery: true, splitsCores: false).isEmpty)

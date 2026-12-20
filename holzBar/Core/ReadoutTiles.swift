@@ -361,6 +361,13 @@ nonisolated enum ReadoutTiles {
 /// Which metrics the tiles that are on need, shared by the open hub and by the one-shot read of
 /// the local status, so both ask the monitor for exactly the same.
 nonisolated enum ReadoutTilePlan {
+    /// The metrics a one-shot read of the local status asks for: those of the tiles that are on,
+    /// never the GPU. The private graphics-driver statistic is read only for a surface that is
+    /// shown, never for a caller outside the app, so the status reports the GPU as not read.
+    static func statusMetrics(stored: [String]?, hasBattery: Bool) -> Set<ReadoutMetric> {
+        metrics(stored: stored, readsGPU: false, hasBattery: hasBattery, splitsCores: false)
+    }
+
     /// The metrics of the tiles that are on; empty when no tile that reads is on.
     ///
     /// - Parameters:
