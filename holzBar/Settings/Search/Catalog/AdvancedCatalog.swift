@@ -16,6 +16,7 @@ extension SettingsCatalog {
         static let appMenus = String(localized: "App menus")
         static let itemSpacing = String(localized: "Item spacing")
         static let backUp = String(localized: "Back up settings")
+        static let localAccess = String(localized: "Local access")
         static let permissions = String(localized: "Permissions")
 
         static let entries: [SettingsEntry] = {
@@ -49,6 +50,8 @@ extension SettingsCatalog {
                 .advancedImportSettings,
                 .advancedImportFromApp,
                 .advancedRestoreBeforeImport,
+                .advancedLocalAccess,
+                .advancedLocalAccessCommand,
                 .advancedPermissionAccessibility,
                 .advancedPermissionScreenRecording,
                 .advancedPermissionCalendar,
@@ -178,6 +181,21 @@ extension SettingsEntry {
         group: SettingsCatalog.AdvancedPane.backUp,
         label: String(localized: "Last import"),
         info: String(localized: "Puts back the settings the last import changed, as they were before it, and restarts. All other settings stay as they are.")
+    )
+
+    static let advancedLocalAccess = SettingsEntry(
+        id: "advancedLocalAccess",
+        pane: .advanced,
+        group: SettingsCatalog.AdvancedPane.localAccess,
+        label: String(localized: "Let AI assistants on this Mac use holzBar"),
+        info: String(localized: "When on, an AI assistant on this Mac that starts holzBar with the argument --mcp can read holzBar's status and show or hide a menu bar section. holzBar opens no network connection and no socket: it listens on a local connection that exists only while this switch is on. Off by default. This setting stays on this Mac.")
+    )
+
+    static let advancedLocalAccessCommand = SettingsEntry(
+        id: "advancedLocalAccessCommand",
+        pane: .advanced,
+        group: SettingsCatalog.AdvancedPane.localAccess,
+        label: String(localized: "Command for the assistant")
     )
 
     static let advancedPermissionAccessibility = SettingsEntry(

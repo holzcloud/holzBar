@@ -135,6 +135,8 @@ sources=(
   LegacyRevealRules
   LiveActivity
   LiveActivityItem
+  LocalMCP
+  LocalMCPTools
   LocalStatus
   LossyJSONList
   ManagerSwitch
@@ -340,6 +342,7 @@ tests=(
   LeadingRunTests
   LegacyRevealRulesTests
   LiveActivityItemTests
+  LocalMCPTests
   LocalStatusTests
   LossyJSONListTests
   ManagerSwitchTests

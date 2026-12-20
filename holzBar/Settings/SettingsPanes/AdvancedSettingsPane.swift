@@ -157,6 +157,12 @@ struct AdvancedSettingsPane: View {
                 }
                 AdvancedImportRows()
             }
+            SettingsGroup(SettingsCatalog.AdvancedPane.localAccess) {
+                SettingsToggleRow(.advancedLocalAccess, isOn: $settings.localAccessServer, badge: .preview)
+                if settings.localAccessServer {
+                    localAccessRows
+                }
+            }
             SettingsGroup(SettingsCatalog.AdvancedPane.permissions) {
                 ForEach(listedPermissions, id: \.self) { kind in
                     if let permission = appState.permissions.permission(for: kind), let entry = entry(for: kind) {
@@ -187,6 +193,35 @@ struct AdvancedSettingsPane: View {
             true
         } else {
             false
+        }
+    }
+
+    // MARK: Local access
+
+    /// The command an assistant is configured with, and a warning while the connection could not
+    /// start.
+    @ViewBuilder
+    private var localAccessRows: some View {
+        if let path = Bundle.main.executablePath {
+            let command = LocalAccessLaunch.commandLine(executablePath: path)
+            SettingsRow(.advancedLocalAccessCommand) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(verbatim: command)
+                        .font(.callout.monospaced())
+                        .textSelection(.enabled)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button("Copy") {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(command, forType: .string)
+                    }
+                }
+            }
+            .settingsSubRow()
+        }
+        if appState.localAccessServer.state == .unavailable {
+            SettingsStateLine(.warning, Text("Local access could not start: another process is using its name."))
+                .settingsSubRow()
         }
     }
 

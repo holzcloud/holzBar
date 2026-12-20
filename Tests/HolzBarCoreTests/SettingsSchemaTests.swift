@@ -297,6 +297,20 @@ struct SettingsSchemaTests {
         #expect(result.ignored == ["ReadoutsReadsGPU"])
     }
 
+    @Test("The switch for the local access of AI assistants is a local-only Boolean that no file can set")
+    func localAccessServerStaysLocal() {
+        #expect(Defaults.Key.localAccessServer.rawValue == "LocalAccessServer")
+        #expect(Defaults.Key.localAccessServer.settingsKind == .bool)
+        #expect(Defaults.Key.localOnlyKeys.contains(.localAccessServer))
+        #expect(Defaults.Key.importableKinds["LocalAccessServer"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["LocalAccessServer": true, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["LocalAccessServer"])
+    }
+
     @Test("The System readouts switch for the Wi-Fi scan is a local-only Boolean that no file can set")
     func readoutsScansWiFiStaysLocal() {
         #expect(Defaults.Key.readoutsScansWiFi.rawValue == "ReadoutsScansWiFi")

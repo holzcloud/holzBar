@@ -185,6 +185,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        // The local connection of the access for AI assistants goes with the process.
+        appState.localAccessServer.stop()
         // What deletions kept for their undo (a group's image) goes now.
         appState.layoutUndo.discardAll()
         if #available(macOS 27.0, *) {
