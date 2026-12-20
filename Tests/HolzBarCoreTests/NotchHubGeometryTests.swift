@@ -201,9 +201,17 @@ struct NotchHubGeometryTests {
 
     @Test("The content limit is the room between the island's chrome and the usable bottom of the screen")
     func contentLimitValues() {
-        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 30) == 854)
+        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 30) == 842)
         #expect(Geometry.contentLimit(display: withInset(notchedA, 70), buttonSize: 30) == 784)
-        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 26) == 858)
+        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 26) == 846)
+    }
+
+    @Test("Without a Dock at the bottom the island keeps the larger margin to the bottom edge")
+    func contentLimitMargins() {
+        #expect(Geometry.bottomEdgeMargin > Geometry.screenMargin)
+        let withDock = Geometry.contentLimit(display: withInset(notchedA, 1), buttonSize: 30)
+        let without = Geometry.contentLimit(display: notchedA, buttonSize: 30)
+        #expect(withDock - without == Geometry.bottomEdgeMargin - Geometry.screenMargin - 1)
     }
 
     @Test("The open island at the content limit ends the margin above the usable bottom of the screen")
@@ -215,7 +223,8 @@ struct NotchHubGeometryTests {
                     let shown = withInset(display, inset)
                     let limit = Geometry.contentLimit(display: shown, buttonSize: buttonSize)
                     let layout = try island(shown, contentHeight: limit, buttonSize: buttonSize)
-                    #expect(layout.shape.maxY == shown.height - inset - Geometry.screenMargin)
+                    let margin = inset > 0 ? Geometry.screenMargin : Geometry.bottomEdgeMargin
+                    #expect(layout.shape.maxY == shown.height - inset - margin)
                 }
             }
         }
@@ -231,6 +240,75 @@ struct NotchHubGeometryTests {
         #expect(Geometry.contentLimit(display: withInset(notchedA, .nan)) == plain)
         #expect(Geometry.contentLimit(display: withInset(notchedA, .infinity)) == plain)
         #expect(Geometry.contentLimit(display: withInset(notchedA, -40)) == plain)
+    }
+
+    @Test("The floor wins over the margin where the display is too short to keep it")
+    func contentLimitFloorWinsOverMargin() throws {
+        let short = Geometry.Display(width: 1512, height: 200, menuBarHeight: 32, notch: nil)
+        let limit = Geometry.contentLimit(display: short)
+        #expect(limit == DesignTokens.Island.contentHeight)
+        let layout = try island(short, contentHeight: limit, buttonSize: DesignTokens.Island.buttonSizes[0])
+        #expect(layout.shape.maxY > short.height - Geometry.bottomEdgeMargin)
+    }
+
+    @Test("A placement keeps the Dock's bottom inset of the display")
+    func placementKeepsBottomInset() {
+        for base in [notchedA, notchless, islandDisplay] {
+            let shown = withInset(base, 64)
+            for placement in [Geometry.Placement.atNotch, .belowNotch] {
+                #expect(Geometry.display(for: placement, base: shown).bottomInset == 64)
+            }
+        }
+    }
+
+    @Test("The pinned footer takes at most half of the content limit")
+    func pinnedFooterLimitRules() {
+        #expect(Geometry.pinnedFooterLimit(contentLimit: 842) == 421)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: 110) == 55)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: -5) == 0)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: .nan) == 0)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: .infinity) == 0)
+    }
+
+    @Test("The scrolling part of a page is at least the standard height less its footer")
+    func pageContentFloorRules() {
+        #expect(Geometry.pageContentFloor(footerHeight: 0) == 110)
+        #expect(Geometry.pageContentFloor(footerHeight: 30) == 80)
+        #expect(Geometry.pageContentFloor(footerHeight: 400) == 0)
+        #expect(Geometry.pageContentFloor(footerHeight: -30) == 110)
+        #expect(Geometry.pageContentFloor(footerHeight: .nan) == 110)
+    }
+
+    @Test("A page scrolls only where it is taller than the limit")
+    func pageOverflowRules() {
+        #expect(!Geometry.pageOverflows(842, limit: 842))
+        #expect(Geometry.pageOverflows(843, limit: 842))
+        #expect(!Geometry.pageOverflows(.nan, limit: 842))
+        #expect(!Geometry.pageOverflows(900, limit: .nan))
+        #expect(!Geometry.pageOverflows(900, limit: .infinity))
+    }
+
+    @Test("A page height is recorded only when it is usable and differs from the one held")
+    func recordedPageHeightRules() {
+        #expect(Geometry.recordedPageHeight(current: nil, measured: 200.2) == 201)
+        #expect(Geometry.recordedPageHeight(current: 201, measured: 200.2) == nil)
+        #expect(Geometry.recordedPageHeight(current: 201, measured: 300) == 300)
+        #expect(Geometry.recordedPageHeight(current: 201, measured: .nan) == nil)
+        #expect(Geometry.recordedPageHeight(current: nil, measured: -1) == nil)
+        #expect(Geometry.recordedPageHeight(current: nil, measured: 0) == 0)
+    }
+
+    @Test("An adaptive grid fits as many columns as the width allows, and at least one")
+    func adaptiveColumnCountRules() {
+        #expect(Geometry.adaptiveColumnCount(width: 500, itemWidth: 80, spacing: 10) == 5)
+        #expect(Geometry.adaptiveColumnCount(width: 440, itemWidth: 80, spacing: 10) == 5)
+        #expect(Geometry.adaptiveColumnCount(width: 439, itemWidth: 80, spacing: 10) == 4)
+        #expect(Geometry.adaptiveColumnCount(width: 50, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: 0, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: .nan, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: .infinity, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: 500, itemWidth: 0, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: 500, itemWidth: 80, spacing: .nan) == 6)
     }
 
     @Test("A measured page height is rounded up to whole points and rejected when it makes no sense")
