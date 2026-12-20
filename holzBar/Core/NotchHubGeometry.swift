@@ -34,8 +34,15 @@ nonisolated enum NotchHubGeometry {
 
     /// The space kept to the notch's left and right edges.
     static let clearance: Double = 8
-    /// The space kept to the display's left and right edges.
+    /// The space kept to the display's left and right edges, and between the open island and the
+    /// top of a Dock at the bottom of the screen.
     static let screenMargin: Double = 12
+    /// The space kept between the open island and the bottom edge of the display where no Dock
+    /// takes room there (hidden, on a side, or none). A Dock that hides slides in over the bottom
+    /// edge when the pointer reaches it; the margin leaves the pointer room to go there without
+    /// crossing the island. How tall that Dock would be is not known, so the island may still be
+    /// covered while the Dock is shown.
+    static let bottomEdgeMargin: Double = 24
     /// The width of the hover zone on a display without a notch.
     static let hoverZoneWidth: Double = 200
     /// The height of the hover zone on a display without a notch: the top edge of the screen.
@@ -102,9 +109,10 @@ nonisolated enum NotchHubGeometry {
         /// obstacle's rectangle. Set only for the obstacle holzBar places itself where the display
         /// has no notch, whose rectangle lies over the menu bar's items.
         var hoverIsStrip = false
-        /// How much of the display's bottom edge the Dock takes, in points (the usable area's
-        /// distance from the bottom). The open island ends ``screenMargin`` above it. A value that
-        /// is not a finite non-negative number counts as 0.
+        /// How much of the display's bottom edge a Dock takes, in points (the usable area's
+        /// distance from the bottom). The open island ends ``screenMargin`` above it; with none,
+        /// ``bottomEdgeMargin`` above the edge. A value that is not a finite non-negative number
+        /// counts as 0.
         var bottomInset: Double = 0
     }
 
@@ -414,9 +422,11 @@ nonisolated enum NotchHubGeometry {
         )
     }
 
-    /// The largest content height whose open island still ends ``screenMargin`` above the usable
-    /// bottom of the display (the Dock's top edge when the Dock lies at the bottom), never below
-    /// ``DesignTokens/Island/contentHeight``. The chrome around the content comes from
+    /// The largest content height whose open island still ends above the usable bottom of the
+    /// display: ``screenMargin`` above the top of a visible Dock at the bottom, or
+    /// ``bottomEdgeMargin`` above the bottom edge where no Dock takes room there. It is never
+    /// below ``DesignTokens/Island/contentHeight``: on a display so short that the margin cannot
+    /// be kept, the standard height wins over the margin. The chrome around the content comes from
     /// ``island(display:contentHeight:width:buttonSize:)`` itself, so the notch, the menu bar and
     /// Apple's Dynamic Island keep their rules in one place. A display without a usable size
     /// gives the standard height.
@@ -434,8 +444,52 @@ nonisolated enum NotchHubGeometry {
             return standard
         }
         let inset = display.bottomInset.isFinite ? max(display.bottomInset, 0) : 0
-        let usableBottom = display.height - inset - screenMargin
+        let usableBottom = display.height - inset - (inset > 0 ? screenMargin : bottomEdgeMargin)
         return max(usableBottom - bare.shape.maxY, standard)
+    }
+
+    /// The most height the pinned footer of a page may take: half of the content limit, so that a
+    /// long footer never pushes the page out of its own island. A limit that is not a number
+    /// gives 0.
+    static func pinnedFooterLimit(contentLimit: Double) -> Double {
+        contentLimit.isFinite ? max(contentLimit, 0) / 2 : 0
+    }
+
+    /// The least height of a page's scrolling part: the standard height less what the pinned
+    /// footer takes, so that page and footer together are never shorter than the standard height.
+    /// A footer height that is not a number counts as none.
+    static func pageContentFloor(footerHeight: Double) -> Double {
+        let footer = footerHeight.isFinite ? max(footerHeight, 0) : 0
+        return max(DesignTokens.Island.contentHeight - footer, 0)
+    }
+
+    /// Whether a page of the given height (scrolling part and footer) is taller than the content
+    /// limit, so that it has to scroll. A height or a limit that is not a number never scrolls.
+    static func pageOverflows(_ height: Double, limit: Double) -> Bool {
+        guard height.isFinite, limit.isFinite else {
+            return false
+        }
+        return height > limit
+    }
+
+    /// The height to record for a tab's page, or `nil` when the record stays as it is: the
+    /// measurement is not a usable height (``measuredHeight(_:)``) or rounds to the height held.
+    static func recordedPageHeight(current: Double?, measured: Double) -> Double? {
+        guard let rounded = measuredHeight(measured), rounded != current else {
+            return nil
+        }
+        return rounded
+    }
+
+    /// How many columns of `itemWidth` fit in `width` with `spacing` between them: at least one,
+    /// also where the width is too small or makes no sense.
+    static func adaptiveColumnCount(width: Double, itemWidth: Double, spacing: Double) -> Int {
+        guard width.isFinite, itemWidth.isFinite, itemWidth > 0 else {
+            return 1
+        }
+        let gap = spacing.isFinite ? max(spacing, 0) : 0
+        let count = ((width + gap) / (itemWidth + gap)).rounded(.down)
+        return count.isFinite ? max(Int(min(count, 10_000)), 1) : 1
     }
 
     /// A measured page height rounded up to whole points, so that the content area is never a
