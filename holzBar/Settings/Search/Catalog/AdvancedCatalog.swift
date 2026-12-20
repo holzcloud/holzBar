@@ -188,7 +188,7 @@ extension SettingsEntry {
         pane: .advanced,
         group: SettingsCatalog.AdvancedPane.localAccess,
         label: String(localized: "Let AI assistants on this Mac use holzBar"),
-        info: String(localized: "When on, an AI assistant on this Mac that starts holzBar with the argument --mcp can read holzBar's status and show or hide a menu bar section. holzBar opens no network connection and no socket: it listens on a local connection that exists only while this switch is on. Off by default. This setting stays on this Mac.")
+        info: String(localized: "When on, any app or script of your user session that can reach holzBar's local connection can read holzBar's status and show or hide a menu bar section; holzBar cannot tell which program is sending. AI assistants use it with the command below. holzBar opens no network connection and no socket: it listens on a local connection that exists only while this switch is on. Off by default. This setting stays on this Mac.")
     )
 
     static let advancedLocalAccessCommand = SettingsEntry(
