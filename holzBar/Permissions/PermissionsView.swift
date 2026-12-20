@@ -34,6 +34,7 @@ struct PermissionsView: View {
         .fixedSize()
         .permissionRevokeConfirmation($revoking)
         .onDisappear {
+            appState.permissionsWindowDidClose()
             appState.hideDockIconIfUnneeded()
         }
     }
@@ -133,7 +134,10 @@ struct PermissionsView: View {
     /// from there, so this works before the settings are loaded.
     private var hubOnlyButton: some View {
         Button {
+            appState.cancelTurningOnMenuBarManager()
             appState.settings.general.managesMenuBar = false
+            // No check repeats for a permission the hub does not need.
+            appState.permissions.accessibility.stopCheck()
             appState.dismissWindow(.permissions)
             appState.performSetup(hasPermissions: true)
             handOver()

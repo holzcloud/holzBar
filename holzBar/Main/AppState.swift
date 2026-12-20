@@ -423,6 +423,9 @@ final class AppState {
     /// Tasks that observe notifications, kept for the app's lifetime.
     @ObservationIgnored private var observerTasks = [Task<Void, Never>]()
 
+    /// The wait for Accessibility that turns the menu bar manager on once it is granted.
+    @ObservationIgnored private var turnOnTask: Task<Void, Never>?
+
     /// Key-value observers, kept for the app's lifetime.
     @ObservationIgnored private var keyValueObservations = [NSKeyValueObservation]()
 
@@ -677,15 +680,47 @@ final class AppState {
         }
     }
 
-    /// Switches the menu bar manager on. While Accessibility is not granted the permissions
-    /// window opens as well, so the manager never runs on without the permission it needs.
+    /// Switches the menu bar manager on. Without Accessibility the permissions window opens
+    /// first and the switch stays off until the permission is granted, so the manager never
+    /// runs, and never creates a tap or monitor, without the permission it needs.
     func turnOnMenuBarManager() {
-        settings.general.managesMenuBar = true
+        turnOnTask?.cancel()
+        turnOnTask = nil
         guard !permissions.accessibility.hasPermission else {
+            settings.general.managesMenuBar = true
             return
         }
         activate(for: .permissions)
         openWindow(.permissions)
+        let accessibility = permissions.accessibility
+        turnOnTask = Task { [weak self] in
+            guard await accessibility.waitForPermission(), !Task.isCancelled, let self else {
+                return
+            }
+            turnOnTask = nil
+            settings.general.managesMenuBar = true
+        }
+    }
+
+    /// The user chose to use the hub only: the wait for Accessibility that would turn the
+    /// manager on ends, and so does the check that waited for it.
+    func cancelTurningOnMenuBarManager() {
+        guard turnOnTask != nil else {
+            return
+        }
+        turnOnTask?.cancel()
+        turnOnTask = nil
+        permissions.accessibility.stopCheck()
+    }
+
+    /// The permissions window closed. Without the permission a pending turn-on ends and the
+    /// check for it stops, so nothing keeps asking or polling for a switch the user did not
+    /// finish.
+    func permissionsWindowDidClose() {
+        guard !permissions.accessibility.hasPermission else {
+            return
+        }
+        cancelTurningOnMenuBarManager()
     }
 
     /// Configures the internal observers for the app state.
