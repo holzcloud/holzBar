@@ -75,6 +75,16 @@ class Permission: Identifiable {
     /// The pending waits for this permission, each with its own stream.
     @ObservationIgnored private var waiters: [UUID: AsyncStream<Bool>.Continuation] = [:]
 
+    /// Whether a permission asked for at launch may repeat its check on its own: not while the menu
+    /// bar manager is switched off (``ManagerSwitch/pollsForAccessibility(isOn:)``). The stored
+    /// switch is read here, as it is always current and the settings are not loaded when the
+    /// permissions are created.
+    static var managerPolls: Bool {
+        ManagerSwitch.pollsForAccessibility(
+            isOn: ManagerSwitch.isOn(stored: Defaults.object(forKey: .managesMenuBar) as? Bool)
+        )
+    }
+
     /// Creates a permission.
     ///
     /// - Parameters:
@@ -111,7 +121,7 @@ class Permission: Identifiable {
         self.tccService = tccService
         self.check = check
         self.request = request
-        if requestsAtLaunch {
+        if requestsAtLaunch, Self.managerPolls {
             startCheck()
         } else {
             // Checked once; the repeated check starts only with a request.
