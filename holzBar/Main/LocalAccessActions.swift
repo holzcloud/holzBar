@@ -11,7 +11,8 @@ import Foundation
 /// What the app does for a tool call of an AI assistant.
 ///
 /// The status is the text of the Shortcuts action and the AppleScript command, with no name in
-/// it. A change to a section will go through the path of every other change from outside: the limit on commands and the refusal on a display set to Collapse
+/// it. A change to a section goes through `URLCommands.performReporting`, the path of every other
+/// change from outside: the limit on commands and the refusal on a display set to Collapse
 /// apply, and nothing changes while the menu bar manager is off. No call reads or changes
 /// anything that a `holzbar://` URL cannot, and no text holds the name of an app, a menu bar
 /// item, a network, a device or a profile.
@@ -35,6 +36,24 @@ enum LocalAccessActions {
     }
 
     private static func change(_ verb: MCPSectionVerb, _ section: MCPSection, appState: AppState) -> MCPCallResult {
-        ("Nothing changed.", true)
+        guard appState.settings.general.managesMenuBar else {
+            return ("The menu bar manager is off in holzBar. Turn it on in the General settings.", true)
+        }
+        let name: MenuBarSection.Name = section == .hidden ? .hidden : .alwaysHidden
+        guard appState.menuBarManager.section(withName: name)?.isEnabled == true else {
+            return ("Nothing changed: that section is turned off in holzBar.", true)
+        }
+        let word = section == .hidden ? "hidden" : "always-hidden"
+        let command = URLCommand(name: verb.rawValue, arguments: [word])
+        switch URLCommands.performReporting(command, appState: appState) {
+        case .performed:
+            return ("Done. The section was asked to \(verb.rawValue). Read the status to see the result.", false)
+        case .throttled:
+            return ("Ignored: too many commands in a short time. Try again in a few seconds.", true)
+        case .refusedCollapsed:
+            return ("Ignored: this display is set to collapse hidden items.", true)
+        case .asked, .ignored:
+            return ("Nothing changed.", true)
+        }
     }
 }
