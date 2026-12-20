@@ -109,6 +109,16 @@ nonisolated enum InputMonitors {
         pointerInStrip || hasPendingAction || hoverOwnsReveal
     }
 
+    /// Whether the end of a Command-drag on the bar must be noticed, so the sections or the order
+    /// the user arranged are saved.
+    ///
+    /// Where the backend moves items it saves the sections. Where it cannot (macOS 27) only the
+    /// restore of the saved order needs the notice: without it the restore would take the user's
+    /// own move for an item that was displaced and put it back.
+    static func recordsUserArrangement(backendMovesItems: Bool, restoresSavedOrder: Bool) -> Bool {
+        backendMovesItems || restoresSavedOrder
+    }
+
     /// The monitors the given settings need.
     static func needed(for requested: Settings) -> Set<Kind> {
         var settings = requested

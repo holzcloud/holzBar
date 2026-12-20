@@ -273,7 +273,10 @@ final class HIDEventManager {
             secondaryContextMenu: advanced.enableSecondaryContextMenu,
             usesShelf: usesShelfEverywhere,
             showAllSectionsOnUserDrag: advanced.showAllSectionsOnUserDrag,
-            savesUserArrangement: MenuBarBackends.current.canMoveItems,
+            savesUserArrangement: InputMonitors.recordsUserArrangement(
+                backendMovesItems: MenuBarBackends.current.canMoveItems,
+                restoresSavedOrder: general.restoresItemOrder
+            ),
             setsSectionOnCommandDrag: MenuBarBackendKind.current == .accessibility27 && general.commandDragSetsSection,
             // Read here, not from events: ⌘ may be held already when the switch turns on or holzBar starts.
             commandHeld: NSEvent.modifierFlags.contains(.command),
