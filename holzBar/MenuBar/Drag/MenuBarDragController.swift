@@ -52,7 +52,6 @@ final class MenuBarDragController {
         let item: MenuBarDrop.Item
         let bar: MenuBarDrop.Bar
         let location: CGPoint
-        let displayID: CGDirectDisplayID
     }
 
     /// The open Shelf's frame, extended up to the bar's bottom edge, and the section it shows,
@@ -229,7 +228,7 @@ final class MenuBarDragController {
             appState.menuBarManager.shelfPanel.isVisible
         {
             // Observed only: the press goes on to macOS unchanged.
-            heldPress = HeldPress(item: hit, bar: bar, location: location, displayID: displayID)
+            heldPress = HeldPress(item: hit, bar: bar, location: location)
             return event
         }
         let flags = event.flags

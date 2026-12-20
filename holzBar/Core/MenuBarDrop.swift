@@ -203,14 +203,13 @@ nonisolated enum MenuBarDrop {
 
     /// The target of a drop at `point` and where it landed, in this order. Below the bar, on
     /// either generation, the open Shelf's zone is the section the Shelf shows and anything else
-    /// is nothing. In or
-    /// near the bar, on macOS 27, holzBar's icon (holzBar draws no dividers there, so the icon
-    /// names the hidden section) in four places: its frame at the press, that frame widened by
-    /// ``iconMargin``, that frame slid by the dragged item's width toward the side the item came
-    /// from (macOS 27 moves items aside while one is dragged across them) and `settledIconFrame`,
-    /// the frame read after the drop; the last three widened by the margin. Then the counted
-    /// item under the point, by its halves; else the nearest counted item on the right, else the
-    /// nearest on the left. The dragged item is never its own target.
+    /// is nothing. In or near the bar, on macOS 27, holzBar's icon (holzBar draws no dividers
+    /// there, so the icon names the hidden section) in four places: its frame at the press, that
+    /// frame widened by ``iconMargin``, that frame slid by the dragged item's width toward the
+    /// side the item came from (macOS 27 moves items aside while one is dragged across them) and
+    /// `settledIconFrame`, the frame read after the drop; the last three widened by the margin.
+    /// Then the counted item under the point, by its halves; else the nearest counted item on the
+    /// right, else the nearest on the left. The dragged item is never its own target.
     ///
     /// - Parameters:
     ///   - settledIconFrame: The icon's frame in the bar as it is after the drop, if known.
