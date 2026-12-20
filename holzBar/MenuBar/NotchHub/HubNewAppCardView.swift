@@ -50,13 +50,12 @@ struct HubNewAppCardView: View {
         let radius = CGFloat(DesignTokens.Hub.tileRadius)
         let fill = reduceTransparency ? DesignTokens.Hub.tileFillAlphaOpaque : DesignTokens.Hub.tileFillAlpha
         content(for: questions)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(.white.opacity(fill), in: HolzBarTheme.shape(radius))
-        .overlay {
-            HolzBarTheme.shape(radius)
-                .stroke(.white.opacity(contrast == .increased ? 0.4 : 0.06), lineWidth: HolzBarTheme.Spacing.hairline)
-        }
-        .clipShape(HolzBarTheme.shape(radius))
+            .background(.white.opacity(fill), in: HolzBarTheme.shape(radius))
+            .overlay {
+                HolzBarTheme.shape(radius)
+                    .stroke(.white.opacity(contrast == .increased ? 0.4 : 0.06), lineWidth: HolzBarTheme.Spacing.hairline)
+            }
+            .clipShape(HolzBarTheme.shape(radius))
     }
 
     private func content(for questions: [NewAppQuestion.App]) -> some View {
