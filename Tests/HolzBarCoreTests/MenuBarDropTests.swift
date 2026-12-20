@@ -315,7 +315,7 @@ struct MenuBarDropTests {
 
     // MARK: A held item
 
-    @Test("An item that cannot be moved is held, and on macOS 27 so is any item of the menu bar agent")
+    @Test("An item that cannot be moved is held; on macOS 27 so is any item of the menu bar agent, which only a raw read of the bar sees")
     func heldPredicate() {
         #expect(!MenuBarDrop.isHeldByMacOS(isMovable: true, isMenuBarAgentItem: false, generation: .macOS27))
         #expect(!MenuBarDrop.isHeldByMacOS(isMovable: true, isMenuBarAgentItem: false, generation: .before27))
