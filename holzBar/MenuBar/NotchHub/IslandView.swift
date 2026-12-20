@@ -18,10 +18,12 @@ import SwiftUI
 /// the shape grows or returns: it appears a moment after the shape starts to grow, from a blur and
 /// a smaller scale; under Reduce Motion nothing blurs or scales and only the opacity changes.
 ///
-/// The island shows one module at a time. Every body fills the content rectangle and scrolls
-/// inside it when it needs more. Choosing another module cross-fades the content while it rises a
-/// few points; when the new content has another height the shape follows with the opening's
-/// spring, and the module row rides on its lower edge. Under Reduce Motion the height changes at
+/// The island shows one module at a time. Every page is as tall as its content (at least the
+/// standard height) and the island grows to it, down to the bottom of the screen's usable area;
+/// only a page taller than that room scrolls, in one scroll view the island owns. Choosing
+/// another module cross-fades the content while it rises a few points; when the new content has
+/// another height the shape follows with the opening's spring, and the module row rides on its
+/// lower edge. Under Reduce Motion the height changes at
 /// once and the content only fades. The arrow keys step through the modules while the hub has the
 /// keyboard, and Esc closes it.
 ///
@@ -333,13 +335,14 @@ struct IslandView: View {
             .transition(.identity)
     }
 
-    /// The Overview, or the selected module's body, one at a time. Both fill the content area, and
-    /// a body that needs more scrolls inside it. Choosing another module cross-fades them: the new
-    /// content rises into place while it fades in, the old one fades out. Under Reduce Motion
-    /// the content only fades.
+    /// The Overview, or the selected module's body, one at a time. Each is as tall as its content,
+    /// reports that height to the model (the island grows to it) and only scrolls when the screen
+    /// has no more room. Choosing another module cross-fades them: the new content rises into
+    /// place while it fades in, the old one fades out. Under Reduce Motion the content only
+    /// fades.
     private var selectedContent: some View {
         ZStack(alignment: .top) {
-            selectedBody
+            HubPage(id: model.selectedID, model: model) { selectedBody }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .id(model.selectedID)
                 .transition(switchTransition)
@@ -431,5 +434,53 @@ final class IslandHostingView: NSHostingView<IslandView> {
 
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         true
+    }
+}
+
+/// Lays out one hub page at its natural height, but never shorter than the standard content
+/// height: the page is measured with no height proposed and then placed in what it measured, so
+/// a body that fills with an unbounded height (an empty state) stays centred in the standard
+/// height, and a long page gets exactly its natural height with nothing compressed. The floor is
+/// a constant, never the viewport, so measuring never feeds back into itself.
+private struct HubPageLayout: Layout {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
+        let natural = subviews
+            .map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
+            .max() ?? 0
+        return CGSize(width: width, height: max(natural, CGFloat(DesignTokens.Island.contentHeight)))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for subview in subviews {
+            subview.place(
+                at: bounds.origin,
+                anchor: .topLeading,
+                proposal: ProposedViewSize(width: bounds.width, height: bounds.height)
+            )
+        }
+    }
+}
+
+/// One hub page: its content at its natural height, which it reports to the model under the
+/// page's tab id, so the island grows to it. The scroll view is the last resort for a page
+/// taller than the room the screen leaves; while the page fits there is nothing to scroll and
+/// nothing bounces.
+private struct HubPage<Content: View>: View {
+    let id: String
+    let model: NotchHubModel
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView(.vertical) {
+            HubPageLayout {
+                content
+            }
+            .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { height in
+                model.pageHeightDidChange(height, for: id)
+            }
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.automatic)
     }
 }

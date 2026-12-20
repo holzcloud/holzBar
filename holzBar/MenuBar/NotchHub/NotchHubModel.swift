@@ -47,6 +47,27 @@ final class NotchHubModel {
     /// the dot on the Overview button, and the controller never names it.
     var newAppQuestionSource: (any HubNewAppQuestionSource)?
 
+    /// The last measured height of each tab's page, in points, by tab id (the Overview under
+    /// ``HubTabStrip/overviewID``). A tab reopened later starts at the height it had last, so the
+    /// island does not jump. Only heights are kept, in memory only: nothing is stored, exported
+    /// or logged.
+    private(set) var pageHeights = [String: Double]()
+
+    /// The measured height of the selected tab's page, or `nil` before it has been measured.
+    var selectedPageHeight: Double? {
+        pageHeights[selectedID]
+    }
+
+    /// Records the measured height of a tab's page, rounded up to whole points. A value that is
+    /// not a usable height, or equal to the one held, changes nothing, so an equal measurement
+    /// never wakes the views and the controller that read ``selectedPageHeight``.
+    func pageHeightDidChange(_ height: Double, for id: String) {
+        guard let rounded = NotchHubGeometry.measuredHeight(height), pageHeights[id] != rounded else {
+            return
+        }
+        pageHeights[id] = rounded
+    }
+
     init() {
         lastChosenID = Defaults.string(forKey: .notchHubLastTab) ?? HubTabStrip.overviewID
     }

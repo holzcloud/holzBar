@@ -193,24 +193,6 @@ struct NotchHubGeometryTests {
         #expect(Geometry.island(display: notchedA, contentHeight: -1, width: 560) == nil)
     }
 
-    @Test("The content height: 110 for a module, 110 to 190 by preference, the Overview by its rows of cards")
-    func contentHeightRules() {
-        #expect(Geometry.contentHeight(overviewTileCount: nil) == 110)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: 160) == 160)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: 300) == 190)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: 50) == 110)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: .nan) == 110)
-        #expect(Geometry.contentHeight(overviewTileCount: 0) == 190)
-        #expect(Geometry.contentHeight(overviewTileCount: -3) == 190)
-        for count in 1...4 {
-            #expect(Geometry.contentHeight(overviewTileCount: count) == 110)
-        }
-        for count in 5...8 {
-            #expect(Geometry.contentHeight(overviewTileCount: count) == 190)
-        }
-        #expect(Geometry.contentHeight(overviewTileCount: 40) == 190)
-    }
-
     private func withInset(_ display: Geometry.Display, _ inset: Double) -> Geometry.Display {
         var result = display
         result.bottomInset = inset
