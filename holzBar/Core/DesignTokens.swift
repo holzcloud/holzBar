@@ -248,12 +248,12 @@ nonisolated enum DesignTokens {
 
         // MARK: Content
 
-        /// The content area's height for a module, and for an Overview of rows of cards: a row
-        /// of cards is 92 points high with 6 points between rows, and the area never exceeds 190.
+        /// The standard content height, the least a page gets: a page is as tall as its content
+        /// and the island grows to it. A row of Overview cards is 92 points high with 6 points
+        /// between rows, the estimate used before a page has been measured.
         static let contentHeight: Double = 110
         static let overviewRowHeight: Double = 92
         static let overviewRowGap: Double = 6
-        static let maximumContentHeight: Double = 190
 
         // MARK: Module row
 
@@ -374,8 +374,6 @@ nonisolated enum DesignTokens {
         static let notificationCountPriority = 12
         /// How long the pointer rests on a notification row before it expands to a card.
         static let cardHoverDwell: TimeInterval = 0.15
-        /// The tallest a notification card grows, in points.
-        static let cardMaximumHeight = 96.0
     }
 
     /// The numbers of the menu bar comfort features: how wide the

@@ -53,30 +53,28 @@ struct FileDropBodyView: View {
     }
 
     private var grid: some View {
-        ScrollView {
-            LazyVGrid(
-                columns: [
-                    GridItem(
-                        .adaptive(minimum: CGFloat(DesignTokens.Hub.fileTileWidth), maximum: CGFloat(DesignTokens.Hub.fileTileWidth)),
-                        spacing: HolzBarTheme.Hub.tileGap
-                    ),
-                ],
-                alignment: .leading,
-                spacing: HolzBarTheme.Hub.tileGap
-            ) {
-                ForEach(runtime.stash.files) { file in
-                    FileDropTile(
-                        file: file,
-                        onRemove: { runtime.remove(file.id) },
-                        onShowInFinder: { runtime.showInFinder(file.id) },
-                        onDragFinished: { completed in
-                            runtime.dragFinished(id: file.id, completed: completed)
-                        }
-                    )
-                }
+        LazyVGrid(
+            columns: [
+                GridItem(
+                    .adaptive(minimum: CGFloat(DesignTokens.Hub.fileTileWidth), maximum: CGFloat(DesignTokens.Hub.fileTileWidth)),
+                    spacing: HolzBarTheme.Hub.tileGap
+                ),
+            ],
+            alignment: .leading,
+            spacing: HolzBarTheme.Hub.tileGap
+        ) {
+            ForEach(runtime.stash.files) { file in
+                FileDropTile(
+                    file: file,
+                    onRemove: { runtime.remove(file.id) },
+                    onShowInFinder: { runtime.showInFinder(file.id) },
+                    onDragFinished: { completed in
+                        runtime.dragFinished(id: file.id, completed: completed)
+                    }
+                )
             }
-            .padding(.vertical, HolzBarTheme.Spacing.xxs)
         }
+        .padding(.vertical, HolzBarTheme.Spacing.xxs)
     }
 
     /// The notice of a full stash and the button that empties it. Neither needs a timer: the

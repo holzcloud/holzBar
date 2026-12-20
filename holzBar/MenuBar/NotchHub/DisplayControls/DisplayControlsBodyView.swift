@@ -31,14 +31,11 @@ struct DisplayControlsBodyView: View {
     @FocusState private var focusedOutput: String?
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: Row.gap) {
-                volumeRow
-                displayCards
-            }
-            .frame(maxWidth: .infinity, alignment: .top)
+        VStack(spacing: Row.gap) {
+            volumeRow
+            displayCards
         }
-        .scrollIndicators(.hidden)
+        .frame(maxWidth: .infinity, alignment: .top)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onAppear {
             runtime.refresh()

@@ -47,14 +47,11 @@ struct CalendarBodyView: View {
                 .foregroundStyle(HolzBarTheme.Palette.textSecondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollView {
-                VStack(spacing: HolzBarTheme.Spacing.xs) {
-                    ForEach(runtime.rows) { model in
-                        row(model)
-                    }
+            VStack(spacing: HolzBarTheme.Spacing.xs) {
+                ForEach(runtime.rows) { model in
+                    row(model)
                 }
             }
-            .scrollIndicators(.hidden)
         }
     }
 

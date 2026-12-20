@@ -617,15 +617,12 @@ private struct SystemReadoutsBody: View {
 
     var body: some View {
         if runtime.hasChosenTiles || runtime.hasChosenRows {
-            ScrollView {
-                VStack(spacing: ReadoutStatusRowsView.gap) {
-                    if runtime.hasChosenTiles {
-                        HubTileGrid(tiles: runtime.tiles.map { (id: $0.key ?? runtime.moduleID, tile: $0) })
-                    }
-                    ReadoutStatusRowsView(runtime: runtime)
+            VStack(spacing: ReadoutStatusRowsView.gap) {
+                if runtime.hasChosenTiles {
+                    HubTileGrid(tiles: runtime.tiles.map { (id: $0.key ?? runtime.moduleID, tile: $0) })
                 }
+                ReadoutStatusRowsView(runtime: runtime)
             }
-            .scrollIndicators(.hidden)
         } else {
             EmptyState(
                 systemImage: "gauge.with.dots.needle.67percent",

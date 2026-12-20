@@ -338,7 +338,6 @@ struct DesignTokensTests {
         #expect(island.contentHeight == 110)
         #expect(island.overviewRowHeight == 92)
         #expect(island.overviewRowGap == 6)
-        #expect(island.maximumContentHeight == 190)
         #expect(island.rowGap == 12)
         #expect(island.rowBottom == 12)
         #expect(island.buttonSizes == [30, 26])
@@ -381,8 +380,6 @@ struct DesignTokensTests {
         #expect(island.buttonSizes.first == 30)
         #expect(island.buttonSizes == island.buttonSizes.sorted(by: >))
         #expect(island.maximumWidth >= island.baseWidth)
-        #expect(2 * island.overviewRowHeight + island.overviewRowGap == island.maximumContentHeight)
-        #expect(island.contentHeight <= island.maximumContentHeight)
         #expect(island.openWidthDamping < 1)
         #expect(island.openHeightDamping < 1)
         #expect(island.closeDamping > island.openWidthDamping)
@@ -569,7 +566,6 @@ struct DesignTokensTests {
         #expect(indicator.notificationCountPriority == 12)
         #expect(indicator.notificationCountPriority < indicator.flashPriority)
         #expect(indicator.cardHoverDwell == 0.15)
-        #expect(indicator.cardMaximumHeight == 96)
     }
 
     @Test("The Shelf notice row's widths and the combined question's rows are the design's numbers")
