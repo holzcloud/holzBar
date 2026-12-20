@@ -172,6 +172,7 @@ sources=(
   OnboardingPolicy
   OpenMenuWait
   OrderRestoreGuard
+  OrderRestorePlan
   OutputVolumePlan
   OverflowAutoMove
   OwnArrangedItem
@@ -377,6 +378,7 @@ tests=(
   OnboardingPolicyTests
   OpenMenuWaitTests
   OrderRestoreGuardTests
+  OrderRestorePlanTests
   OutputVolumePlanTests
   OverflowAutoMoveTests
   OwnArrangedItemTests

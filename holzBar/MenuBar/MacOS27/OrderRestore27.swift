@@ -236,8 +236,14 @@ final class OrderRestore27 {
         let keys = manager.identityKeys(for: items)
         return items
             .filter {
-                $0.isOnScreen && !$0.isControlItem && !$0.tag.namespace.isUUID && !$0.isHeldByMacOS &&
-                    !manager.isTemporarilyShown($0) && !manager.isProvisionalPlaceholder($0)
+                OrderRestorePlan.takesPart(
+                    isOnScreen: $0.isOnScreen,
+                    isControlItem: $0.isControlItem,
+                    isInUUIDNamespace: $0.tag.namespace.isUUID,
+                    isHeldByMacOS: $0.isHeldByMacOS,
+                    isTemporarilyShown: manager.isTemporarilyShown($0),
+                    isProvisionalPlaceholder: manager.isProvisionalPlaceholder($0)
+                )
             }
             .sorted { $0.bounds.minX < $1.bounds.minX }
             .compactMap { item in keys[item.windowID].map { (item, $0) } }
@@ -249,28 +255,25 @@ final class OrderRestore27 {
         guard let manager = appState?.itemManager, let saved = manager.savedItemOrder() else {
             return []
         }
-        var sections = [MenuBarSection.Name: [(item: MenuBarItem, key: String)]]()
-        for candidate in candidates {
-            if let section = manager.itemCache.address(for: candidate.item.tag)?.section {
-                sections[section, default: []].append(candidate)
+        let entries = candidates.map { candidate in
+            (key: candidate.key, section: manager.itemCache.address(for: candidate.item.tag)?.section)
+        }
+        let steps = OrderRestorePlan.steps(entries: entries, sectionOrder: MenuBarSection.Name.allCases, saved: saved)
+        var itemsByKey = [MenuBarSection.Name: [String: MenuBarItem]]()
+        for (candidate, entry) in zip(candidates, entries) {
+            if let section = entry.section, itemsByKey[section]?[candidate.key] == nil {
+                itemsByKey[section, default: [:]][candidate.key] = candidate.item
             }
         }
-        var moves = [PlannedMove]()
-        for name in MenuBarSection.Name.allCases {
-            guard let entries = sections[name] else {
-                continue
+        return steps.compactMap { section, step in
+            let anchorKey = switch step.anchor {
+            case .after(let key), .before(let key): key
             }
-            let itemsByKey = Dictionary(entries.map { ($0.key, $0.item) }) { first, _ in first }
-            for step in ItemOrder.plan(current: entries.map(\.key), wanted: saved) {
-                let anchorKey = switch step.anchor {
-                case .after(let key), .before(let key): key
-                }
-                if let item = itemsByKey[step.key], let anchor = itemsByKey[anchorKey] {
-                    moves.append(PlannedMove(item: item, step: step, anchor: anchor))
-                }
+            guard let item = itemsByKey[section]?[step.key], let anchor = itemsByKey[section]?[anchorKey] else {
+                return nil
             }
+            return PlannedMove(item: item, step: step, anchor: anchor)
         }
-        return moves
     }
 
     // MARK: - A pass
@@ -344,35 +347,32 @@ final class OrderRestore27 {
         if end.moved > 0 {
             _ = await appState.itemManager.cacheItemsRegardless()
         }
-        return !Task.isCancelled && (end.moved > 0 || end.isInterrupted || end.hasFailed)
+        return !Task.isCancelled
+            && OrderRestorePlan.asksAgain(moved: end.moved, isInterrupted: end.isInterrupted, hasFailed: end.hasFailed)
     }
 
-    /// Whether the pass may go on after the moves so far: not when the user arranged something,
-    /// started a drag or pressed a button, or the state of the Mac no longer allows it. A wait for
-    /// the quiet time or the budget does not stop a pass whose moves are planned already.
+    /// Whether the pass may go on after the moves so far (``OrderRestorePlan/mayContinue(movesTried:verdict:)``).
     private func mayContinue(after end: PassEnd) -> Bool {
-        guard end.moved + end.refused > 0 else {
-            return true
-        }
         guard let appState else {
             return false
         }
-        switch restoreGuard.verdict(conditions(appState), at: .now) {
-        case .go: return true
-        case let .wait(reason, _): return reason != .userHold
-        case .stopped: return false
+        return OrderRestorePlan.mayContinue(movesTried: end.moved + end.refused) {
+            restoreGuard.verdict(conditions(appState), at: .now)
         }
     }
 
     /// Counts the pass in the guard: a failure when a move failed or every move was refused, an
     /// interruption when the user was busy, a good pass otherwise.
     private func finish(_ end: PassEnd, at now: ContinuousClock.Instant) {
-        if end.hasFailed || (end.moved == 0 && end.refused > 0 && !end.isInterrupted) {
-            restoreGuard.recordPass(failed: true, at: now)
-        } else if end.isInterrupted {
-            restoreGuard.recordInterruptedPass(at: now)
-        } else {
-            restoreGuard.recordPass(failed: false, at: now)
+        switch OrderRestorePlan.outcome(
+            moved: end.moved,
+            refused: end.refused,
+            isInterrupted: end.isInterrupted,
+            hasFailed: end.hasFailed
+        ) {
+        case .failed: restoreGuard.recordPass(failed: true, at: now)
+        case .interrupted: restoreGuard.recordInterruptedPass(at: now)
+        case .good: restoreGuard.recordPass(failed: false, at: now)
         }
         logger.info(
             """
