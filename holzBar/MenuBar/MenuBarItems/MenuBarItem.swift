@@ -40,6 +40,8 @@ nonisolated struct MenuBarItem: CustomStringConvertible {
 
     /// A Boolean value that indicates whether macOS keeps this item in place: it cannot be moved,
     /// or on macOS 27 it belongs to the system's menu bar agent. The one place the app asks.
+    /// Of the cached items on macOS 27 only the pinned Control Center controls are held; the
+    /// agent's items are never cached (see ``MenuBarDrop/isHeldByMacOS(isMovable:isMenuBarAgentItem:generation:)``).
     var isHeldByMacOS: Bool {
         MenuBarDrop.isHeldByMacOS(
             isMovable: isMovable,

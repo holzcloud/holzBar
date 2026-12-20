@@ -339,6 +339,11 @@ nonisolated enum MenuBarDrop {
     /// Whether macOS keeps an item in place: an item that cannot be moved, and on macOS 27 any
     /// item of the system's menu bar agent.
     ///
+    /// The agent's items (the Clock and the like) cannot be hidden, so the item cache never holds
+    /// them: the press bar, the Layout list and tiles and the Shelf, which read the cache, show on
+    /// macOS 27 only the pinned Control Center controls as held. The agent clause is for what reads
+    /// the raw items of the bar, such as the restore of the saved order, which must never drag one.
+    ///
     /// - Parameters:
     ///   - isMovable: Whether holzBar can move the item.
     ///   - isMenuBarAgentItem: Whether the item belongs to the system's menu bar agent.
