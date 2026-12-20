@@ -205,10 +205,21 @@ final class NotchHubController: HubHost {
     /// page whose measured height changes, resizes the island.
     @ObservationIgnored private var contentLoop: ObservationLoop?
 
-    /// The largest height the content area may take in this opening: the room the screen leaves
-    /// above the Dock. The display cannot change while the hub is open (a change of the screen
-    /// parameters closes it), so one value per opening is right.
+    /// The largest height the content area may take now: the room the screen leaves above a
+    /// visible Dock at the bottom. A change of the screen parameters closes the hub, but a Dock
+    /// that moves, changes its size or hides does not post one, so the limit is read again from
+    /// the screen whenever the content's height changes and when the Dock's settings change
+    /// (``startOpenObservers()``).
     @ObservationIgnored private var contentLimit = DesignTokens.Island.contentHeight
+
+    /// The content height the open island has now, `nil` until the hub has laid itself out in
+    /// this opening. While the selected page has not been measured yet, the island keeps it, so a
+    /// tab that is shown for the first time does not first spring to the standard height.
+    @ObservationIgnored private var appliedContentHeight: Double?
+
+    /// What the Dock posts to the distributed notification center when its position, size or
+    /// hiding changes.
+    private static let dockPreferencesChanged = Notification.Name("com.apple.dock.prefchanged")
 
     /// Follows what the context reads in the first second of an opening, so that a meeting whose
     /// events arrived late can come to the front once.
@@ -510,12 +521,14 @@ final class NotchHubController: HubHost {
             baseWidth: DesignTokens.Island.baseWidth,
             maxWidth: min(DesignTokens.Island.maximumWidth, display.width - 2 * NotchHubGeometry.screenMargin)
         )
-        contentLimit = NotchHubGeometry.contentLimit(display: display, buttonSize: fit.buttonSize)
+        setContentLimit(NotchHubGeometry.contentLimit(display: display, buttonSize: fit.buttonSize))
+        appliedContentHeight = nil
         // The content's height follows what is selected, which a file drag has just changed.
+        let contentHeight = currentContentHeight()
         guard
             let layout = NotchHubGeometry.island(
                 display: display,
-                contentHeight: currentContentHeight(),
+                contentHeight: contentHeight,
                 width: fit.hubWidth,
                 buttonSize: fit.buttonSize
             )
@@ -524,6 +537,7 @@ final class NotchHubController: HubHost {
             Signposts.end(hubSignpost, 0)
             return
         }
+        appliedContentHeight = contentHeight
         // The live state and the hub are one panel: the hub grows out of the live shape, which
         // stops being a place the pointer can rest while the hub is open. Taken away only now,
         // when the hub is certain to open.
@@ -809,31 +823,50 @@ final class NotchHubController: HubHost {
     // MARK: While open
 
     /// The height the content area needs for what is selected: the page's measured height, at
-    /// least the standard height and at most what the screen leaves; before the page has been
-    /// measured, the standard height, or the Overview's rows of cards.
+    /// least the standard height and at most what the screen leaves. A page that has not been
+    /// measured yet in this opening keeps the height the island has (so that a tab shown for the
+    /// first time does not spring the wrong way before its measurement arrives); at the opening
+    /// itself it is the height the page had when the hub was last open, or the standard height, or
+    /// the Overview's rows of cards.
     private func currentContentHeight() -> Double {
         NotchHubGeometry.contentHeight(
-            measured: model.selectedPageHeight,
+            measured: model.selectedPageHeight ?? appliedContentHeight ?? model.selectedHeightEstimate,
             overviewTileCount: model.selectedRuntime == nil ? model.tiles.count : nil,
             limit: contentLimit
         )
     }
 
-    /// The content's height changed while the hub is open (another page, or a page that grew or
-    /// shrank): the island is laid out again at the
-    /// same width and the shape's lower edge springs to the new height. The panel takes a frame
-    /// that covers the old shape and the new one, so that a spring's overshoot is never clipped;
-    /// when the animation has settled the panel is exactly the new shape (``islandAnimationFinished(_:)``).
+    /// Sets the limit of the content's height here and in the model, where the pages read it.
+    private func setContentLimit(_ limit: Double) {
+        contentLimit = limit
+        if model.contentLimit != limit {
+            model.contentLimit = limit
+        }
+    }
+
+    /// The content's height changed while the hub is open (another page, a page that grew or
+    /// shrank, or a Dock that moved): the limit is read again from the screen, the island is laid
+    /// out again at the same width and the shape's lower edge springs to the new height. The
+    /// panel takes a frame that covers the old shape and the new one, so that a spring's
+    /// overshoot is never clipped; when the animation has settled the panel is exactly the new
+    /// shape (``islandAnimationFinished(_:)``).
     private func contentHeightDidChange() {
         guard
             isOpen,
             let panel,
             let presentation,
             let screen = NSScreen.screens.first(where: { $0.displayID == openScreenID }),
-            let from = openShape ?? restShape,
+            let from = openShape ?? restShape
+        else {
+            return
+        }
+        let display = display(of: screen)
+        setContentLimit(NotchHubGeometry.contentLimit(display: display, buttonSize: presentation.rowFit.buttonSize))
+        let contentHeight = currentContentHeight()
+        guard
             let layout = NotchHubGeometry.island(
-                display: display(of: screen),
-                contentHeight: currentContentHeight(),
+                display: display,
+                contentHeight: contentHeight,
                 width: presentation.rowFit.hubWidth,
                 buttonSize: presentation.rowFit.buttonSize
             ),
@@ -841,6 +874,7 @@ final class NotchHubController: HubHost {
         else {
             return
         }
+        appliedContentHeight = contentHeight
         let transition = NotchHubGeometry.transitionFrame(
             from: from,
             to: layout.shape,
@@ -886,6 +920,17 @@ final class NotchHubController: HubHost {
                 let center = NotificationCenter.default
                 for await _ in center.notifications(named: NSApplication.didChangeScreenParametersNotification) {
                     self?.close()
+                }
+            },
+            Task { [weak self] in
+                // The usable area of the screen follows a moment after the Dock's settings.
+                let center = DistributedNotificationCenter.default()
+                for await _ in center.notifications(named: Self.dockPreferencesChanged) {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    guard !Task.isCancelled else {
+                        return
+                    }
+                    self?.contentHeightDidChange()
                 }
             },
         ]
