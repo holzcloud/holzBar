@@ -233,21 +233,6 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         )
     }
 
-    var preferredContentHeight: Double? {
-        let count = tiles.count
-        let rows = statusRowCount
-        guard count > 0 || rows > 0 else {
-            return nil
-        }
-        guard rows > 0 else {
-            return NotchHubGeometry.contentHeight(overviewTileCount: count)
-        }
-        // The status rows sit under the tiles; what does not fit scrolls.
-        let tilesHeight = count > 0 ? NotchHubGeometry.contentHeight(overviewTileCount: count) : 0
-        let rowsHeight = Double(rows) * (ReadoutStatusRowsView.cardHeight + ReadoutStatusRowsView.gap)
-        return NotchHubGeometry.contentHeight(overviewTileCount: nil, preferred: tilesHeight + rowsHeight)
-    }
-
     func makeBody(host: any HubHost) -> AnyView {
         AnyView(SystemReadoutsBody(runtime: self, host: host))
     }
@@ -279,21 +264,6 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
             // The GPU tile exists only while Read GPU load is on.
             (kind != .gpu || readouts.readsGPU) && readouts.isOn(kind)
         }
-    }
-
-    /// How many status rows the settings switched on, the scan's header and its list included.
-    private var statusRowCount: Int {
-        var count = (showsInputRow ? 1 : 0) + (showsNetworkTypeRow ? 1 : 0)
-        if showsWiFiScan {
-            count += 1
-            if case .rows(let rows) = wifiScan {
-                // A network is a line of 32 pt, a card with its gap 40 pt.
-                count += (rows.count * 4 + 4) / 5
-            } else if wifiScan != .idle {
-                count += 1
-            }
-        }
-        return count
     }
 
     /// Whether the user switched at least one status row on.

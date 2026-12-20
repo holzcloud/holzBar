@@ -28,9 +28,7 @@ struct ReadoutStatusRowsView: View {
     /// The input row that has keyboard focus.
     @FocusState private var focusedInput: String?
 
-    /// The height of one card (the row and the card's padding) and the space between cards, for
-    /// the runtime to size the tab.
-    static let cardHeight = Row.height + 2 * Double(HolzBarTheme.Spacing.xs)
+    /// The space between two cards.
     static let gap = Double(HolzBarTheme.Spacing.xxs)
 
     /// The sizes of a row: 28 pt high with a 28 pt symbol slot, and the picker's rows.

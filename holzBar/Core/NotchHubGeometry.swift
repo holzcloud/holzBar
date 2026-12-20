@@ -469,29 +469,6 @@ nonisolated enum NotchHubGeometry {
         return min(max(needed, smallest), largest)
     }
 
-    /// The height of the island's content area: a module (`overviewTileCount` is `nil`) takes the
-    /// standard height, or the `preferred` one of a content that cannot scroll, kept between the
-    /// standard and the largest height; a preference that is not a number counts as none. The
-    /// Overview is as high as its rows of cards (``DesignTokens/Hub/columns`` to a row), within the
-    /// same range, and without cards (the empty state) as high as the range allows.
-    static func contentHeight(overviewTileCount: Int?, preferred: Double? = nil) -> Double {
-        let smallest = DesignTokens.Island.contentHeight
-        let largest = DesignTokens.Island.maximumContentHeight
-        guard let overviewTileCount else {
-            guard let preferred, !preferred.isNaN else {
-                return smallest
-            }
-            return min(max(preferred, smallest), largest)
-        }
-        guard overviewTileCount > 0 else {
-            return largest
-        }
-        let columns = max(DesignTokens.Hub.columns, 1)
-        let rows = Double((overviewTileCount + columns - 1) / columns)
-        let needed = rows * DesignTokens.Island.overviewRowHeight + (rows - 1) * DesignTokens.Island.overviewRowGap
-        return min(max(needed, smallest), largest)
-    }
-
     /// The shape every opening starts from: the notch's rectangle, or, on a display without a
     /// notch, a flat strip as wide as the hover zone at the top centre. `nil` when the display has
     /// no usable size. On a display with Apple's Dynamic Island it is that strip,

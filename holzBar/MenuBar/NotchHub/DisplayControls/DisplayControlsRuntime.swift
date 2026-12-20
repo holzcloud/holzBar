@@ -1161,13 +1161,6 @@ final class DisplayControlsRuntime: HubModuleRuntime {
         return externalCandidates().contains { $0.id == id }
     }
 
-    /// The tab cannot grow with its cards, so while an external monitor's card shows it asks for
-    /// the island's largest content height and scrolls above it. It reads ``externals``, so the
-    /// open hub follows a card that appears or goes.
-    var preferredContentHeight: Double? {
-        externals.isEmpty ? nil : DesignTokens.Island.maximumContentHeight
-    }
-
     /// The brightness of the display the hub opened on, from 0 to 1: through DisplayServices where
     /// macOS can change it, else over DDC while that part runs and the monitor answered. `nil`
     /// where there is none.
