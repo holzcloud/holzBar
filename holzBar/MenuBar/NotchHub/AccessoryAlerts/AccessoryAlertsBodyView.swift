@@ -54,15 +54,13 @@ struct AccessoryAlertsBodyView: View {
                         .foregroundStyle(HolzBarTheme.Palette.textSecondary)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 } else {
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.sm) {
-                            ForEach(rows) { row in
-                                self.row(row)
-                            }
+                    VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.sm) {
+                        ForEach(rows) { row in
+                            self.row(row)
                         }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .padding(.vertical, HolzBarTheme.Spacing.xxs)
                     }
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .padding(.vertical, HolzBarTheme.Spacing.xxs)
                 }
                 if runtime.batteryReadingUnavailable {
                     Text("Battery levels are not available on this version of macOS.")

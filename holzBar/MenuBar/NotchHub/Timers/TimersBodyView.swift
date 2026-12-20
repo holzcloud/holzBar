@@ -37,14 +37,11 @@ struct TimersBodyView: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: HolzBarTheme.Spacing.lg) {
-            // The form is taller than the standard content height, so it scrolls inside it; the
-            // padding keeps the focus rings of its fields inside the scroll view.
-            ScrollView {
-                form
-                    .padding(HolzBarTheme.Spacing.xxs)
-            }
-            .scrollIndicators(.hidden)
-            .frame(width: 300)
+            // The form is shown whole and the island grows to it; the padding keeps the focus
+            // rings of its fields inside.
+            form
+                .padding(HolzBarTheme.Spacing.xxs)
+                .frame(width: 300)
             list
         }
         .padding(.vertical, HolzBarTheme.Spacing.xxs)
@@ -184,14 +181,11 @@ struct TimersBodyView: View {
                 .foregroundStyle(HolzBarTheme.Palette.textSecondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollView {
-                VStack(spacing: HolzBarTheme.Spacing.xs) {
-                    ForEach(runtime.board.ordered) { item in
-                        row(item)
-                    }
+            VStack(spacing: HolzBarTheme.Spacing.xs) {
+                ForEach(runtime.board.ordered) { item in
+                    row(item)
                 }
             }
-            .scrollIndicators(.hidden)
         }
     }
 

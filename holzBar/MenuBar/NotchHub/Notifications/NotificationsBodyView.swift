@@ -79,19 +79,17 @@ struct NotificationsBodyView: View {
                 )
                 .frame(maxHeight: .infinity)
             } else {
-                ScrollView {
-                    VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.sm) {
-                        let front = frontRecord
-                        if let front {
-                            row(front, isFront: true)
-                        }
-                        ForEach(runtime.log.records.filter { $0.id != front?.id }) { record in
-                            row(record, isFront: false)
-                        }
+                VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.sm) {
+                    let front = frontRecord
+                    if let front {
+                        row(front, isFront: true)
                     }
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                    .padding(.vertical, HolzBarTheme.Spacing.xxs)
+                    ForEach(runtime.log.records.filter { $0.id != front?.id }) { record in
+                        row(record, isFront: false)
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.vertical, HolzBarTheme.Spacing.xxs)
             }
             footer
         }
@@ -199,8 +197,7 @@ struct NotificationsBodyView: View {
 
     /// The card a row expands to: the app icon, the app name with the Preview badge, the title
     /// (two lines), the text (three lines), the age and the two buttons. Every text is plain text,
-    /// never markup or a link. It is at most ``DesignTokens/Indicator/cardMaximumHeight`` high and
-    /// sits inside the tab's scroll, so the hub's height never changes.
+    /// never markup or a link. It is as tall as that, and the island grows with the list.
     private func card(_ record: NotificationRecord, isFront: Bool) -> some View {
         let radius = CGFloat(DesignTokens.Hub.tileRadius)
         let fill = reduceTransparency ? DesignTokens.Hub.tileFillAlphaOpaque : DesignTokens.Hub.tileFillAlpha
@@ -239,7 +236,7 @@ struct NotificationsBodyView: View {
             .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .padding(CGFloat(DesignTokens.Hub.tilePadding))
-        .frame(maxWidth: .infinity, maxHeight: DesignTokens.Indicator.cardMaximumHeight, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(.white.opacity(fill), in: HolzBarTheme.shape(radius))
         .overlay {
             HolzBarTheme.shape(radius)
