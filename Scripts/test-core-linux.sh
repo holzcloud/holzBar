@@ -343,6 +343,7 @@ tests=(
   LegacyRevealRulesTests
   LiveActivityItemTests
   LocalMCPTests
+  LocalMCPToolsTests
   LocalStatusTests
   LossyJSONListTests
   ManagerSwitchTests
