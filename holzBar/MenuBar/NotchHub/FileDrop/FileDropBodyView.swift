@@ -52,15 +52,11 @@ struct FileDropBodyView: View {
         }
     }
 
+    /// The tiles, every one laid out at once (``HubTileFlowLayout``), so the page's measured
+    /// height covers all the files.
     private var grid: some View {
-        LazyVGrid(
-            columns: [
-                GridItem(
-                    .adaptive(minimum: CGFloat(DesignTokens.Hub.fileTileWidth), maximum: CGFloat(DesignTokens.Hub.fileTileWidth)),
-                    spacing: HolzBarTheme.Hub.tileGap
-                ),
-            ],
-            alignment: .leading,
+        HubTileFlowLayout(
+            columns: .adaptive(itemWidth: DesignTokens.Hub.fileTileWidth),
             spacing: HolzBarTheme.Hub.tileGap
         ) {
             ForEach(runtime.stash.files) { file in
