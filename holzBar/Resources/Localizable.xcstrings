@@ -205528,6 +205528,601 @@
           }
         }
       }
+    },
+    "Local access" : {
+      "comment" : "Group title in the Advanced settings pane for the access of AI assistants",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místní přístup"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokaler Zugriff"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acceso local"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès local"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Helyi hozzáférés"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses lokal"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accesso locale"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルアクセス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 접근"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale toegang"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dostęp lokalny"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Acesso local"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Access local"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальный доступ"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokal åtkomst"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel erişim"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Локальний доступ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地访问"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機存取"
+          }
+        }
+      }
+    },
+    "Let AI assistants on this Mac use holzBar" : {
+      "comment" : "Label of the switch that lets AI assistants on this Mac use holzBar",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit AI asistentům v tomto Macu používat holzBar"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KI-Assistenten auf diesem Mac die Nutzung von holzBar erlauben"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir que los asistentes de IA de este Mac usen holzBar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser les assistants IA de ce Mac à utiliser holzBar"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-asszisztensek használhassák a holzBart ezen a Macen"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan asisten AI di Mac ini menggunakan holzBar"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti agli assistenti IA su questo Mac di usare holzBar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この Mac の AI アシスタントに holzBar の使用を許可"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 Mac의 AI 어시스턴트가 holzBar를 사용하도록 허용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AI-assistenten op deze Mac holzBar laten gebruiken"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwalaj asystentom AI na tym Macu na używanie holzBar"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir que assistentes de IA neste Mac usem o holzBar"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permetter ad assistents IA sin quest Mac dad utilisar holzBar"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить ИИ-ассистентам на этом Mac использовать holzBar"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låt AI-assistenter på den här Macen använda holzBar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu Mac’teki yapay zekâ asistanlarının holzBar’ı kullanmasına izin ver"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити ШІ-асистентам на цьому Mac користуватися holzBar"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许此 Mac 上的 AI 助手使用 holzBar"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許此 Mac 上的 AI 助理使用 holzBar"
+          }
+        }
+      }
+    },
+    "When on, an AI assistant on this Mac that starts holzBar with the argument --mcp can read holzBar's status and show or hide a menu bar section. holzBar opens no network connection and no socket: it listens on a local connection that exists only while this switch is on. Off by default. This setting stays on this Mac." : {
+      "comment" : "Info text of the Local access switch in the Advanced settings pane; --mcp is a literal command line argument",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když je zapnuto, může AI asistent v tomto Macu, který spustí holzBar s argumentem --mcp, číst stav holzBaru a zobrazit nebo skrýt sekci řádku nabídek. holzBar neotevírá žádné síťové připojení ani soket: naslouchá na místním spojení, které existuje jen po dobu, kdy je tento přepínač zapnutý. Ve výchozím stavu vypnuto. Toto nastavení zůstává jen v tomto Macu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn aktiviert, kann ein KI-Assistent auf diesem Mac, der holzBar mit dem Argument --mcp startet, den Status von holzBar lesen und einen Bereich der Menüleiste ein- oder ausblenden. holzBar öffnet keine Netzwerkverbindung und keinen Socket: Es lauscht an einer lokalen Verbindung, die nur existiert, solange dieser Schalter eingeschaltet ist. Standardmäßig aus. Diese Einstellung bleibt auf diesem Mac."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cuando está activado, un asistente de IA de este Mac que inicie holzBar con el argumento --mcp puede leer el estado de holzBar y mostrar u ocultar una sección de la barra de menús. holzBar no abre ninguna conexión de red ni ningún socket: escucha en una conexión local que solo existe mientras este interruptor está activado. Desactivado por defecto. Este ajuste se queda en este Mac."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand ce réglage est activé, un assistant IA de ce Mac qui lance holzBar avec l'argument --mcp peut lire l'état de holzBar et afficher ou masquer une section de la barre des menus. holzBar n'ouvre aucune connexion réseau ni aucun socket : il écoute sur une connexion locale qui n'existe que tant que cet interrupteur est activé. Désactivé par défaut. Ce réglage reste sur ce Mac."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bekapcsolva az ezen a Macen futó AI-asszisztens, amely a holzBart az --mcp argumentummal indítja, kiolvashatja a holzBar állapotát, és megjeleníthet vagy elrejthet egy menüsor-szakaszt. A holzBar nem nyit hálózati kapcsolatot és socketet sem: egy helyi kapcsolaton figyel, amely csak addig létezik, amíg ez a kapcsoló be van kapcsolva. Alapértelmezés szerint ki van kapcsolva. Ez a beállítás csak ezen a Macen marad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat aktif, asisten AI di Mac ini yang memulai holzBar dengan argumen --mcp dapat membaca status holzBar dan menampilkan atau menyembunyikan satu bagian bar menu. holzBar tidak membuka koneksi jaringan maupun soket: holzBar mendengarkan pada koneksi lokal yang hanya ada selama sakelar ini aktif. Nonaktif secara default. Pengaturan ini hanya tersimpan di Mac ini."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando è attivo, un assistente IA su questo Mac che avvia holzBar con l'argomento --mcp può leggere lo stato di holzBar e mostrare o nascondere una sezione della barra dei menu. holzBar non apre alcuna connessione di rete né alcun socket: resta in ascolto su una connessione locale che esiste solo finché questo interruttore è attivo. Disattivato per impostazione predefinita. Questa impostazione resta su questo Mac."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにすると、この Mac 上で引数 --mcp を付けて holzBar を起動した AI アシスタントが、holzBar の状態を読み取り、メニューバーのセクションを表示または非表示にできます。holzBar はネットワーク接続もソケットも開きません。このスイッチがオンの間だけ存在するローカル接続で待ち受けます。初期状態ではオフです。この設定はこの Mac にだけ保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "켜면 이 Mac에서 --mcp 인수로 holzBar를 시작하는 AI 어시스턴트가 holzBar의 상태를 읽고 메뉴 막대의 섹션을 표시하거나 가릴 수 있습니다. holzBar는 네트워크 연결이나 소켓을 열지 않으며, 이 스위치가 켜져 있는 동안에만 존재하는 로컬 연결에서 대기합니다. 기본값은 꺼짐입니다. 이 설정은 이 Mac에만 저장됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als dit aan staat, kan een AI-assistent op deze Mac die holzBar start met het argument --mcp de status van holzBar lezen en een sectie van de menubalk tonen of verbergen. holzBar opent geen netwerkverbinding en geen socket: het luistert op een lokale verbinding die alleen bestaat zolang deze schakelaar aan staat. Standaard uit. Deze instelling blijft op deze Mac."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy włączone, asystent AI na tym Macu, który uruchamia holzBar z argumentem --mcp, może odczytać stan holzBar oraz pokazać lub ukryć sekcję paska menu. holzBar nie otwiera żadnego połączenia sieciowego ani gniazda: nasłuchuje na lokalnym połączeniu, które istnieje tylko wtedy, gdy ten przełącznik jest włączony. Domyślnie wyłączone. To ustawienie pozostaje na tym Macu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando ativado, um assistente de IA neste Mac que inicie o holzBar com o argumento --mcp pode ler o estado do holzBar e mostrar ou ocultar uma seção da barra de menus. O holzBar não abre nenhuma conexão de rede nem nenhum socket: ele escuta em uma conexão local que só existe enquanto este interruptor estiver ativado. Desativado por padrão. Este ajuste fica somente neste Mac."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sche activà, po in assistent IA sin quest Mac che aviescha holzBar cun l'argument --mcp leger l'status da holzBar e mussar u zuppar ina secziun dal trav da menu. holzBar na avra nagina colliaziun da rait e nagin socket: el auscultescha sin ina colliaziun locala che exista mo uschè ditg che quest interruptur è activà. Deactivà sco standard. Questa configuraziun resta sin quest Mac."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если включено, ИИ-ассистент на этом Mac, запускающий holzBar с аргументом --mcp, может читать состояние holzBar и показывать или скрывать раздел строки меню. holzBar не открывает ни сетевых соединений, ни сокетов: он слушает локальное соединение, которое существует только пока включён этот переключатель. По умолчанию выключено. Эта настройка остаётся только на этом Mac."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När det är på kan en AI-assistent på den här Macen som startar holzBar med argumentet --mcp läsa holzBars status och visa eller dölja en sektion av menyraden. holzBar öppnar ingen nätverksanslutning och inget uttag (socket): det lyssnar på en lokal anslutning som bara finns medan det här reglaget är på. Av som standard. Den här inställningen stannar på den här Macen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Açıkken, bu Mac’te holzBar’ı --mcp bağımsız değişkeniyle başlatan bir yapay zekâ asistanı holzBar’ın durumunu okuyabilir ve menü çubuğunun bir bölümünü gösterebilir veya gizleyebilir. holzBar hiçbir ağ bağlantısı ya da soket açmaz: yalnızca bu anahtar açıkken var olan yerel bir bağlantıyı dinler. Varsayılan olarak kapalıdır. Bu ayar yalnızca bu Mac’te kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо ввімкнено, ШІ-асистент на цьому Mac, який запускає holzBar з аргументом --mcp, може читати стан holzBar і показувати або ховати розділ смуги меню. holzBar не відкриває жодного мережевого з'єднання чи сокета: він слухає локальне з'єднання, яке існує лише доти, доки цей перемикач увімкнено. За замовчуванням вимкнено. Цей параметр залишається лише на цьому Mac."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启后，此 Mac 上以参数 --mcp 启动 holzBar 的 AI 助手可以读取 holzBar 的状态，并显示或隐藏菜单栏的一个分区。holzBar 不会打开任何网络连接或套接字：它通过一个本地连接进行监听，该连接仅在此开关开启期间存在。默认关闭。此设置仅保留在此 Mac 上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開啟後，此 Mac 上以參數 --mcp 啟動 holzBar 的 AI 助理可以讀取 holzBar 的狀態，並顯示或隱藏選單列的一個區段。holzBar 不會開啟任何網路連線或 socket：它透過一個本機連線進行監聽，該連線僅在此開關開啟期間存在。預設為關閉。此設定僅保留在此 Mac 上。"
+          }
+        }
+      }
+    },
+    "Command for the assistant" : {
+      "comment" : "Label of the row that shows the command line an AI assistant is configured with",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Příkaz pro asistenta"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Befehl für den Assistenten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando para el asistente"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commande pour l'assistant"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Az asszisztens parancsa"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perintah untuk asisten"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando per l'assistente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アシスタント用のコマンド"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "어시스턴트용 명령"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdracht voor de assistent"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Polecenie dla asystenta"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comando para o assistente"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumond per l'assistent"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда для ассистента"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kommando för assistenten"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Asistan için komut"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Команда для асистента"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "助手使用的命令"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "助理使用的指令"
+          }
+        }
+      }
+    },
+    "Local access could not start: another process is using its name." : {
+      "comment" : "Warning shown while the local connection of the access for AI assistants could not be created",
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Místní přístup se nepodařilo spustit: jeho název používá jiný proces."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der lokale Zugriff konnte nicht starten: Ein anderer Prozess verwendet seinen Namen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo iniciar el acceso local: otro proceso está usando su nombre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'accès local n'a pas pu démarrer : un autre processus utilise son nom."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A helyi hozzáférés nem indult el: egy másik folyamat használja a nevét."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akses lokal tidak dapat dimulai: proses lain menggunakan namanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossibile avviare l'accesso locale: un altro processo sta usando il suo nome."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ローカルアクセスを開始できませんでした。別のプロセスがその名前を使用しています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "로컬 접근을 시작할 수 없습니다. 다른 프로세스가 해당 이름을 사용하고 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokale toegang kon niet starten: een ander proces gebruikt de naam ervan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nie udało się uruchomić dostępu lokalnego: inny proces używa jego nazwy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Não foi possível iniciar o acesso local: outro processo está usando o nome dele."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'access local n'ha betg pudì partir: in auter process utilisescha il num."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить локальный доступ: другой процесс использует его имя."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lokal åtkomst kunde inte starta: en annan process använder dess namn."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yerel erişim başlatılamadı: başka bir işlem adını kullanıyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося запустити локальний доступ: інший процес використовує його назву."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本地访问无法启动：另一个进程正在使用它的名称。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "本機存取無法啟動：另一個處理程序正在使用它的名稱。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

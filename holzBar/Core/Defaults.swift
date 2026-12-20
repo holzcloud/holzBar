@@ -241,6 +241,10 @@ nonisolated extension Defaults {
         case asksWhereNewAppGoes = "AsksWhereNewAppGoes"
         case keepLiveActivitiesVisible = "KeepLiveActivitiesVisible"
         case openHiddenItemsInMenuBar = "OpenHiddenItemsInMenuBar"
+        /// Whether an AI assistant on this Mac may reach holzBar through its local connection
+        /// (a boolean, off by default). The connection exists only while it is on. Stored on
+        /// this Mac only: never exported, imported or synced.
+        case localAccessServer = "LocalAccessServer"
         /// The identity keys of the items shown for a moment when they change.
         case revealOnChangeItems = "RevealOnChangeItems"
         /// The image each item shows, by identity: "app" or "file:<name>.png".
@@ -665,6 +669,7 @@ nonisolated extension Defaults.Key {
             .displayControlsExternalMonitors,
             .readoutsReadsGPU,
             .readoutsScansWiFi,
+            .localAccessServer,
             .dockBadgesReadsCounts,
             .managesMenuBar,
             .systemAlertsCPU,
@@ -909,7 +914,7 @@ nonisolated extension Defaults.Key {
     /// What's New window last covered (it describes this install), whether the
     /// Shelf's fold was left open and what each display does with the hidden items (the
     /// displays' identifiers are those of this Mac), how far software dimming darkens each display
-    /// (also keyed by display), and the two switches that turn a private
+    /// (also keyed by display), the switch that lets AI assistants reach holzBar, and the two switches that turn a private
     /// interface on: Now Playing's Read all apps, Display controls' External monitors, System
     /// readouts' Read GPU load and Dock badges' Read badge counts, Indicators' Replace the system display, the switch that puts items back in their saved order (it starts synthetic drags), the System alerts' System notifications switch (a per-Mac
     /// permission state) and the display cutout, which describes this Mac's hardware. The bundle
@@ -934,6 +939,7 @@ nonisolated extension Defaults.Key {
         .displayControlsDimLevels,
         .readoutsReadsGPU,
         .readoutsScansWiFi,
+        .localAccessServer,
         .dockBadgesReadsCounts,
         .managesMenuBar,
         .restoresItemOrder,

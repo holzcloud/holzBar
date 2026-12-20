@@ -116,6 +116,16 @@ final class AdvancedSettings {
         }
     }
 
+    /// A Boolean value that indicates whether an AI assistant on this Mac may reach holzBar.
+    /// Off by default and stored on this Mac only. The local connection exists only while it is
+    /// on (`LocalAccessServer`).
+    var localAccessServer = false {
+        didSet {
+            Defaults.set(localAccessServer, forKey: .localAccessServer)
+            appState?.localAccessSwitchDidChange()
+        }
+    }
+
     /// A Boolean value that indicates whether Live Activities stay in the
     /// visible section.
     var keepLiveActivitiesVisible = true {
@@ -163,6 +173,8 @@ final class AdvancedSettings {
         Defaults.ifPresent(key: .openHiddenItemsInMenuBar, assign: &openHiddenItemsInMenuBar)
         Defaults.ifPresent(key: .keepLiveActivitiesVisible, assign: &keepLiveActivitiesVisible)
         Defaults.ifPresent(key: .asksWhereNewAppGoes, assign: &asksWhereNewAppGoes)
+        // The connection starts when the setup has finished, not while the values load.
+        Defaults.ifPresent(key: .localAccessServer, assign: &localAccessServer)
 
         Defaults.ifPresent(key: .sectionDividerStyle) { rawValue in
             if let style = SectionDividerStyle(rawValue: rawValue) {

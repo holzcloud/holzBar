@@ -76,6 +76,10 @@ final class AppState {
     /// Saved layout profiles.
     let profiles = LayoutProfiles()
 
+    /// The local connection of the access for AI assistants. It exists only while its switch is
+    /// on (``localAccessSwitchDidChange()``).
+    let localAccessServer = LocalAccessServer()
+
     /// Groups of menu bar items behind icons of their own.
     let itemGroups = MenuBarItemGroups()
 
@@ -544,6 +548,8 @@ final class AppState {
 
         Signposts.measure("setup.observers") { configureObservers() }
         isSetUp = true
+        // The switch was loaded with the settings; the connection follows it only now.
+        localAccessSwitchDidChange()
         if let interval = launchSignpost {
             launchSignpost = nil
             Signposts.end(interval)
@@ -656,6 +662,19 @@ final class AppState {
         activate(for: .permissions)
         openWindow(.permissions)
         return true
+    }
+
+    /// The switch of the access for AI assistants changed, or the setup finished: the local
+    /// connection exists exactly while the switch is on, and never before the setup finished.
+    func localAccessSwitchDidChange() {
+        guard isSetUp else {
+            return
+        }
+        if settings.advanced.localAccessServer {
+            localAccessServer.start()
+        } else {
+            localAccessServer.stop()
+        }
     }
 
     /// Switches the menu bar manager on. While Accessibility is not granted the permissions
