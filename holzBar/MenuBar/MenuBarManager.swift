@@ -707,6 +707,24 @@ final class MenuBarManager {
         }
     }
 
+    /// Puts every section back to hidden and ends what a reveal had running: the timers, the
+    /// pointer monitors, the Shelf and the record of who showed what. It skips the checks of
+    /// ``MenuBarSection/hide(isUserRequest:)``, which ignores commands while the menu bar manager
+    /// is off. `AppState` calls it when the manager is switched off, so that the sections are
+    /// hidden, not revealed, when it is switched on again.
+    func collapseAllSections() {
+        temporaryShowTask?.cancel()
+        changeRevealTask?.cancel()
+        cancelHideRetry()
+        shelfPanel.close()
+        showOnHoverAllowed = true
+        for section in sections {
+            section.controlItem.state = .hideSection
+            section.stopRehideChecks()
+        }
+        revealOwnership.didHide(Set(RevealOwnership.Section.allCases))
+    }
+
     /// Ends a refused hide's wait for the next pointer move.
     func cancelHideRetry() {
         hideRetryMonitor?.stop()

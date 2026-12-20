@@ -792,6 +792,9 @@ final class AppState {
             }
         }
         guard isOn else {
+            // What a reveal had open closes now: the section commands ignore the manager while it
+            // is off, so nothing else would collapse it, and it would come back revealed.
+            menuBarManager.collapseAllSections()
             return
         }
         // The check for Accessibility that the switch being off had stopped starts again.
