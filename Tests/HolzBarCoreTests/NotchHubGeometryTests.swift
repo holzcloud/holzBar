@@ -211,6 +211,89 @@ struct NotchHubGeometryTests {
         #expect(Geometry.contentHeight(overviewTileCount: 40) == 190)
     }
 
+    private func withInset(_ display: Geometry.Display, _ inset: Double) -> Geometry.Display {
+        var result = display
+        result.bottomInset = inset
+        return result
+    }
+
+    @Test("The content limit is the room between the island's chrome and the usable bottom of the screen")
+    func contentLimitValues() {
+        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 30) == 854)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, 70), buttonSize: 30) == 784)
+        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 26) == 858)
+    }
+
+    @Test("The open island at the content limit ends the margin above the usable bottom of the screen")
+    func contentLimitFillsTheScreen() throws {
+        let displays = [notchedA, notchedC, notchless, islandDisplay]
+        for display in displays {
+            for inset in [0.0, 64] {
+                for buttonSize in [30.0, 26] {
+                    let shown = withInset(display, inset)
+                    let limit = Geometry.contentLimit(display: shown, buttonSize: buttonSize)
+                    let layout = try island(shown, contentHeight: limit, buttonSize: buttonSize)
+                    #expect(layout.shape.maxY == shown.height - inset - Geometry.screenMargin)
+                }
+            }
+        }
+    }
+
+    @Test("The content limit never goes below the standard height and ignores a bottom inset that makes no sense")
+    func contentLimitFloor() {
+        let short = Geometry.Display(width: 1512, height: 200, menuBarHeight: 32, notch: nil)
+        #expect(Geometry.contentLimit(display: short) == 110)
+        let unusable = Geometry.Display(width: 0, height: .nan, menuBarHeight: 32, notch: nil)
+        #expect(Geometry.contentLimit(display: unusable) == 110)
+        let plain = Geometry.contentLimit(display: notchedA)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, .nan)) == plain)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, .infinity)) == plain)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, -40)) == plain)
+    }
+
+    @Test("A measured page height is rounded up to whole points and rejected when it makes no sense")
+    func measuredHeightRules() {
+        #expect(Geometry.measuredHeight(200.2) == 201)
+        #expect(Geometry.measuredHeight(200) == 200)
+        #expect(Geometry.measuredHeight(0) == 0)
+        #expect(Geometry.measuredHeight(.nan) == nil)
+        #expect(Geometry.measuredHeight(.infinity) == nil)
+        #expect(Geometry.measuredHeight(-1) == nil)
+    }
+
+    @Test("The content height follows the measured page between the standard height and the limit")
+    func measuredContentHeight() {
+        #expect(Geometry.contentHeight(measured: 300, overviewTileCount: nil, limit: 854) == 300)
+        #expect(Geometry.contentHeight(measured: 50, overviewTileCount: nil, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: 1000, overviewTileCount: nil, limit: 854) == 854)
+        #expect(Geometry.contentHeight(measured: 200.2, overviewTileCount: nil, limit: 854) == 201)
+        #expect(Geometry.contentHeight(measured: .nan, overviewTileCount: nil, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: 150, overviewTileCount: 9, limit: 854) == 150)
+    }
+
+    @Test("Before a page is measured the content height is estimated from the Overview's cards")
+    func estimatedContentHeight() {
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: nil, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 0, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: -3, limit: 854) == 110)
+        for count in 1...4 {
+            #expect(Geometry.contentHeight(measured: nil, overviewTileCount: count, limit: 854) == 110)
+        }
+        for count in 5...8 {
+            #expect(Geometry.contentHeight(measured: nil, overviewTileCount: count, limit: 854) == 190)
+        }
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 9, limit: 854) == 288)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 40, limit: 854) == 854)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 40, limit: .infinity) == 974)
+    }
+
+    @Test("A limit that is not a number or below the standard height counts as the standard height")
+    func contentHeightLimitFloor() {
+        #expect(Geometry.contentHeight(measured: 300, overviewTileCount: nil, limit: .nan) == 110)
+        #expect(Geometry.contentHeight(measured: 300, overviewTileCount: nil, limit: 50) == 110)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 40, limit: .nan) == 110)
+    }
+
     @Test("The seed is the notch's rectangle, or a flat strip at the top centre without a notch")
     func seedRules() {
         #expect(Geometry.seed(display: notchedA) == Geometry.Rect(x: 663, y: 0, width: 186, height: 32))
