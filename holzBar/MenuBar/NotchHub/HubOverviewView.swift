@@ -58,15 +58,9 @@ struct HubOverviewView: View {
 struct HubTileGrid: View {
     let tiles: [(id: String, tile: HubTile)]
 
-    private var columns: [GridItem] {
-        Array(
-            repeating: GridItem(.flexible(), spacing: HolzBarTheme.Hub.tileGap, alignment: .top),
-            count: HolzBarTheme.Hub.columns
-        )
-    }
-
     var body: some View {
-        LazyVGrid(columns: columns, spacing: HolzBarTheme.Hub.tileGap) {
+        // Every tile is laid out at once, so the page's measured height is the real one.
+        HubTileFlowLayout(columns: .fixed(HolzBarTheme.Hub.columns), spacing: HolzBarTheme.Hub.tileGap) {
             ForEach(tiles, id: \.id) { entry in
                 HubWidget(tile: entry.tile)
             }
