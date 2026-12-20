@@ -17,7 +17,9 @@ import Foundation
 /// - the open island (``island(display:contentHeight:width:buttonSize:)``): one black shape up to
 ///   640 points wide with concave top corners and rounded bottom corners, never narrower than the
 ///   notch, a context line below the notch, one module's content and a row of module buttons,
-///   and the height of that content (``contentHeight(overviewTileCount:preferred:)``);
+///   and the height of that content (``contentHeight(measured:overviewTileCount:limit:)``): a page
+///   is as tall as its content, down to the bottom of the screen's usable area
+///   (``contentLimit(display:buttonSize:)``);
 /// - the seed (``seed(display:)``), the shape every opening starts from;
 /// - the panel's frame while the island moves (``transitionFrame(from:to:displayWidth:)``);
 /// - the live state (``live(display:room:)``): while the hub is closed and something is live, the
@@ -100,6 +102,10 @@ nonisolated enum NotchHubGeometry {
         /// obstacle's rectangle. Set only for the obstacle holzBar places itself where the display
         /// has no notch, whose rectangle lies over the menu bar's items.
         var hoverIsStrip = false
+        /// How much of the display's bottom edge the Dock takes, in points (the usable area's
+        /// distance from the bottom). The open island ends ``screenMargin`` above it. A value that
+        /// is not a finite non-negative number counts as 0.
+        var bottomInset: Double = 0
     }
 
     /// The rectangles of the open island, relative to the display.
@@ -406,6 +412,61 @@ nonisolated enum NotchHubGeometry {
             hoverZone: hoverZone,
             isDetached: detached != nil
         )
+    }
+
+    /// The largest content height whose open island still ends ``screenMargin`` above the usable
+    /// bottom of the display (the Dock's top edge when the Dock lies at the bottom), never below
+    /// ``DesignTokens/Island/contentHeight``. The chrome around the content comes from
+    /// ``island(display:contentHeight:width:buttonSize:)`` itself, so the notch, the menu bar and
+    /// Apple's Dynamic Island keep their rules in one place. A display without a usable size
+    /// gives the standard height.
+    static func contentLimit(
+        display: Display,
+        buttonSize: Double = DesignTokens.Island.buttonSizes[0]
+    ) -> Double {
+        let standard = DesignTokens.Island.contentHeight
+        guard let bare = island(
+            display: display,
+            contentHeight: 0,
+            width: DesignTokens.Island.baseWidth,
+            buttonSize: buttonSize
+        ) else {
+            return standard
+        }
+        let inset = display.bottomInset.isFinite ? max(display.bottomInset, 0) : 0
+        let usableBottom = display.height - inset - screenMargin
+        return max(usableBottom - bare.shape.maxY, standard)
+    }
+
+    /// A measured page height rounded up to whole points, so that the content area is never a
+    /// fraction shorter than the page; `nil` when it is not finite or negative.
+    static func measuredHeight(_ raw: Double) -> Double? {
+        guard raw.isFinite, raw >= 0 else {
+            return nil
+        }
+        return raw.rounded(.up)
+    }
+
+    /// The height of the island's content area. A usable `measured` page height (see
+    /// ``measuredHeight(_:)``) wins. Without one, the estimate used before a page has been
+    /// measured: a module (`overviewTileCount` is `nil`) and an Overview without cards take the
+    /// standard height, and an Overview with cards is as high as its rows of cards
+    /// (``DesignTokens/Hub/columns`` to a row). The result is at least the standard height and at
+    /// most `limit`; a limit that is not a number or below the standard height counts as the
+    /// standard height, and `.infinity` means no cap.
+    static func contentHeight(measured: Double?, overviewTileCount: Int?, limit: Double) -> Double {
+        let smallest = DesignTokens.Island.contentHeight
+        let largest = limit.isNaN ? smallest : max(limit, smallest)
+        if let measured, let height = measuredHeight(measured) {
+            return min(max(height, smallest), largest)
+        }
+        guard let overviewTileCount, overviewTileCount > 0 else {
+            return smallest
+        }
+        let columns = max(DesignTokens.Hub.columns, 1)
+        let rows = Double((overviewTileCount + columns - 1) / columns)
+        let needed = rows * DesignTokens.Island.overviewRowHeight + (rows - 1) * DesignTokens.Island.overviewRowGap
+        return min(max(needed, smallest), largest)
     }
 
     /// The height of the island's content area: a module (`overviewTileCount` is `nil`) takes the
