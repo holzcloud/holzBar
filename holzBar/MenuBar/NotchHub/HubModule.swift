@@ -240,6 +240,13 @@ protocol HubModuleRuntime: AnyObject {
     /// allows scrolls, in the hub's own scroll view.
     func makeBody(host: any HubHost) -> AnyView
 
+    /// What stays visible below the body, however long the body is: the actions and notices a
+    /// user must always be able to reach (Clear all, a reason why the module reads nothing). It
+    /// is pinned under the body's scrolling part, takes the height of its content (at most half
+    /// of what the screen allows) and counts in the island's height. The body is as tall as its
+    /// content without it. The hub calls it while the body is shown. The default is none.
+    func makeFooter(host: any HubHost) -> AnyView?
+
     /// Tells the module that the hub opened or closed, so it can pause cheap work while the
     /// hub is closed. The default does nothing.
     func hubVisibilityDidChange(isOpen: Bool)
@@ -267,6 +274,8 @@ extension HubModuleRuntime {
     var acceptsFileDrags: Bool { false }
 
     func hubVisibilityDidChange(isOpen: Bool) {}
+
+    func makeFooter(host _: any HubHost) -> AnyView? { nil }
 }
 
 /// How a hub module is created and configured. One line in ``HubModules/all`` per module.

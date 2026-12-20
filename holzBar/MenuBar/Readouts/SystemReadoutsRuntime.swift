@@ -237,6 +237,18 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
         AnyView(SystemReadoutsBody(runtime: self, host: host))
     }
 
+    /// The status rows stay below the tiles, in reach however tall the grid is; with no tile
+    /// switched on they are the body itself.
+    func makeFooter(host _: any HubHost) -> AnyView? {
+        guard hasChosenTiles, hasChosenRows else {
+            return nil
+        }
+        return AnyView(
+            ReadoutStatusRowsView(runtime: self)
+                .padding(.top, CGFloat(ReadoutStatusRowsView.gap))
+        )
+    }
+
     func hubVisibilityDidChange(isOpen: Bool) {
         apply(.shown(isOpen))
     }
@@ -609,20 +621,18 @@ final class SystemReadoutsRuntime: HubModuleRuntime {
 }
 
 /// The body of the module's tab: the same tiles as the Overview shows for the module, in the same
-/// four columns, the status rows under them, or a compact empty state while neither a tile nor a
-/// row is switched on.
+/// four columns, with the status rows pinned under them (``SystemReadoutsRuntime/makeFooter(host:)``)
+/// or, where no tile is switched on, the status rows alone; a compact empty state while neither a
+/// tile nor a row is switched on.
 private struct SystemReadoutsBody: View {
     let runtime: SystemReadoutsRuntime
     let host: any HubHost
 
     var body: some View {
-        if runtime.hasChosenTiles || runtime.hasChosenRows {
-            VStack(spacing: ReadoutStatusRowsView.gap) {
-                if runtime.hasChosenTiles {
-                    HubTileGrid(tiles: runtime.tiles.map { (id: $0.key ?? runtime.moduleID, tile: $0) })
-                }
-                ReadoutStatusRowsView(runtime: runtime)
-            }
+        if runtime.hasChosenTiles {
+            HubTileGrid(tiles: runtime.tiles.map { (id: $0.key ?? runtime.moduleID, tile: $0) })
+        } else if runtime.hasChosenRows {
+            ReadoutStatusRowsView(runtime: runtime)
         } else {
             EmptyState(
                 systemImage: "gauge.with.dots.needle.67percent",

@@ -335,14 +335,14 @@ struct IslandView: View {
             .transition(.identity)
     }
 
-    /// The Overview, or the selected module's body, one at a time. Each is as tall as its content,
-    /// reports that height to the model (the island grows to it) and only scrolls when the screen
-    /// has no more room. Choosing another module cross-fades them: the new content rises into
+    /// The Overview, or the selected module's body, one at a time, with the module's pinned footer
+    /// below it. Each is as tall as its content, reports that height to the model (the island
+    /// grows to it) and only scrolls when the screen has no more room. Choosing another module cross-fades them: the new content rises into
     /// place while it fades in, the old one fades out. Under Reduce Motion the content only
     /// fades.
     private var selectedContent: some View {
         ZStack(alignment: .top) {
-            HubPage(id: model.selectedID, model: model) { selectedBody }
+            HubPage(id: model.selectedID, model: model, footer: selectedFooter) { selectedBody }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .id(model.selectedID)
                 .transition(switchTransition)
@@ -359,6 +359,12 @@ struct IslandView: View {
         } else {
             HubOverviewView(model: model, host: host)
         }
+    }
+
+    /// The selected module's footer, pinned under its body, or `nil` for the Overview and a module
+    /// without one.
+    private var selectedFooter: AnyView? {
+        model.selectedRuntime?.makeFooter(host: host)
     }
 
     /// The new content fades in while it rises into place; the old content only fades out.
@@ -437,18 +443,21 @@ final class IslandHostingView: NSHostingView<IslandView> {
     }
 }
 
-/// Lays out one hub page at its natural height, but never shorter than the standard content
-/// height: the page is measured with no height proposed and then placed in what it measured, so
-/// a body that fills with an unbounded height (an empty state) stays centred in the standard
-/// height, and a long page gets exactly its natural height with nothing compressed. The floor is
-/// a constant, never the viewport, so measuring never feeds back into itself.
+/// Lays out one hub page at its natural height, but never shorter than `minimumHeight` (the
+/// standard content height less the page's pinned footer): the page is measured with no height
+/// proposed and then placed in what it measured, so a body that fills with an unbounded height (an
+/// empty state) stays centred in the standard height, and a long page gets exactly its natural
+/// height with nothing compressed. The floor is a constant, never the viewport, so measuring never
+/// feeds back into itself.
 private struct HubPageLayout: Layout {
+    var minimumHeight: CGFloat
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
         let natural = subviews
             .map { $0.sizeThatFits(ProposedViewSize(width: width, height: nil)).height }
             .max() ?? 0
-        return CGSize(width: width, height: max(natural, CGFloat(DesignTokens.Island.contentHeight)))
+        return CGSize(width: width, height: max(natural, minimumHeight))
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -462,25 +471,80 @@ private struct HubPageLayout: Layout {
     }
 }
 
-/// One hub page: its content at its natural height, which it reports to the model under the
-/// page's tab id, so the island grows to it. The scroll view is the last resort for a page
-/// taller than the room the screen leaves; while the page fits there is nothing to scroll and
-/// nothing bounces.
+/// One hub page: its content at its natural height and, pinned below it, the module's footer. The
+/// page reports the height of both to the model under the page's tab id, so the island grows to
+/// it.
+///
+/// The scroll view is the last resort for a page taller than the room the screen leaves, and it
+/// scrolls only then: only the content scrolls, the footer stays where it is, and the footer takes
+/// at most half of the room (it scrolls inside itself beyond that). It shows no scroller, so the
+/// width the page is measured at never depends on one; the trackpad, the wheel and the keyboard
+/// scroll it. While the page fits, scrolling is off, so nothing bounces.
 private struct HubPage<Content: View>: View {
     let id: String
     let model: NotchHubModel
+    let footer: AnyView?
     @ViewBuilder let content: Content
 
+    /// The natural height of the content, `0` until it has been measured.
+    @State private var contentHeight = 0.0
+    /// The natural height of the footer.
+    @State private var footerHeight = 0.0
+
+    /// The height the footer takes: its own, up to half of what the screen leaves.
+    private var shownFooterHeight: Double {
+        guard footer != nil else {
+            return 0
+        }
+        let limit = NotchHubGeometry.pinnedFooterLimit(contentLimit: model.contentLimit)
+        return NotchHubGeometry.measuredHeight(min(footerHeight, limit)) ?? 0
+    }
+
+    private var pageHeight: Double {
+        contentHeight + shownFooterHeight
+    }
+
+    private var overflows: Bool {
+        contentHeight > 0 && NotchHubGeometry.pageOverflows(pageHeight, limit: model.contentLimit)
+    }
+
     var body: some View {
-        ScrollView(.vertical) {
-            HubPageLayout {
-                content
+        VStack(spacing: 0) {
+            ScrollView(.vertical) {
+                HubPageLayout(minimumHeight: CGFloat(NotchHubGeometry.pageContentFloor(footerHeight: shownFooterHeight))) {
+                    content
+                }
+                .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { contentHeight = $0 }
             }
-            .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { height in
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDisabled(!overflows)
+            if let footer {
+                pinned(footer)
+            }
+        }
+        .onChange(of: pageHeight) { _, height in
+            // The height is reported once the content has been measured: the footer is measured
+            // in the same pass, and a content height of 0 would be a page without its body.
+            if contentHeight > 0 {
                 model.pageHeightDidChange(height, for: id)
             }
         }
+    }
+
+    /// The footer in a scroll view of its own, as tall as the footer unless that is more than half
+    /// of the room, so that a long footer never takes the page away.
+    private func pinned(_ footer: AnyView) -> some View {
+        ScrollView(.vertical) {
+            VStack(spacing: 0) {
+                footer
+            }
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: Double.self) { Double($0.size.height) } action: { footerHeight = $0 }
+        }
+        .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
-        .scrollIndicators(.automatic)
+        .scrollDisabled(footerHeight <= NotchHubGeometry.pinnedFooterLimit(contentLimit: model.contentLimit))
+        .frame(height: CGFloat(shownFooterHeight))
     }
 }

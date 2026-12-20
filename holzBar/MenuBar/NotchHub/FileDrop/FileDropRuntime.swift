@@ -129,6 +129,10 @@ final class FileDropRuntime: HubModuleRuntime {
         AnyView(FileDropBodyView(runtime: self))
     }
 
+    func makeFooter(host _: any HubHost) -> AnyView? {
+        AnyView(FileDropFooterView(runtime: self))
+    }
+
     /// Cancels the check and lets go of every reference.
     func shutDown() {
         probeTask?.cancel()
