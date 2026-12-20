@@ -157,6 +157,27 @@ struct InputMonitorsTests {
         #expect(!kinds.contains(.mouseDragged))
     }
 
+    @Test("Where the backend cannot move items, only the restore of the saved order records the arrangement")
+    func restoreRecordsTheArrangementWhereItemsCannotMove() {
+        #expect(InputMonitors.recordsUserArrangement(backendMovesItems: true, restoresSavedOrder: false))
+        #expect(InputMonitors.recordsUserArrangement(backendMovesItems: true, restoresSavedOrder: true))
+        #expect(InputMonitors.recordsUserArrangement(backendMovesItems: false, restoresSavedOrder: true))
+        #expect(!InputMonitors.recordsUserArrangement(backendMovesItems: false, restoresSavedOrder: false))
+    }
+
+    @Test("The restore keeps the mouse-up monitor with Show all sections on drag off, and not without the manager")
+    func restoreKeepsTheMouseUpMonitor() {
+        var settings = Self.defaults
+        settings.showAllSectionsOnUserDrag = false
+        settings.hasCustomAppearance = false
+        settings.savesUserArrangement = InputMonitors.recordsUserArrangement(backendMovesItems: false, restoresSavedOrder: true)
+        let kinds = InputMonitors.needed(for: settings)
+        #expect(kinds.contains(.mouseUp))
+        #expect(!kinds.contains(.mouseDragged))
+        settings.managesMenuBar = false
+        #expect(!InputMonitors.needed(for: settings).contains(.mouseUp))
+    }
+
     @Test("Drag in the Menu Bar needs its tap only while the module is on")
     func dragInTheMenuBarNeedsItsTapOnlyWhileOn() {
         #expect(!InputMonitors.needed(for: Self.defaults).contains(.menuBarDrag))
