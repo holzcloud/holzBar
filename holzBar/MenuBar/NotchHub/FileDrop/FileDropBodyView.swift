@@ -45,10 +45,7 @@ struct FileDropBodyView: View {
             )
             .frame(maxHeight: .infinity)
         } else {
-            VStack(spacing: HolzBarTheme.Spacing.xxs) {
-                grid
-                footer
-            }
+            grid
         }
     }
 
@@ -73,10 +70,37 @@ struct FileDropBodyView: View {
         .padding(.vertical, HolzBarTheme.Spacing.xxs)
     }
 
-    /// The notice of a full stash and the button that empties it. Neither needs a timer: the
-    /// notice shows for as long as the stash is full.
-    @ViewBuilder
-    private var footer: some View {
+    /// The outline and the words that show while a drag is over the body.
+    private var dropOutline: some View {
+        let radius = CGFloat(DesignTokens.Hub.tileRadius)
+        let dash = contrast == .increased ? [] : DesignTokens.Hub.fileDropOutlineDash.map { CGFloat($0) }
+        let strength = contrast == .increased ? 1 : DesignTokens.Hub.fileDropOutlineAlpha
+        return ZStack {
+            HolzBarTheme.shape(radius)
+                .strokeBorder(
+                    HolzBarTheme.Palette.accent.opacity(strength),
+                    style: StrokeStyle(lineWidth: CGFloat(DesignTokens.Hub.fileDropOutlineWidth), dash: dash)
+                )
+            Text("Drop to keep")
+                .font(HolzBarTheme.Hub.fileDropLabelFont)
+                .foregroundStyle(.white.opacity(contrast == .increased ? 1 : DesignTokens.Hub.fileDropLabelAlpha))
+                .padding(HolzBarTheme.Spacing.xs)
+                .background(HolzBarTheme.Hub.top.opacity(DesignTokens.Hub.fileDropScrimAlpha), in: Capsule())
+        }
+        .opacity(isTargeted ? 1 : 0)
+        .animation(HolzBarTheme.Motion.resolved(HolzBarTheme.Motion.snappy, reduceMotion: reduceMotion), value: isTargeted)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The File drop tab's pinned footer: the notice of a full stash and the button that empties it.
+/// It stays below the tiles, in reach however many files there are. Neither needs a timer: the
+/// notice shows for as long as the stash is full.
+struct FileDropFooterView: View {
+    let runtime: FileDropRuntime
+
+    var body: some View {
         let count = runtime.stash.files.count
         let isFull = count >= FileStash.maximumFiles
         if isFull || count >= 2 {
@@ -100,30 +124,8 @@ struct FileDropBodyView: View {
                     .buttonStyle(.plain)
                 }
             }
+            .padding(.top, HolzBarTheme.Spacing.xxs)
         }
-    }
-
-    /// The outline and the words that show while a drag is over the body.
-    private var dropOutline: some View {
-        let radius = CGFloat(DesignTokens.Hub.tileRadius)
-        let dash = contrast == .increased ? [] : DesignTokens.Hub.fileDropOutlineDash.map { CGFloat($0) }
-        let strength = contrast == .increased ? 1 : DesignTokens.Hub.fileDropOutlineAlpha
-        return ZStack {
-            HolzBarTheme.shape(radius)
-                .strokeBorder(
-                    HolzBarTheme.Palette.accent.opacity(strength),
-                    style: StrokeStyle(lineWidth: CGFloat(DesignTokens.Hub.fileDropOutlineWidth), dash: dash)
-                )
-            Text("Drop to keep")
-                .font(HolzBarTheme.Hub.fileDropLabelFont)
-                .foregroundStyle(.white.opacity(contrast == .increased ? 1 : DesignTokens.Hub.fileDropLabelAlpha))
-                .padding(HolzBarTheme.Spacing.xs)
-                .background(HolzBarTheme.Hub.top.opacity(DesignTokens.Hub.fileDropScrimAlpha), in: Capsule())
-        }
-        .opacity(isTargeted ? 1 : 0)
-        .animation(HolzBarTheme.Motion.resolved(HolzBarTheme.Motion.snappy, reduceMotion: reduceMotion), value: isTargeted)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
     }
 }
 

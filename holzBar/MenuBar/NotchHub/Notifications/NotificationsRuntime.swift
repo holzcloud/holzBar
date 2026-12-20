@@ -178,6 +178,10 @@ final class NotificationsRuntime: HubModuleRuntime {
         AnyView(NotificationsBodyView(runtime: self))
     }
 
+    func makeFooter(host _: any HubHost) -> AnyView? {
+        AnyView(NotificationsFooterView(runtime: self))
+    }
+
     /// Stops the reader and erases the list.
     func shutDown() {
         permissionLoop?.cancel()

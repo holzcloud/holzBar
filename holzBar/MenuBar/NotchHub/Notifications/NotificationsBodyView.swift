@@ -91,47 +91,11 @@ struct NotificationsBodyView: View {
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .padding(.vertical, HolzBarTheme.Spacing.xxs)
             }
-            footer
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .onDisappear {
             dwellTask?.cancel()
             runtime.tabDidDisappear()
-        }
-    }
-
-    // MARK: Footer
-
-    @ViewBuilder
-    private var footer: some View {
-        let reason = reason
-        if reason != nil || runtime.log.records.count >= 2 {
-            HStack {
-                if let reason {
-                    reason
-                        .font(HolzBarTheme.Typography.caption)
-                        .foregroundStyle(HolzBarTheme.Palette.textSecondary)
-                }
-                Spacer(minLength: 0)
-                if runtime.log.records.count >= 2 {
-                    Button("Clear all") {
-                        runtime.removeAll()
-                    }
-                    .buttonStyle(.plain)
-                    .font(HolzBarTheme.Typography.caption)
-                    .foregroundStyle(HolzBarTheme.Palette.accent)
-                }
-            }
-        }
-    }
-
-    /// Why the module is not reading, in a caption.
-    private var reason: Text? {
-        switch runtime.readerState {
-        case .registering, .running: nil
-        case .noPermission: Text("Not reading: Accessibility is off")
-        case .notificationCenterMissing: Text("Not reading: Notification Center is not running")
-        case .unavailable: Text("Not reading: macOS did not allow it")
         }
     }
 
@@ -378,6 +342,45 @@ struct NotificationsBodyView: View {
                 .font(HolzBarTheme.Typography.headline)
                 .foregroundStyle(HolzBarTheme.Palette.accent)
                 .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The Notifications tab's pinned footer: why the module is not reading, and Clear all. It stays
+/// below the list, in reach however long the list is.
+struct NotificationsFooterView: View {
+    let runtime: NotificationsRuntime
+
+    var body: some View {
+        let reason = reason
+        if reason != nil || runtime.log.records.count >= 2 {
+            HStack {
+                if let reason {
+                    reason
+                        .font(HolzBarTheme.Typography.caption)
+                        .foregroundStyle(HolzBarTheme.Palette.textSecondary)
+                }
+                Spacer(minLength: 0)
+                if runtime.log.records.count >= 2 {
+                    Button("Clear all") {
+                        runtime.removeAll()
+                    }
+                    .buttonStyle(.plain)
+                    .font(HolzBarTheme.Typography.caption)
+                    .foregroundStyle(HolzBarTheme.Palette.accent)
+                }
+            }
+            .padding(.top, HolzBarTheme.Spacing.xs)
+        }
+    }
+
+    /// Why the module is not reading, in a caption.
+    private var reason: Text? {
+        switch runtime.readerState {
+        case .registering, .running: nil
+        case .noPermission: Text("Not reading: Accessibility is off")
+        case .notificationCenterMissing: Text("Not reading: Notification Center is not running")
+        case .unavailable: Text("Not reading: macOS did not allow it")
         }
     }
 }
