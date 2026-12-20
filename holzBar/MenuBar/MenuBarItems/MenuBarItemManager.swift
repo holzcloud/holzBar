@@ -91,10 +91,15 @@ final class MenuBarItemManager {
     /// items (see `SectionRestore.swift`).
     @ObservationIgnored var needsSectionSave = false
 
-    /// Whether the order of the items is saved after the next item cache, because the user
-    /// arranged items where items cannot be moved (see `saveSectionsSoon()` in
-    /// `SectionRestore.swift`).
-    @ObservationIgnored var needsOrderSave = false
+    /// When the user last arranged items where items cannot be moved, so the order is saved after
+    /// a read that comes at least `ItemOrder.requestedSaveDelay` later (see `saveSectionsSoon()`
+    /// in `SectionRestore.swift`). `nil` while nothing is requested.
+    @ObservationIgnored var orderSaveRequestedAt: ContinuousClock.Instant?
+
+    /// Whether the order of the items is saved after a later read.
+    var needsOrderSave: Bool {
+        orderSaveRequestedAt != nil
+    }
 
     /// Whether the sections are being reconciled.
     @ObservationIgnored var isReconcilingSections = false
@@ -828,11 +833,11 @@ extension MenuBarItemManager {
                 if !Task.isCancelled,
                    allowsAutomaticLayoutWork,
                    ItemOrder.shouldSaveRequestedOrder(
-                       isRequested: needsOrderSave,
+                       sinceRequest: orderSaveRequestedAt.map { ContinuousClock.now - $0 },
                        isSettled: appState?.systemActivityMonitor.isSettled ?? true,
                        isDragging: appState?.isDraggingMenuBarItem ?? false
                    ) {
-                    needsOrderSave = false
+                    orderSaveRequestedAt = nil
                     saveOrderOnly()
                 }
                 // The restore of the saved order looks at the bar after the order is saved, so

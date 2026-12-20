@@ -168,12 +168,14 @@ extension MenuBarItemManager {
         guard backend.canMoveItems else {
             // Nothing is moved here and the sections are kept per app, so only the order is
             // saved, once the bar has taken the arrangement. The same single delayed read; the
-            // rules that look at the items again are not asked, as nothing moved.
-            needsOrderSave = true
+            // rules that look at the items again are not asked, as nothing moved. Only a read that
+            // comes after the delay takes the request, so an unrelated read before it cannot save
+            // the order of a bar that is still rearranging.
+            orderSaveRequestedAt = .now
             sectionSaveTask?.cancel()
             sectionSaveTask = Task { [weak self] in
                 do {
-                    try await Task.sleep(for: .milliseconds(1500))
+                    try await Task.sleep(for: ItemOrder.requestedSaveDelay)
                 } catch {
                     return
                 }
