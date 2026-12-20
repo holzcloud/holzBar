@@ -794,6 +794,8 @@ final class AppState {
         guard isOn else {
             return
         }
+        // The check for Accessibility that the switch being off had stopped starts again.
+        permissions.refresh()
         Task {
             _ = await itemManager.cacheItemsRegardless()
             await itemManager.reconcileSections(trigger: .settle)
