@@ -108,16 +108,19 @@ nonisolated enum LayoutProfileList {
         return profiles
     }
 
-    /// Whether a list that is about to be imported holds more valid profiles than
-    /// ``maximumProfiles``, counted before ``maximumStoredProfiles`` cuts it. Elements that cannot
-    /// be decoded and names that are not kept do not count: a load drops them anyway.
+    /// Whether a list that is about to cross a settings file, in an export or an import, holds more
+    /// valid profiles than ``maximumProfiles``, counted before ``maximumStoredProfiles`` cuts it.
+    /// Elements that cannot be decoded and names that are not kept do not count: a load drops them
+    /// anyway.
     ///
     /// Data that is not a JSON array, or is over ``maximumDataSize``, is not over the limit: the
     /// normalisation of an import already removes and reports it (``normalized(_:)``).
     ///
-    /// Only an import is held to this limit. The stored read cap stays far above it on purpose, so
-    /// a list that an earlier version grew past ``maximumProfiles`` keeps every profile.
-    static func isOverImportLimit(_ data: Data) -> Bool {
+    /// A settings file is held to this limit in both directions, so a file holzBar wrote never
+    /// fails to import: an export of a longer list is refused rather than cut. The stored read cap
+    /// stays far above it on purpose, so a list that an earlier version grew past
+    /// ``maximumProfiles`` keeps every profile and can still be pruned in the app.
+    static func isOverTransferLimit(_ data: Data) -> Bool {
         (validElements(in: data)?.count ?? 0) > maximumProfiles
     }
 
