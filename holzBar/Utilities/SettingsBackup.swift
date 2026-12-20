@@ -22,12 +22,12 @@ import UniformTypeIdentifiers
 enum SettingsBackup {
     private static let logger = Logger(category: "SettingsBackup")
 
-    /// A settings file that holds more layout profiles than holzBar takes. Nothing of the file is
-    /// applied.
+    /// More layout profiles than a settings file takes, in an export or an import. Nothing is
+    /// written and nothing is applied.
     private struct TooManyProfilesError: LocalizedError {
         /// The reason, for the heading's second line.
         private var message: String {
-            String(localized: "This file holds more layout profiles than holzBar takes. Remove some, export the file again, then import it. Maximum: \(LayoutProfileList.maximumProfiles)")
+            String(localized: "A settings file takes at most \(LayoutProfileList.maximumProfiles) layout profiles. Delete some in Profiles & History, then export the settings again.")
         }
 
         var errorDescription: String? {
@@ -132,11 +132,26 @@ enum SettingsBackup {
         panel.nameFieldStringValue = "holzBar Settings.plist"
         panel.title = String(localized: "Export holzBar Settings")
         NSApp.activate()
+        let settings = currentSettings()
+        // A file holzBar writes must be one it takes back: a longer list is refused, never cut,
+        // so no profile is lost from a backup without a word.
+        if let profiles = settings[Defaults.Key.layoutProfiles.rawValue] as? Data,
+           LayoutProfileList.isOverTransferLimit(profiles) {
+            logger.notice("The export was refused: more profiles than a settings file takes")
+            Task {
+                await show(
+                    TooManyProfilesError(),
+                    message: String(localized: "The settings could not be exported."),
+                    attachedTo: window
+                )
+            }
+            return
+        }
         guard panel.runModal() == .OK, let url = panel.url else {
             return
         }
         do {
-            let data = try PropertyListSerialization.data(fromPropertyList: currentSettings(), format: .xml, options: 0)
+            let data = try PropertyListSerialization.data(fromPropertyList: settings, format: .xml, options: 0)
             try data.write(to: url, options: .atomic)
             logger.notice("Exported settings to \(url.path(percentEncoded: false), privacy: .private)")
         } catch {
@@ -188,7 +203,7 @@ enum SettingsBackup {
                 // A list with more profiles than the limit is refused whole, before the question
                 // and before anything is replaced; the load's own cap stays as a safety net.
                 if let profiles = settings[Defaults.Key.layoutProfiles.rawValue] as? Data,
-                   LayoutProfileList.isOverImportLimit(profiles) {
+                   LayoutProfileList.isOverTransferLimit(profiles) {
                     logger.notice("The import was refused: the file holds more profiles than the limit")
                     throw TooManyProfilesError()
                 }
