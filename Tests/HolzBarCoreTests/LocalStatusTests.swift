@@ -208,6 +208,17 @@ struct LocalStatusTests {
         #expect(LocalStatus.System.make(from: input, stored: nil).gpu == nil)
     }
 
+    @Test("A status call leaves the GPU unread, so even a known load is reported as null")
+    func statusLeavesGPUUnread() {
+        var input = ReadoutTileInput()
+        input.cpuLoad = 0.42
+        input.gpuEnabled = false
+        input.gpuPercent = 50
+        let system = LocalStatus.System.make(from: input, stored: nil)
+        #expect(system.gpu == nil)
+        #expect(system.cpu == 42)
+    }
+
     // MARK: Sound input
 
     @Test("The input is a count and the kind of the current device, never a name")
