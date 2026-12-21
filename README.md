@@ -4,11 +4,7 @@ SPDX-FileCopyrightText: 2026 holzcloud
 SPDX-License-Identifier: GPL-3.0-only
 -->
 
-<div align="center">
-
-<img src="Resources/Logo/banner.png" alt="holzBar, the open source menu bar manager for macOS" width="100%">
-
-<br>
+![holzBar, the open source menu bar manager for macOS](Resources/Logo/banner.png)
 
 [![Homebrew](https://img.shields.io/badge/brew-holzbar-D58C4A?style=for-the-badge&logo=homebrew&logoColor=white)](#install)
 [![macOS](https://img.shields.io/badge/macOS-26%20%C2%B7%2027-111827?style=for-the-badge&logo=apple&logoColor=white)](docs/macos27.md)
@@ -16,26 +12,24 @@ SPDX-License-Identifier: GPL-3.0-only
 [![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](docs/signing.md)
 [![License](https://img.shields.io/github/license/holzcloud/holzBar?style=for-the-badge&color=4B5563)](LICENSE)
 
-**holzBar** is a free, open source menu bar manager for macOS. It hides the icons you don't need,<br>
-shows them again when you do, and works with the notch on macOS 26 and 27.<br>
+**holzBar** is a free, open source menu bar manager for macOS. It hides the icons you don't need,
+shows them again when you do, and works with the notch on macOS 26 and 27.
 An alternative to Bartender and Hidden Bar.
 
 **A new start:** holzBar's history begins with version 2.0.0. The code was reviewed in full, parts were rewritten in a documented clean-room process, and every file now names its copyright and license.
 
 [Website](https://holzcloud.ch/holzbar) · [Install](#install) · [Features](docs/features.md) · [Privacy](docs/privacy-and-permissions.md) · [Discussions](https://github.com/holzcloud/holzBar/discussions) · [Credits](#credits)
 
-</div>
-
 ---
 
-> [!IMPORTANT]
 > ### holzBar is a fork of [Ice](https://github.com/jordanbaird/Ice) by [Jordan Baird](https://github.com/jordanbaird)
+>
 > Ice is one of the best menu bar managers ever made for the Mac, and it is holzBar's foundation: the design and the core features are Jordan's.
 > holzBar keeps it going on macOS 27 while upstream development is slow. **If you enjoy holzBar, please star
 > [Ice](https://github.com/jordanbaird/Ice) and consider [sponsoring Jordan](https://github.com/sponsors/jordanbaird).**
 > holzBar is independent and not affiliated with or endorsed by the Ice project.
 
-<p align="center"><img src="Resources/Screenshots/shelf.png" alt="The macOS menu bar with the holzBar Shelf open below it, showing the hidden menu bar icons" width="560"></p>
+![The macOS menu bar with the holzBar Shelf open below it, showing the hidden menu bar icons](Resources/Screenshots/shelf.png)
 
 ## Why holzBar
 
@@ -46,16 +40,10 @@ An alternative to Bartender and Hidden Bar.
 - **Verifiable releases.** Signed with holzBar's own certificate, with GitHub build provenance and SLSA Build Level 3 provenance.
 - **Much more.** A notch hub with nine optional modules, a system monitor with readouts and alerts, Dock badges, an import from Thaw and Hidden Bar, rules, scripts and widgets, profiles, folders, spacers, Shortcuts actions, URL commands, a command palette and moods, a black menu bar, a camera and microphone dot on macOS 27, a search over every setting, and Undo after every layout change. Available in 20 languages: English and nineteen translations, all machine-made and not yet checked by a native speaker ([how they are made and reviewed](docs/translations.md)).
 
-<table>
-<tr>
-<td width="50%" valign="top"><b>Showing &amp; Hiding</b>: click, hover, scroll, rehide<br><img src="Resources/Screenshots/settings-showing-hiding.png" alt="holzBar settings, Showing & Hiding pane: show on click, hover or scroll, open hidden items in the menu bar, automatic rehide with the Smart strategy, a choice per display, Touch ID and the animation styles"></td>
-<td width="50%" valign="top"><b>Appearance</b>: moods, tint, border, shapes, a black bar<br><img src="Resources/Screenshots/settings-appearance.png" alt="holzBar settings, Appearance pane: moods, the menu bar shape, light and dark, tint, shadow and border"></td>
-</tr>
-<tr>
-<td width="50%" valign="top"><b>Notch hub</b>: one black shape that grows out of the notch<br><img src="Resources/Screenshots/hub-display.png" alt="The Display controls module in the notch hub: the volume of the Mac's speakers, the brightness of the built-in display and an external monitor that can be controlled once External monitors is on in Settings, with the round module buttons below"></td>
-<td width="50%" valign="top"><b>Modules</b>: every module with its own switch<br><img src="Resources/Screenshots/settings-modules.png" alt="holzBar settings, Modules pane: Widgets, Drag in the Menu Bar, Apple Items, Dock badges, then the Notch hub and its modules, each with its own switch"></td>
-</tr>
-</table>
+| | |
+|---|---|
+| **Showing & Hiding**: click, hover, scroll, rehide<br>![holzBar settings, Showing & Hiding pane: show on click, hover or scroll, open hidden items in the menu bar, automatic rehide with the Smart strategy, a choice per display, Touch ID and the animation styles](Resources/Screenshots/settings-showing-hiding.png) | **Appearance**: moods, tint, border, shapes, a black bar<br>![holzBar settings, Appearance pane: moods, the menu bar shape, light and dark, tint, shadow and border](Resources/Screenshots/settings-appearance.png) |
+| **Notch hub**: one black shape that grows out of the notch<br>![The Display controls module in the notch hub: the volume of the Mac's speakers, the brightness of the built-in display and an external monitor that can be controlled once External monitors is on in Settings, with the round module buttons below](Resources/Screenshots/hub-display.png) | **Modules**: every module with its own switch<br>![holzBar settings, Modules pane: Widgets, Drag in the Menu Bar, Apple Items, Dock badges, then the Notch hub and its modules, each with its own switch](Resources/Screenshots/settings-modules.png) |
 
 More screenshots in the [gallery](docs/features.md#gallery).
 
@@ -75,8 +63,7 @@ Quit Ice, Thaw, Bartender or Hidden Bar first; your Ice settings are imported on
 
 If macOS says holzBar "can't be opened", run `xattr -dr com.apple.quarantine /Applications/holzBar.app` and open it again. The release certificate has the SHA-256 `e55f0df15060b8c06c6842ccee85e6bc9f86cbbda3bd408abf991457840b1d95`; how to verify a download is in [docs/signing.md](docs/signing.md#for-users-verify-a-download). Switching channels and building from source are in [Build and troubleshooting](docs/build-and-troubleshooting.md).
 
-> [!WARNING]
-> **macOS 27:** while holzBar hides menu bar items, Control Centre does not draw its camera, microphone and screen recording indicator. holzBar cannot prevent this, so it puts a dot on its own icon while the microphone (orange) or camera (green) is in use. [Details](docs/macos27.md#camera-and-microphone-indicator)
+> **Warning, macOS 27:** while holzBar hides menu bar items, Control Centre does not draw its camera, microphone and screen recording indicator. holzBar cannot prevent this, so it puts a dot on its own icon while the microphone (orange) or camera (green) is in use. [Details](docs/macos27.md#camera-and-microphone-indicator)
 
 ## More
 
