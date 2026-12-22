@@ -138,15 +138,16 @@ private nonisolated enum LocalAccessCall {
             case .invalid(let text):
                 return failure(text)
             case .action(let action):
-                let result = run(action) ?? ("holzBar took too long to answer.", true)
+                let result = run(action) ?? ("holzBar took too long to answer; the change may still happen, so read the status before you repeat it.", true)
                 return MCPPortMessage.encodeReply(text: result.text, isError: result.isError)
             }
         }
     }
 
     /// Hands the action to the main actor and waits for it, on this queue, for at most
-    /// ``timeout``. A call that has not started when the wait ends never starts, so a layout
-    /// change cannot happen after the assistant was told that the call failed.
+    /// ``timeout``. A call that has not started when the wait ends never starts. One that has
+    /// started runs to its end, so the text of the timeout says that the change may still
+    /// happen; the connection is serial, so a second request can also wait behind the first.
     private static func run(_ action: MCPAction) -> MCPCallResult? {
         let ticket = Ticket()
         Task { @MainActor in
