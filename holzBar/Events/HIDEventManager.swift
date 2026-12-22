@@ -780,8 +780,11 @@ extension HIDEventManager {
     /// appearance), so the sections the user arranged are saved before anything restores the old
     /// ones.
     private func handleArrangementEnd(with event: NSEvent, alreadySaved: Bool) {
+        // holzBar's own release (the order restore's drag, a click it replays) is not an
+        // arrangement by the user; saving after it would store a half-restored bar as the order.
         guard
             !alreadySaved,
+            event.cgEvent?.getIntegerValueField(.eventSourceUserData) != HIDEventManager.menuBarActivationMarker,
             event.modifierFlags.contains(.command),
             let appState,
             let screen = bestScreen(appState: appState),
