@@ -206005,6 +206005,1540 @@
           }
         }
       }
+    },
+    "Hub only" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pouze hub"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Hub"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo el hub"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub seul"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Csak a hub"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya hub"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo hub"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハブのみ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허브만 사용"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alleen hub"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tylko hub"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Somente o hub"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Be hub"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Только хаб"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bara hubben"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yalnızca hub"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Лише хаб"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅使用 Hub"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅使用 Hub"
+          }
+        }
+      }
+    },
+    "Turn the menu bar management off to use holzBar as the hub alone; your layout is kept." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vypněte správu řádku nabídek a používejte holzBar jen jako hub; vaše rozložení zůstane zachováno."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalte die Verwaltung der Menüleiste aus, um holzBar nur als Hub zu nutzen; dein Layout bleibt erhalten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desactiva la gestión de la barra de menús para usar holzBar solo como hub; se conserva tu disposición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivez la gestion de la barre des menus pour n’utiliser holzBar que comme hub ; votre disposition est conservée."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapcsold ki a menüsor kezelését, hogy a holzBarat csak hubként használd; az elrendezésed megmarad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matikan pengelolaan bar menu untuk memakai holzBar hanya sebagai hub; tata letak Anda tetap tersimpan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Disattiva la gestione della barra dei menu per usare holzBar solo come hub; la disposizione viene mantenuta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバーの管理をオフにすると、holzBar をハブだけで使えます。レイアウトは保持されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 관리를 끄면 holzBar를 허브로만 사용할 수 있으며, 배치는 그대로 유지됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet het beheer van de menubalk uit om holzBar alleen als hub te gebruiken; je indeling blijft behouden."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wyłącz zarządzanie paskiem menu, aby używać holzBar tylko jako hub; układ zostanie zachowany."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Desative o gerenciamento da barra de menus para usar o holzBar somente como hub; seu layout é mantido."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deactivescha l’administraziun da la trav da menu per duvrar holzBar be sco hub; tia dispoziziun resta."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отключите управление строкой меню, чтобы использовать holzBar только как хаб; ваша раскладка сохранится."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stäng av hanteringen av menyraden för att använda holzBar bara som hubb; din layout bevaras."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar’ı yalnızca hub olarak kullanmak için menü çubuğu yönetimini kapatın; düzeniniz korunur."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкніть керування смугою меню, щоб користуватися holzBar лише як хабом; ваше розташування збережеться."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭菜单栏管理后,可以只把 holzBar 当作 Hub 使用;你的布局会保留。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉選單列管理後,可以只把 holzBar 當作 Hub 使用;你的版面會保留。"
+          }
+        }
+      }
+    },
+    "Saved order" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uložené pořadí"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespeicherte Reihenfolge"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Orden guardado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordre enregistré"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mentett sorrend"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urutan tersimpan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordine salvato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存した順序"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "저장된 순서"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bewaarde volgorde"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zapisana kolejność"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordem salva"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Successiun memorisada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сохранённый порядок"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sparad ordning"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kayıtlı sıra"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Збережений порядок"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已保存的顺序"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已儲存的順序"
+          }
+        }
+      }
+    },
+    "On macOS 27, holzBar can put items back in their saved order." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V macOS 27 umí holzBar vrátit položky do uloženého pořadí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter macOS 27 kann holzBar Elemente wieder in ihre gespeicherte Reihenfolge bringen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En macOS 27, holzBar puede devolver los elementos a su orden guardado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sous macOS 27, holzBar peut remettre les éléments dans leur ordre enregistré."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 alatt a holzBar visszateheti az elemeket a mentett sorrendbe."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di macOS 27, holzBar dapat mengembalikan item ke urutan yang tersimpan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su macOS 27, holzBar può rimettere gli elementi nel loro ordine salvato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27 では、holzBar が項目を保存した順序に戻せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27에서 holzBar는 항목을 저장된 순서로 되돌릴 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Op macOS 27 kan holzBar onderdelen terugzetten in hun bewaarde volgorde."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W macOS 27 holzBar może przywrócić elementy do zapisanej kolejności."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No macOS 27, o holzBar pode devolver os itens à ordem salva."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin macOS 27 po holzBar metter ils elements puspè en lur successiun memorisada."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В macOS 27 holzBar может вернуть элементы в сохранённый порядок."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "På macOS 27 kan holzBar lägga tillbaka objekt i deras sparade ordning."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27’de holzBar, öğeleri kayıtlı sıralarına geri koyabilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У macOS 27 holzBar може повернути елементи в збережений порядок."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 上,holzBar 可以把项目恢复到已保存的顺序。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 上,holzBar 可以把項目還原到已儲存的順序。"
+          }
+        }
+      }
+    },
+    "Hub below the notch" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub pod výřezem"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub unter dem Notch"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub bajo el notch"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub sous l’encoche"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub a notch alatt"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub di bawah notch"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub sotto il notch"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノッチの下のハブ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노치 아래 허브"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub onder de notch"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub pod notchem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub abaixo do notch"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub sut il notch"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хаб под вырезом"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubb under notchen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notch altında hub"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хаб під віразом"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刘海下方的 Hub"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "瀏海下方的 Hub"
+          }
+        }
+      }
+    },
+    "The hub can hang below the notch, or sit centred under the menu bar on a Mac without one." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub může viset pod výřezem, nebo se na Macu bez výřezu zobrazit uprostřed pod řádkem nabídek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Hub kann unter dem Notch hängen oder auf einem Mac ohne Notch zentriert unter der Menüleiste sitzen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El hub puede colgar bajo el notch o, en un Mac sin notch, quedar centrado bajo la barra de menús."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le hub peut se placer sous l’encoche ou, sur un Mac sans encoche, au centre sous la barre des menus."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A hub lóghat a notch alatt, notch nélküli Macen pedig középen a menüsor alatt jelenhet meg."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub dapat menggantung di bawah notch atau, di Mac tanpa notch, berada di tengah di bawah bar menu."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’hub può stare sotto il notch oppure, su un Mac senza notch, centrato sotto la barra dei menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ハブはノッチの下に表示でき、ノッチのない Mac ではメニューバーの下の中央に表示できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "허브를 노치 아래에 표시하거나, 노치가 없는 Mac에서는 메뉴 막대 아래 가운데에 표시할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De hub kan onder de notch hangen of, op een Mac zonder notch, gecentreerd onder de menubalk staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub może wisieć pod notchem albo, na Macu bez notcha, być wyśrodkowany pod paskiem menu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O hub pode ficar abaixo do notch ou, em um Mac sem notch, centralizado sob a barra de menus."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il hub po pender sut il notch u, sin in Mac senza notch, star en il center sut la trav da menu."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хаб может располагаться под вырезом, а на Mac без выреза — по центру под строкой меню."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hubben kan hänga under notchen eller, på en Mac utan notch, sitta centrerad under menyraden."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub, notch’ın altında durabilir; notch’ı olmayan bir Mac’te menü çubuğunun altında ortalanır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хаб може розташовуватися під віразом, а на Mac без виразу — по центру під смугою меню."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub 可以悬挂在刘海下方;没有刘海的 Mac 上则居中显示在菜单栏下方。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hub 可以懸掛在瀏海下方;沒有瀏海的 Mac 上則置中顯示在選單列下方。"
+          }
+        }
+      }
+    },
+    "Input and network" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vstup a síť"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eingang und Netzwerk"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada y red"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrée et réseau"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bemenet és hálózat"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input dan jaringan"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingresso e rete"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力とネットワーク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "입력 및 네트워크"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invoer en netwerk"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wejście i sieć"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada e rede"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Entrada e rait"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вход и сеть"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ingång och nätverk"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giriş ve ağ"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вхід і мережа"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入与网络"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入與網路"
+          }
+        }
+      }
+    },
+    "System readouts show the sound input and the kind of network; an optional scan lists Wi-Fi networks nearby." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systémové údaje zobrazují zvukový vstup a druh sítě; volitelné vyhledávání vypíše sítě Wi-Fi v okolí."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Systemwerte zeigen den Audioeingang und die Art des Netzwerks; ein optionaler Scan listet WLAN-Netze in der Nähe auf."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las lecturas del sistema muestran la entrada de sonido y el tipo de red; un análisis opcional enumera las redes Wi-Fi cercanas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les relevés système montrent l’entrée audio et le type de réseau ; une recherche facultative liste les réseaux Wi-Fi à proximité."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rendszeradatok mutatják a hangbemenetet és a hálózat fajtáját; egy választható keresés kilistázza a közeli Wi-Fi-hálózatokat."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bacaan sistem menampilkan input suara dan jenis jaringan; pemindaian opsional mendaftar jaringan Wi-Fi di sekitar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le letture di sistema mostrano l’ingresso audio e il tipo di rete; una scansione facoltativa elenca le reti Wi-Fi vicine."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム読み取りに音声入力とネットワークの種類が表示され、任意のスキャンで近くの Wi-Fi ネットワークを一覧できます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 읽기에 소리 입력과 네트워크 종류가 표시되며, 선택 사항인 검색으로 근처 Wi-Fi 네트워크를 나열할 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De systeemwaarden tonen de geluidsinvoer en het soort netwerk; een optionele scan toont wifinetwerken in de buurt."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Odczyty systemowe pokazują wejście dźwięku i rodzaj sieci; opcjonalne skanowanie wyświetla pobliskie sieci Wi-Fi."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As leituras do sistema mostram a entrada de som e o tipo de rede; uma busca opcional lista as redes Wi-Fi próximas."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las valurs dal sistem mussan l’entrada audio e la sort da rait; ina tschertga facultativa glista las raits WLAN en la vischinanza."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показатели системы отображают источник звука и тип сети; необязательное сканирование выводит список ближайших сетей Wi-Fi."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Systemavläsningarna visar ljudingången och typen av nätverk; en valfri sökning listar Wi-Fi-nätverk i närheten."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem değerleri ses girişini ve ağ türünü gösterir; isteğe bağlı bir tarama yakındaki Wi-Fi ağlarını listeler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показники системи відображають джерело звуку та тип мережі; необов’язкове сканування виводить список найближчих мереж Wi-Fi."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统读数会显示声音输入和网络类型;可选的扫描会列出附近的 Wi-Fi 网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系統讀數會顯示聲音輸入與網路類型;選用的掃描會列出附近的 Wi-Fi 網路。"
+          }
+        }
+      }
+    },
+    "Scripts and assistants" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skripty a asistenti"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skripte und Assistenten"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts y asistentes"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts et assistants"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szkriptek és asszisztensek"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrip dan asisten"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Script e assistenti"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スクリプトとアシスタント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크립트 및 어시스턴트"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts en assistenten"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skrypty i asystenci"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts e assistentes"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scripts ed assistents"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрипты и ассистенты"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skript och assistenter"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut dosyaları ve asistanlar"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скрипти й асистенти"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "脚本与助手"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指令碼與助理"
+          }
+        }
+      }
+    },
+    "Shortcuts and AppleScript read holzBar's status; an optional local connection lets an AI assistant read it and show or hide sections." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkratky a AppleScript čtou stav holzBar; volitelné místní spojení umožní asistentovi AI stav číst a zobrazovat nebo skrývat sekce."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kurzbefehle und AppleScript lesen den Status von holzBar; eine optionale lokale Verbindung lässt einen KI-Assistenten ihn lesen und Bereiche ein- oder ausblenden."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atajos y AppleScript leen el estado de holzBar; una conexión local opcional permite que un asistente de IA lo lea y muestre u oculte secciones."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raccourcis et AppleScript lisent l’état de holzBar ; une connexion locale facultative permet à un assistant IA de le lire et d’afficher ou de masquer des sections."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Parancsikonok és az AppleScript kiolvassák a holzBar állapotát; egy választható helyi kapcsolat lehetővé teszi, hogy egy MI-asszisztens kiolvassa, és szakaszokat mutasson vagy elrejtsen."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pintasan dan AppleScript membaca status holzBar; koneksi lokal opsional memungkinkan asisten AI membacanya serta menampilkan atau menyembunyikan bagian."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comandi rapidi e AppleScript leggono lo stato di holzBar; una connessione locale facoltativa consente a un assistente IA di leggerlo e di mostrare o nascondere sezioni."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ショートカットと AppleScript で holzBar の状態を読み取れ、任意のローカル接続により AI アシスタントが状態を読み取り、セクションを表示・非表示にできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "단축어와 AppleScript로 holzBar의 상태를 읽을 수 있으며, 선택 사항인 로컬 연결을 통해 AI 어시스턴트가 상태를 읽고 섹션을 표시하거나 숨길 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdrachten en AppleScript lezen de status van holzBar; een optionele lokale verbinding laat een AI-assistent die lezen en secties tonen of verbergen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Skróty i AppleScript odczytują stan holzBar; opcjonalne połączenie lokalne pozwala asystentowi AI odczytać go oraz pokazać lub ukryć sekcje."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atalhos e AppleScript leem o status do holzBar; uma conexão local opcional permite que um assistente de IA o leia e mostre ou oculte seções."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cumonds svelts ed AppleScript legian l’status da holzBar; ina colliaziun locala facultativa lascha ad in assistent IA al leger e mussar u zuppentar secziuns."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Быстрые команды и AppleScript читают состояние holzBar; необязательное локальное подключение позволяет ИИ-ассистенту читать его и показывать или скрывать разделы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genvägar och AppleScript läser holzBars status; en valfri lokal anslutning låter en AI-assistent läsa den och visa eller dölja sektioner."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kısayollar ve AppleScript holzBar’ın durumunu okur; isteğe bağlı bir yerel bağlantı, bir yapay zekâ asistanının durumu okumasına ve bölümleri göstermesine veya gizlemesine izin verir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Швидкі команди та AppleScript читають стан holzBar; необов’язкове локальне з’єднання дає змогу ШІ-асистенту читати його, показувати або приховувати розділи."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "快捷指令和 AppleScript 可以读取 holzBar 的状态;可选的本地连接让 AI 助手能读取状态并显示或隐藏分区。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "捷徑與 AppleScript 可以讀取 holzBar 的狀態;選用的本機連線讓 AI 助理能讀取狀態並顯示或隱藏區段。"
+          }
+        }
+      }
+    },
+    "Drop on the Shelf" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přetažení na Shelf"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dem Shelf ablegen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soltar en el Shelf"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déposer sur le Shelf"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejtés a Shelfre"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepas di Shelf"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilascia sullo Shelf"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf にドロップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf에 놓기"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neerzetten op de Shelf"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upuszczanie na Shelf"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soltar na Shelf"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bandunar sin il Shelf"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетаскивание на Shelf"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Släpp på Shelf"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shelf’e bırakma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетягування на Shelf"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖放到 Shelf"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖放到 Shelf"
+          }
+        }
+      }
+    },
+    "Drop an item on the open holzBar Shelf to put it in the section it shows; items macOS keeps in place are marked as held." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přetáhněte položku na otevřený holzBar Shelf, aby se zařadila do zobrazené sekce; položky, které macOS drží na místě, jsou označeny jako držené."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lege ein Element auf dem geöffneten holzBar Shelf ab, um es in den angezeigten Bereich zu legen; Elemente, die macOS festhält, sind als gehalten markiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suelta un elemento en el holzBar Shelf abierto para ponerlo en la sección que muestra; los elementos que macOS mantiene en su sitio se marcan como retenidos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déposez un élément sur le holzBar Shelf ouvert pour le placer dans la section affichée ; les éléments que macOS garde en place sont marqués comme retenus."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ejts egy elemet a megnyitott holzBar Shelfre, hogy a megjelenített szakaszba kerüljön; a macOS által a helyén tartott elemek zároltként vannak jelölve."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lepas item di holzBar Shelf yang terbuka untuk menaruhnya di bagian yang ditampilkan; item yang ditahan macOS di tempatnya ditandai sebagai tertahan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rilascia un elemento sullo holzBar Shelf aperto per metterlo nella sezione mostrata; gli elementi che macOS tiene fermi sono contrassegnati come bloccati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開いている holzBar Shelf に項目をドロップすると、表示中のセクションに入ります。macOS が位置を固定している項目には「固定」の印が付きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "열려 있는 holzBar Shelf에 항목을 놓으면 표시된 섹션에 들어갑니다. macOS가 제자리에 고정하는 항목은 고정됨으로 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zet een onderdeel neer op de geopende holzBar Shelf om het in de getoonde sectie te plaatsen; onderdelen die macOS op hun plek houdt, zijn als vastgezet gemarkeerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Upuść element na otwartym holzBar Shelf, aby umieścić go w pokazanej sekcji; elementy, które macOS trzyma na miejscu, są oznaczone jako zablokowane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solte um item na holzBar Shelf aberta para colocá-lo na seção exibida; os itens que o macOS mantém no lugar são marcados como retidos."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bandunescha in element sin il holzBar Shelf avert per al metter en la secziun mussada; elements che macOS tegna en plaz èn marcads sco tegnids."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетащите элемент на открытый holzBar Shelf, чтобы поместить его в показанный раздел; элементы, которые macOS удерживает на месте, помечены как закреплённые."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Släpp ett objekt på den öppna holzBar Shelf för att lägga det i den sektion som visas; objekt som macOS håller på plats är markerade som låsta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir öğeyi açık holzBar Shelf üzerine bırakarak gösterilen bölüme yerleştirin; macOS’un yerinde tuttuğu öğeler sabit olarak işaretlenir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перетягніть елемент на відкритий holzBar Shelf, щоб розмістити його в показаному розділі; елементи, які macOS утримує на місці, позначено як закріплені."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把项目拖放到打开的 holzBar Shelf 上,即可放入其显示的分区;macOS 固定位置的项目会标为已锁定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "把項目拖放到已開啟的 holzBar Shelf 上,即可放入其顯示的區段;macOS 固定位置的項目會標為已鎖定。"
+          }
+        }
+      }
+    },
+    "A settings file with more layout profiles than holzBar takes is refused with a message." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soubor nastavení s více profily rozložení, než holzBar přijme, je odmítnut se zprávou."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Einstellungsdatei mit mehr Layoutprofilen, als holzBar aufnimmt, wird mit einer Meldung abgelehnt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un archivo de ajustes con más perfiles de disposición de los que holzBar admite se rechaza con un mensaje."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un fichier de réglages contenant plus de profils de disposition que holzBar n’en accepte est refusé avec un message."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar által befogadottnál több elrendezésprofilt tartalmazó beállításfájlt üzenettel utasítja vissza."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berkas pengaturan dengan profil tata letak lebih banyak daripada yang diterima holzBar ditolak dengan pesan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un file delle impostazioni con più profili di disposizione di quanti holzBar ne accetti viene rifiutato con un messaggio."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar が受け付ける数より多いレイアウトプロファイルを含む設定ファイルは、メッセージとともに拒否されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 받아들이는 수보다 레이아웃 프로필이 많은 설정 파일은 메시지와 함께 거부됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Een instellingenbestand met meer indelingsprofielen dan holzBar aankan, wordt met een melding geweigerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plik ustawień z większą liczbą profili układu, niż holzBar przyjmuje, jest odrzucany z komunikatem."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um arquivo de ajustes com mais perfis de layout do que o holzBar aceita é recusado com uma mensagem."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ina datoteca d’empostaziuns cun dapli profils da dispoziziun che holzBar po prender vegn refusada cun in messadi."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл настроек с большим числом профилей раскладки, чем принимает holzBar, отклоняется с сообщением."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En inställningsfil med fler layoutprofiler än holzBar tar emot avvisas med ett meddelande."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar’ın kabul ettiğinden fazla düzen profili içeren bir ayar dosyası bir iletiyle reddedilir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Файл налаштувань із більшою кількістю профілів розташування, ніж приймає holzBar, відхиляється з повідомленням."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "布局方案数量超过 holzBar 上限的设置文件会被拒绝,并显示提示信息。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版面方案數量超過 holzBar 上限的設定檔會被拒絕,並顯示提示訊息。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
