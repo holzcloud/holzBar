@@ -31,7 +31,7 @@ struct WhatsNewHistoryTests {
     @Test("The history starts at 2.0.0 and the newest entry is the newest release")
     func historyBounds() {
         #expect(Self.releases.last?.version == "2.0.0")
-        #expect(Self.releases.first?.version == "2.0.1")
+        #expect(Self.releases.first?.version == "2.1.0")
     }
 
     @Test("Every release has content and every text is a plain one-line literal")
