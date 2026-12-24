@@ -11,6 +11,9 @@ SPDX-License-Identifier: GPL-3.0-only
 
 #### Menu bar items
 - ✅ Hide items in a hidden and an always-hidden section
+- ✅ **Hub only** — turn **Manage menu bar items** off to use holzBar as the Notch hub alone: nothing is hidden or moved, no Accessibility access is asked for, and your layout stays saved
+- ✅ **Put items back in their saved order** <sub>macOS 27</sub> — off by default; when macOS or an app moves an item, holzBar puts it back
+- ✅ **Drop items on the open holzBar Shelf** to put them in the section it shows; items macOS keeps in place are marked **Held by macOS**
 - ✅ Show on hover, click or scroll (trackpad **and mouse wheel**)
 - ✅ Automatic rehide
 - ✅ Drag-and-drop layout editor — as bars or as a list of every item with a filter; it draws first and lays the bar out in one pass when you choose Apply (or at once, if you prefer)
@@ -19,6 +22,9 @@ SPDX-License-Identifier: GPL-3.0-only
 - ✅ **Notch hub** — one black shape that grows out of the notch, for optional modules, each a round button in one row; live activities widen the notch; off until you switch it on; its modules are Timers, Calendar, Live activities, File drop, Display controls, Accessory alerts, Indicators, Notifications and Now Playing ([details](#the-notch-hub))
 - ✅ **Dock badges** — the unread counts of the apps in your Dock as menu bar items, alone or in groups; an optional module, off until you switch it on; uses the Accessibility access holzBar already has, and the count is read through a private interface behind its own switch
 - ✅ **System monitor** — **System readouts** (CPU, GPU, memory, network, disk and battery tiles in the Notch hub and as menu bar widgets) and **System alerts** (an alert in the notch when the Mac crosses a limit you set); two optional modules, off until you switch them on, no permission needed
+- ✅ **Hub position** — the hub grows out of the notch, or hangs below it (centred under the menu bar on a display without a notch)
+- ✅ **Sound input and network** — the System readouts tab shows the current input, which you can switch, and the kind of network; an optional **Wi-Fi scan** lists the networks nearby
+- ✅ **Scripts and AI assistants** — **Get holzBar Status** in Shortcuts and AppleScript returns holzBar's status as JSON; **Local access**, off by default, lets an AI assistant on your Mac read the status and show or hide a section, with no network connection
 - ✅ **Layout profiles** — "Work", "Home", … one click, hotkey or URL away
 - ✅ **Profiles bound to a display or a Space** — applied when you connect the display or switch to the Space
 - ✅ **Groups** (folders) — several items behind an icon of their own, in a colour and with a symbol or image of your choice
@@ -323,9 +329,7 @@ macOS 27 no longer draws menu bar items as separate windows — `MenuBarAgent` d
 
 None of this is available yet, and plans can change.
 
-- **Restore layout automatically** on macOS 27: put items back in your saved order when macOS or an app moves them.
 - More **Shortcuts actions**, and a hotkey that hides everything except chosen items.
-- An optional local **MCP server**, off by default, so AI assistants on your Mac can read and change the menu bar layout. Local only, never over the network.
 - An **app launcher** with tools, and more modules for the Notch hub.
 
 Each module is optional and costs nothing while it is off. It asks for its permission only when you switch it on, and says why. No module uses the network.
