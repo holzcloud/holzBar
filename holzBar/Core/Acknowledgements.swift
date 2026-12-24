@@ -123,6 +123,14 @@ nonisolated enum Acknowledgements {
             licenseFile: nil
         ),
         Acknowledgement(
+            name: "Fire from Ice",
+            repository: "https://github.com/pdurlej/fire-from-ice",
+            version: nil,
+            use: noCodeTaken,
+            license: gplLicense,
+            licenseFile: nil
+        ),
+        Acknowledgement(
             name: "Brow",
             repository: "https://brow-app.com",
             version: nil,
