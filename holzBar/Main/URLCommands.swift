@@ -73,33 +73,54 @@ enum URLCommands {
         perform(command, appState: appState)
     }
 
+    /// What came of a command.
+    enum Outcome: Equatable {
+        /// The action ran.
+        case performed
+        /// The command was ignored: too many commands in a short time.
+        case throttled
+        /// A display set to Collapse keeps its hidden items hidden from other apps.
+        case refusedCollapsed
+        /// The user was asked, and the action ran only if they agreed.
+        case asked
+        /// Nothing was done: an unknown command or no such section.
+        case ignored
+    }
+
     /// Performs a command from another app: a URL, or an Apple event of the AppleScript
     /// dictionary. Both go through the same decision and the same questions.
     static func perform(_ command: URLCommand, appState: AppState) {
+        _ = performReporting(command, appState: appState)
+    }
+
+    /// Performs a command like ``perform(_:appState:)`` and says what came of it, for a caller
+    /// that can answer, such as the local access of AI assistants. The decision, the limit on
+    /// commands and the questions are the same, and the limit counts every caller together.
+    static func performReporting(_ command: URLCommand, appState: AppState) -> Outcome {
         guard commandThrottle.allows(at: .now) else {
             // Nothing from the command is logged, not even its name.
             logger.notice("Ignored: too many commands")
-            return
+            return .throttled
         }
         // Only the command is logged, never the URL or its arguments (profile names).
         logger.notice("Performing \(command.name, privacy: .public)")
 
         switch command.action.decision {
         case .perform:
-            perform(command.action, appState: appState)
+            return perform(command.action, appState: appState)
         case .ask:
-            guard
-                let confirmation = confirmation(for: command.action, appState: appState),
-                ask(confirmation, appState: appState)
-            else {
-                return
+            guard let confirmation = confirmation(for: command.action, appState: appState) else {
+                return .ignored
             }
-            confirmation.perform()
+            if ask(confirmation, appState: appState) {
+                confirmation.perform()
+            }
+            return .asked
         }
     }
 
     /// Performs an action that needs no answer from the user.
-    private static func perform(_ action: URLCommand.Action, appState: AppState) {
+    private static func perform(_ action: URLCommand.Action, appState: AppState) -> Outcome {
         let manager = appState.menuBarManager
 
         func section(_ name: URLCommand.Section) -> MenuBarSection? {
@@ -120,23 +141,32 @@ enum URLCommands {
 
         switch action {
         case .toggle(let name):
-            guard let target = section(name), !isRefused(target) else {
-                return
+            guard let target = section(name) else {
+                return .ignored
+            }
+            guard !isRefused(target) else {
+                return .refusedCollapsed
             }
             target.toggle()
         case .show(let name):
-            guard let target = section(name), !isRefused(target) else {
-                return
+            guard let target = section(name) else {
+                return .ignored
+            }
+            guard !isRefused(target) else {
+                return .refusedCollapsed
             }
             target.show()
             manager.showOnHoverAllowed = false
         case .hide(let name):
-            section(name)?.hide()
+            guard let target = section(name) else {
+                return .ignored
+            }
+            target.hide()
         case .search:
             manager.searchPanel.toggle()
         case .settings:
             guard !appState.openPermissionsWindowIfNeeded() else {
-                return
+                return .performed
             }
             appState.activate(for: .settings)
             appState.openWindow(.settings)
@@ -145,9 +175,12 @@ enum URLCommands {
         case .toggleShelf, .toggleAutoRehide, .applyProfile, .automationRule:
             // Never performed without the user's answer (`confirmation(for:appState:)`).
             logger.error("Ignored: a command that needs the user's answer")
+            return .ignored
         case .unknown:
             logger.warning("Unknown command")
+            return .ignored
         }
+        return .performed
     }
 
     /// The question for an action that needs the user's answer, or `nil` when there is

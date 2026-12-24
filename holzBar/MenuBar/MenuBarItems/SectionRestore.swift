@@ -79,7 +79,7 @@ extension MenuBarItemManager {
     /// are not on the bar now (their apps are not running) are kept. An item that still carries a
     /// launch placeholder title (`ItemPlaceholder`) is not saved: its key is not its own yet.
     func saveSections() {
-        guard backend.canMoveItems else {
+        guard backend.canMoveItems, allowsAutomaticLayoutWork else {
             return
         }
         var stored = storedSectionIndexes()
@@ -109,11 +109,20 @@ extension MenuBarItemManager {
             return
         }
         let merged = ItemOrder.merge(
-            saved: storedOrder() ?? [],
+            saved: savedItemOrder() ?? [],
             current: ordered.map { keys?[$0.windowID] ?? identityKey(for: $0) }
         )
         Defaults.set(merged, forKey: .itemOrder)
         Self.restoreLogger.debug("Saved the order of \(merged.count, privacy: .public) items")
+    }
+
+    /// Saves only the order of the cached items, for a backend that cannot move items (the
+    /// sections are not saved there). Only the number of items is logged.
+    func saveOrderOnly() {
+        guard allowsAutomaticLayoutWork else {
+            return
+        }
+        saveOrder(of: itemCache.managedItems)
     }
 
     /// The horizontal position of an item on the bar now.
@@ -121,10 +130,10 @@ extension MenuBarItemManager {
         (Bridging.getWindowBounds(for: item.windowID) ?? item.bounds).minX
     }
 
-    /// The stored order under the keys they match today, or `nil` when none is stored yet. The
+    /// The saved order under the keys they match today, or `nil` when none is stored yet. The
     /// value can be written by any process of the user, so it is capped before its keys are
     /// matched (several regular expressions each) and sanitized again after.
-    private func storedOrder() -> [String]? {
+    func savedItemOrder() -> [String]? {
         Defaults.stringArray(forKey: .itemOrder).map { raw in
             ItemOrder.sanitized(ItemOrder.sanitized(raw).map(storedIdentityKey))
         }
@@ -149,9 +158,29 @@ extension MenuBarItemManager {
 
     /// Saves the sections once the bar has taken the arrangement the user just made: a drop
     /// in the Layout pane or a Command-drag on the bar. Until then nothing is restored, so
-    /// the old sections never undo the user's move.
+    /// the old sections never undo the user's move. Where items cannot be moved (macOS 27) only
+    /// the order is saved, from a settled bar (`ItemOrder.shouldSaveRequestedOrder`).
     func saveSectionsSoon() {
+        // What the user arranged is the saved order first: the restore of the saved order waits.
+        if #available(macOS 27.0, *) {
+            appState?.existingOrderRestore27?.noteUserArrangement()
+        }
         guard backend.canMoveItems else {
+            // Nothing is moved here and the sections are kept per app, so only the order is
+            // saved, once the bar has taken the arrangement. The same single delayed read; the
+            // rules that look at the items again are not asked, as nothing moved. Only a read that
+            // comes after the delay takes the request, so an unrelated read before it cannot save
+            // the order of a bar that is still rearranging.
+            orderSaveRequestedAt = .now
+            sectionSaveTask?.cancel()
+            sectionSaveTask = Task { [weak self] in
+                do {
+                    try await Task.sleep(for: ItemOrder.requestedSaveDelay)
+                } catch {
+                    return
+                }
+                await self?.cacheItemsRegardless()
+            }
             return
         }
         // A rule that controls the item has to look at it again (never a timer: the move is the event).
@@ -289,7 +318,7 @@ extension MenuBarItemManager {
         items givenItems: [MenuBarItem]?,
         controlItems givenControlItems: ControlItemPair?
     ) async {
-        guard backend.canMoveItems, let appState else {
+        guard backend.canMoveItems, allowsAutomaticLayoutWork, let appState else {
             return
         }
         guard !isReconcilingSections else {
@@ -638,7 +667,7 @@ extension MenuBarItemManager {
     ///   - sections: The only sections to reorder, or `nil` for all.
     ///   - appState: The app state.
     private func restoreOrder(trigger: SectionRestoreTrigger, sections: Set<MenuBarSection.Name>?, appState: AppState) async {
-        let stored = storedOrder()
+        let stored = savedItemOrder()
         guard stored != nil || trigger == .launch else {
             return
         }
@@ -738,7 +767,7 @@ extension MenuBarItemManager {
     /// Whether the item still carries a launch placeholder title while its app is young
     /// (`ItemPlaceholder.isProvisional`). Only items with a placeholder title look up their
     /// application.
-    private func isProvisionalPlaceholder(_ item: MenuBarItem) -> Bool {
+    func isProvisionalPlaceholder(_ item: MenuBarItem) -> Bool {
         guard ItemIdentity.isPlaceholderTitle(item.tag.title) else {
             return false
         }

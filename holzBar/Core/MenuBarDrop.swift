@@ -17,9 +17,9 @@ import CoreGraphics
 /// Turns the point where an item was dropped on the menu bar into the call holzBar makes for it.
 ///
 /// Every drop sends the same intent as a move in the Layout pane. Before macOS 27 that is a move
-/// next to a neighbour; on macOS 27 a drop on holzBar's icon or on the open Shelf sets the
-/// application's section to hidden, and a drop among the other items is left to macOS, which
-/// orders the items within a section.
+/// next to a neighbour; a drop on the open Shelf sets the application's section to the one the
+/// Shelf shows, on both generations. On macOS 27 a drop on holzBar's icon sets it to hidden, and a
+/// drop among the other items is left to macOS, which orders the items within a section.
 nonisolated enum MenuBarDrop {
     /// How the menu bar is built on the macOS that runs holzBar.
     ///
@@ -53,6 +53,8 @@ nonisolated enum MenuBarDrop {
             case alwaysHiddenDivider
             /// Any other item of holzBar's, such as a widget.
             case holzBarOther
+            /// An item macOS keeps in place.
+            case heldByMacOS
         }
 
         /// The item's window identifier (a synthetic one on macOS 27).
@@ -115,12 +117,15 @@ nonisolated enum MenuBarDrop {
         case notAnAppItem
         /// The drop is not on the bar.
         case outsideTheBar
+        /// The dragged item is one macOS keeps in place.
+        case heldByMacOS
 
         /// The refusal in fixed words.
         var word: String {
             switch self {
             case .notAnAppItem: "not an app item"
             case .outsideTheBar: "outside the bar"
+            case .heldByMacOS: "held by macOS"
             }
         }
     }
@@ -197,27 +202,29 @@ nonisolated enum MenuBarDrop {
     static let gapEstimate: CGFloat = 4
 
     /// The target of a drop at `point` and where it landed, in this order. Below the bar, on
-    /// macOS 27, the open Shelf's zone is the hidden section and anything else is nothing. In or
-    /// near the bar, on macOS 27, holzBar's icon (holzBar draws no dividers there, so the icon
-    /// names the hidden section) in four places: its frame at the press, that frame widened by
-    /// ``iconMargin``, that frame slid by the dragged item's width toward the side the item came
-    /// from (macOS 27 moves items aside while one is dragged across them) and `settledIconFrame`,
-    /// the frame read after the drop; the last three widened by the margin. Then the counted
-    /// item under the point, by its halves; else the nearest counted item on the right, else the
-    /// nearest on the left. The dragged item is never its own target.
+    /// either generation, the open Shelf's zone is the section the Shelf shows and anything else
+    /// is nothing. In or near the bar, on macOS 27, holzBar's icon (holzBar draws no dividers
+    /// there, so the icon names the hidden section) in four places: its frame at the press, that
+    /// frame widened by ``iconMargin``, that frame slid by the dragged item's width toward the
+    /// side the item came from (macOS 27 moves items aside while one is dragged across them) and
+    /// `settledIconFrame`, the frame read after the drop; the last three widened by the margin.
+    /// Then the counted item under the point, by its halves; else the nearest counted item on the
+    /// right, else the nearest on the left. The dragged item is never its own target.
     ///
     /// - Parameters:
     ///   - settledIconFrame: The icon's frame in the bar as it is after the drop, if known.
     ///   - shelfZone: The open Shelf's frame, extended up to the bar's bottom edge, if one is open.
+    ///   - shelfSection: The section the open Shelf shows, which a release inside `shelfZone` sets.
     static func resolve(
         forDropAt point: CGPoint,
         draggedID: UInt32,
         in bar: Bar,
         settledIconFrame: CGRect? = nil,
-        shelfZone: CGRect? = nil
+        shelfZone: CGRect? = nil,
+        shelfSection: Section = .hidden
     ) -> Resolution {
-        if bar.generation == .macOS27, point.y > bar.barMaxY, let shelfZone, shelfZone.contains(point) {
-            return Resolution(target: .section(.hidden), zone: .shelf)
+        if point.y > bar.barMaxY, let shelfZone, shelfZone.contains(point) {
+            return Resolution(target: .section(shelfSection), zone: .shelf)
         }
         guard point.y <= bar.barMaxY + tolerance else {
             return Resolution(target: nil, zone: .outsideBar)
@@ -287,6 +294,9 @@ nonisolated enum MenuBarDrop {
     ///
     /// - Parameter currentSection: The section the dragged item is in, `nil` when unknown.
     static func intent(for target: Target?, dragged: Item, in bar: Bar, currentSection: Section?) -> Intent {
+        guard dragged.kind != .heldByMacOS else {
+            return .refused(.heldByMacOS)
+        }
         guard dragged.kind == .app else {
             return .refused(.notAnAppItem)
         }
@@ -305,6 +315,39 @@ nonisolated enum MenuBarDrop {
             }
             return .macOSOrders(item: dragged.id)
         }
+    }
+
+    /// What a menu bar item of another application is, as far as a drop is concerned. Who made
+    /// the item plays no part: whether macOS lets an item move is decided by the rules for
+    /// movability, so an Apple application's item that can be moved and hidden is an app item.
+    ///
+    /// - Parameters:
+    ///   - isHeld: Whether macOS keeps the item in place.
+    ///   - canBeHidden: Whether the item can be hidden.
+    ///   - isSystemClone: Whether the item is a clone macOS makes of another.
+    static func foreignKind(isHeld: Bool, canBeHidden: Bool, isSystemClone: Bool) -> Item.Kind {
+        if isHeld {
+            .heldByMacOS
+        } else if !canBeHidden || isSystemClone {
+            .system
+        } else {
+            .app
+        }
+    }
+
+    /// Whether macOS keeps an item in place: an item that cannot be moved, and on macOS 27 any
+    /// item of the system's menu bar agent.
+    ///
+    /// The agent's items (the Clock and the like) cannot be hidden, so the item cache never holds
+    /// them: the press bar, the Layout list and tiles and the Shelf, which read the cache, show on
+    /// macOS 27 only the pinned Control Center controls as held. The agent clause is for what reads
+    /// the raw items of the bar, such as the restore of the saved order, which must never drag one.
+    ///
+    /// - Parameters:
+    ///   - isMovable: Whether holzBar can move the item.
+    ///   - isMenuBarAgentItem: Whether the item belongs to the system's menu bar agent.
+    static func isHeldByMacOS(isMovable: Bool, isMenuBarAgentItem: Bool, generation: Generation) -> Bool {
+        !isMovable || (generation == .macOS27 && isMenuBarAgentItem)
     }
 
     /// Where macOS placed an item, read from the bar after the drop: left of its right neighbour,

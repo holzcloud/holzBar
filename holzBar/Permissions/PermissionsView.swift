@@ -34,6 +34,7 @@ struct PermissionsView: View {
         .fixedSize()
         .permissionRevokeConfirmation($revoking)
         .onDisappear {
+            appState.permissionsWindowDidClose()
             appState.hideDockIconIfUnneeded()
         }
     }
@@ -83,6 +84,7 @@ struct PermissionsView: View {
                 onReset: { request($0, reset: true) }
             )
             SettingsNoteLine(Text("Calendar and Bluetooth are asked when you switch on the module that needs them."))
+            SettingsNoteLine(Text("Without the menu bar manager holzBar hides nothing and needs no Accessibility access."))
         }
     }
 
@@ -90,6 +92,7 @@ struct PermissionsView: View {
     private var footerView: some View {
         HStack {
             quitButton
+            hubOnlyButton
             continueButton
         }
         .controlSize(.large)
@@ -116,18 +119,7 @@ struct PermissionsView: View {
             }
 
             appState.performSetup(hasPermissions: true)
-
-            // While the onboarding waits, it comes instead of Settings.
-            guard OnboardingPolicy.continueOpensSettings(
-                isPending: Defaults.bool(forKey: .onboardingPending),
-                hasImportedSettings: appState.didImportPreviousSettings
-            ) else {
-                return
-            }
-            Task {
-                appState.activate(for: .settings)
-                appState.openWindow(.settings)
-            }
+            handOver()
         } label: {
             Text("Continue")
                 .frame(maxWidth: .infinity)
@@ -135,6 +127,39 @@ struct PermissionsView: View {
         // The window's default button: Return continues once the permissions are granted.
         .keyboardShortcut(.defaultAction)
         .disabled(manager.permissionsState == .missing)
+    }
+
+    /// Starts holzBar without the menu bar manager, which needs no permission, and requests
+    /// nothing. The switch writes itself into the defaults, and the setup that follows reads it
+    /// from there, so this works before the settings are loaded.
+    private var hubOnlyButton: some View {
+        Button {
+            appState.cancelTurningOnMenuBarManager()
+            appState.settings.general.managesMenuBar = false
+            // No check repeats for a permission the hub does not need.
+            appState.permissions.accessibility.stopCheck()
+            appState.dismissWindow(.permissions)
+            appState.performSetup(hasPermissions: true)
+            handOver()
+        } label: {
+            Text("Use the hub only")
+                .frame(maxWidth: .infinity)
+        }
+    }
+
+    /// What follows the end of this window: while the onboarding waits, it comes instead of
+    /// Settings.
+    private func handOver() {
+        guard OnboardingPolicy.continueOpensSettings(
+            isPending: Defaults.bool(forKey: .onboardingPending),
+            hasImportedSettings: appState.didImportPreviousSettings
+        ) else {
+            return
+        }
+        Task {
+            appState.activate(for: .settings)
+            appState.openWindow(.settings)
+        }
     }
 
     /// Asks for a permission, then brings this window back once macOS has granted it.

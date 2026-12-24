@@ -65,6 +65,7 @@ extension SettingsCatalog {
             .modulesNotchHubOpensOnHover,
             .modulesNotchHubGestures,
             .modulesNotchHubDisplays,
+            .modulesNotchHubPlacement,
             .modulesNotchHubCutout,
             .modulesNotchHubBounces,
             // Settings of the hub modules, in catalog order.
@@ -102,6 +103,9 @@ extension SettingsCatalog {
             .modulesReadoutsTileNetwork,
             .modulesReadoutsTileDisk,
             .modulesReadoutsTileBattery,
+            .modulesReadoutsInputDevice,
+            .modulesReadoutsNetworkType,
+            .modulesReadoutsScansWiFi,
             .modulesReadoutsTileRefresh,
             .modulesReadoutsRateUnit,
             // Settings of System alerts, in the order of the pane.
@@ -263,6 +267,15 @@ extension SettingsEntry {
         group: SettingsCatalog.ModulesPane.notch,
         label: String(localized: "Display cutout"),
         info: String(localized: "Where the hub opens around the camera. Automatic tells a notch from Apple's Dynamic Island; choose one if it is wrong. With the Dynamic Island the hub opens below it."),
+        module: NotchHubController.moduleID
+    )
+
+    static let modulesNotchHubPlacement = SettingsEntry(
+        id: "modulesNotchHubPlacement",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.notch,
+        label: String(localized: "Hub position"),
+        info: String(localized: "Where the hub opens. At the notch grows the hub from the notch. Below the notch hangs it under the notch, or centred under the menu bar on a display without a notch. The two never show together."),
         module: NotchHubController.moduleID
     )
 
@@ -604,6 +617,39 @@ extension SettingsEntry {
         group: SettingsCatalog.ModulesPane.monitor,
         label: String(localized: "Battery tile"),
         info: String(localized: "Charge, time left and charging state. The charge respects the charge limit."),
+        module: ReadoutsSettings.moduleID
+    )
+
+    static let modulesReadoutsInputDevice = SettingsEntry(
+        id: "modulesReadoutsInputDevice",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.monitor,
+        label: String(localized: "Input device"),
+        info: String(
+            localized: "Shows the current input in the System readouts tab and lets you switch to another one. Reads only while the hub is open and never uses the microphone."
+        ),
+        module: ReadoutsSettings.moduleID
+    )
+
+    static let modulesReadoutsNetworkType = SettingsEntry(
+        id: "modulesReadoutsNetworkType",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.monitor,
+        label: String(localized: "Network type"),
+        info: String(
+            localized: "Shows whether the Mac is on Wi-Fi, Ethernet or another network. Reads only while the hub is open."
+        ),
+        module: ReadoutsSettings.moduleID
+    )
+
+    static let modulesReadoutsScansWiFi = SettingsEntry(
+        id: "modulesReadoutsScansWiFi",
+        pane: .modules,
+        group: SettingsCatalog.ModulesPane.monitor,
+        label: String(localized: "Wi-Fi scan"),
+        info: String(
+            localized: "Lists the Wi-Fi networks around you with their signal strength when you press Scan in the System readouts tab. macOS asks for Location Services for it. holzBar never reads your location."
+        ),
         module: ReadoutsSettings.moduleID
     )
 

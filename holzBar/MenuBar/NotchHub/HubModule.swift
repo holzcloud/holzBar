@@ -228,21 +228,24 @@ protocol HubModuleRuntime: AnyObject {
     /// the module reads nothing more for it. The default is none.
     var contextSignal: HubContext.Signal? { get }
 
-    /// The height in points the module's body needs when it cannot scroll, such as a player. The
-    /// hub keeps it between the standard height and the largest one that fits the island
-    /// (``DesignTokens/Island``); a body that scrolls leaves it out, gets the standard height and
-    /// scrolls inside it. The hub reads it when the module's tab is selected, and the island follows
-    /// a change of it while the hub is open. The default is none.
-    var preferredContentHeight: Double? { get }
-
     /// Whether the module wants the hub to open, on the module's tab, when a file is dragged to
     /// the notch. The hub reads it when the runtimes or this value change, and watches for file
     /// drags only while some runtime answers `true`. The default is `false`.
     var acceptsFileDrags: Bool { get }
 
     /// The body of the module's tab. The hub calls it only while the hub is open and the tab
-    /// is selected; the view fills the hub's one body area and scrolls if it needs more.
+    /// is selected. The body is as tall as its content: the hub measures it and the island grows
+    /// to that height, down to the bottom of the screen. A body therefore has no vertical scroll
+    /// view of its own and does not fill a fixed height; only a body taller than the screen
+    /// allows scrolls, in the hub's own scroll view.
     func makeBody(host: any HubHost) -> AnyView
+
+    /// What stays visible below the body, however long the body is: the actions and notices a
+    /// user must always be able to reach (Clear all, a reason why the module reads nothing). It
+    /// is pinned under the body's scrolling part, takes the height of its content (at most half
+    /// of what the screen allows) and counts in the island's height. The body is as tall as its
+    /// content without it. The hub calls it while the body is shown. The default is none.
+    func makeFooter(host: any HubHost) -> AnyView?
 
     /// Tells the module that the hub opened or closed, so it can pause cheap work while the
     /// hub is closed. The default does nothing.
@@ -268,11 +271,11 @@ extension HubModuleRuntime {
 
     var contextSignal: HubContext.Signal? { nil }
 
-    var preferredContentHeight: Double? { nil }
-
     var acceptsFileDrags: Bool { false }
 
     func hubVisibilityDidChange(isOpen: Bool) {}
+
+    func makeFooter(host _: any HubHost) -> AnyView? { nil }
 }
 
 /// How a hub module is created and configured. One line in ``HubModules/all`` per module.

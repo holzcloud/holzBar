@@ -103,13 +103,26 @@ final class AdvancedSettings {
             Defaults.set(asksWhereNewAppGoes, forKey: .asksWhereNewAppGoes)
             if #available(macOS 27.0, *) {
                 if asksWhereNewAppGoes {
-                    // The model is created by this event, never by a view reading it.
-                    _ = appState?.newAppQuestions27
+                    // The model is created by this event, never by a view reading it, and not
+                    // while holzBar does not manage the menu bar.
+                    if appState?.settings.general.managesMenuBar ?? true {
+                        _ = appState?.newAppQuestions27
+                    }
                 } else {
                     // Off means no cost: every waiting question goes, and so does the kept list.
                     appState?.existingNewAppQuestions27?.switchDidTurnOff()
                 }
             }
+        }
+    }
+
+    /// A Boolean value that indicates whether an AI assistant on this Mac may reach holzBar.
+    /// Off by default and stored on this Mac only. The local connection exists only while it is
+    /// on (`LocalAccessServer`).
+    var localAccessServer = false {
+        didSet {
+            Defaults.set(localAccessServer, forKey: .localAccessServer)
+            appState?.localAccessSwitchDidChange()
         }
     }
 
@@ -160,6 +173,8 @@ final class AdvancedSettings {
         Defaults.ifPresent(key: .openHiddenItemsInMenuBar, assign: &openHiddenItemsInMenuBar)
         Defaults.ifPresent(key: .keepLiveActivitiesVisible, assign: &keepLiveActivitiesVisible)
         Defaults.ifPresent(key: .asksWhereNewAppGoes, assign: &asksWhereNewAppGoes)
+        // The connection starts when the setup has finished, not while the values load.
+        Defaults.ifPresent(key: .localAccessServer, assign: &localAccessServer)
 
         Defaults.ifPresent(key: .sectionDividerStyle) { rawValue in
             if let style = SectionDividerStyle(rawValue: rawValue) {

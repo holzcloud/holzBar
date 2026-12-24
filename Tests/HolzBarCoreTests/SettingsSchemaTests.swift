@@ -297,6 +297,34 @@ struct SettingsSchemaTests {
         #expect(result.ignored == ["ReadoutsReadsGPU"])
     }
 
+    @Test("The switch for the local access of AI assistants is a local-only Boolean that no file can set")
+    func localAccessServerStaysLocal() {
+        #expect(Defaults.Key.localAccessServer.rawValue == "LocalAccessServer")
+        #expect(Defaults.Key.localAccessServer.settingsKind == .bool)
+        #expect(Defaults.Key.localOnlyKeys.contains(.localAccessServer))
+        #expect(Defaults.Key.importableKinds["LocalAccessServer"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["LocalAccessServer": true, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["LocalAccessServer"])
+    }
+
+    @Test("The System readouts switch for the Wi-Fi scan is a local-only Boolean that no file can set")
+    func readoutsScansWiFiStaysLocal() {
+        #expect(Defaults.Key.readoutsScansWiFi.rawValue == "ReadoutsScansWiFi")
+        #expect(Defaults.Key.readoutsScansWiFi.settingsKind == .bool)
+        #expect(Defaults.Key.localOnlyKeys.contains(.readoutsScansWiFi))
+        #expect(Defaults.Key.importableKinds["ReadoutsScansWiFi"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["ReadoutsScansWiFi": true, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["ReadoutsScansWiFi"])
+    }
+
     @Test("The marker that offers the undo of an import is a local-only Boolean that no file can set")
     func previousAppImportUndoPendingStaysLocal() {
         #expect(Defaults.Key.previousAppImportUndoPending.rawValue == "PreviousAppImportUndoPending")
@@ -481,6 +509,21 @@ struct SettingsSchemaTests {
         )
         #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
         #expect(result.ignored == ["NotchHubCutout"])
+    }
+
+    @Test("The Notch hub's position is a local-only whole number from 0 to 1 that no file can set")
+    func notchHubPlacementStaysLocal() {
+        #expect(Defaults.Key.notchHubPlacement.rawValue == "NotchHubPlacement")
+        #expect(Defaults.Key.notchHubPlacement.settingsKind == .number)
+        #expect(Defaults.Key.notchHubPlacement.numberRule == .wholeNumber(0...1))
+        #expect(Defaults.Key.localOnlyKeys.contains(.notchHubPlacement))
+        #expect(Defaults.Key.importableKinds["NotchHubPlacement"] == nil)
+        let result = Defaults.Key.validatedSettings(
+            ["NotchHubPlacement": 1, "ShowOnHover": true],
+            ownBundleIdentifier: ownBundle
+        )
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+        #expect(result.ignored == ["NotchHubPlacement"])
     }
 
     @Test("What holzBar does when the menu bar is full travels with a settings file, as 0, 1 or 2 only")

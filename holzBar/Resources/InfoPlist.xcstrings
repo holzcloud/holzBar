@@ -273,121 +273,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar čte název sítě Wi-Fi, ke které jste připojeni, aby na něj mohlo pravidlo automatizace reagovat. Nečte vaši polohu."
+            "value" : "holzBar čte název sítě Wi-Fi, ke které jste připojeni, aby na něj mohlo pravidlo automatizace reagovat, a uvádí okolní sítě, když stisknete Vyhledat. Nečte vaši polohu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar liest den Namen des WLAN-Netzwerks, mit dem du verbunden bist, damit eine Automatisierungsregel darauf reagieren kann. Dein Standort wird nicht gelesen."
+            "value" : "holzBar liest den Namen des WLAN-Netzwerks, mit dem du verbunden bist, damit eine Automatisierungsregel darauf reagieren kann, und listet die Netzwerke in der Nähe auf, wenn du auf „Scannen“ drückst. Dein Standort wird nicht gelesen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it. It does not read your location."
+            "value" : "holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it, and lists the networks nearby when you press Scan. It does not read your location."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar lee el nombre de la red Wi-Fi a la que estás conectado para que una regla de automatización pueda reaccionar a él. No lee tu ubicación."
+            "value" : "holzBar lee el nombre de la red Wi-Fi a la que estás conectado para que una regla de automatización pueda reaccionar a él, y muestra las redes cercanas cuando pulsas Escanear. No lee tu ubicación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar lit le nom du réseau Wi-Fi auquel vous êtes connecté afin qu’une règle d’automatisation puisse y réagir. Votre position n’est pas lue."
+            "value" : "holzBar lit le nom du réseau Wi-Fi auquel vous êtes connecté afin qu’une règle d’automatisation puisse y réagir, et liste les réseaux à proximité lorsque vous cliquez sur Scanner. Votre position n’est pas lue."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A holzBar beolvassa annak a Wi-Fi hálózatnak a nevét, amelyhez csatlakozik, hogy egy automatizálási szabály reagálhasson rá. A tartózkodási helyét nem olvassa."
+            "value" : "A holzBar beolvassa annak a Wi-Fi hálózatnak a nevét, amelyhez csatlakozik, hogy egy automatizálási szabály reagálhasson rá, és listázza a közeli hálózatokat, ha megnyomja a Keresés gombot. A tartózkodási helyét nem olvassa."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar membaca nama jaringan Wi-Fi yang terhubung dengan Anda agar aturan otomatisasi dapat bereaksi terhadapnya. holzBar tidak membaca lokasi Anda."
+            "value" : "holzBar membaca nama jaringan Wi-Fi yang terhubung dengan Anda agar aturan otomatisasi dapat bereaksi terhadapnya, dan menampilkan jaringan di sekitar saat Anda menekan Pindai. holzBar tidak membaca lokasi Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar legge il nome della rete Wi-Fi a cui sei connesso, così una regola di automazione può reagire. La tua posizione non viene letta."
+            "value" : "holzBar legge il nome della rete Wi-Fi a cui sei connesso, così una regola di automazione può reagire, ed elenca le reti vicine quando premi Scansiona. La tua posizione non viene letta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar は、接続している Wi-Fi ネットワークの名前を読み取り、オートメーションルールがそれに反応できるようにします。位置情報は読み取りません。"
+            "value" : "holzBar は、接続している Wi-Fi ネットワークの名前を読み取り、オートメーションルールがそれに反応できるようにするほか、「スキャン」を押したときに近くのネットワークを一覧表示します。位置情報は読み取りません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar는 자동화 규칙이 반응할 수 있도록 연결된 Wi-Fi 네트워크의 이름을 읽습니다. 사용자의 위치는 읽지 않습니다."
+            "value" : "holzBar는 자동화 규칙이 반응할 수 있도록 연결된 Wi-Fi 네트워크의 이름을 읽고, 검색을 누르면 주변 네트워크를 나열합니다. 사용자의 위치는 읽지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar leest de naam van het wifi-netwerk waarmee je bent verbonden, zodat een automatiseringsregel erop kan reageren. Het leest je locatie niet."
+            "value" : "holzBar leest de naam van het wifi-netwerk waarmee je bent verbonden, zodat een automatiseringsregel erop kan reageren, en toont de netwerken in de buurt wanneer je op Scan drukt. Het leest je locatie niet."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar odczytuje nazwę sieci Wi-Fi, z którą jesteś połączony, aby reguła automatyzacji mogła na nią zareagować. Nie odczytuje Twojej lokalizacji."
+            "value" : "holzBar odczytuje nazwę sieci Wi-Fi, z którą jesteś połączony, aby reguła automatyzacji mogła na nią zareagować, i wyświetla pobliskie sieci po naciśnięciu Skanuj. Nie odczytuje Twojej lokalizacji."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O holzBar lê o nome da rede Wi-Fi à qual você está conectado para que uma regra de automação possa reagir a ele. Ele não lê a sua localização."
+            "value" : "O holzBar lê o nome da rede Wi-Fi à qual você está conectado para que uma regra de automação possa reagir a ele e lista as redes próximas quando você clica em Buscar. Ele não lê a sua localização."
           }
         },
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar legia il num da la rait WLAN cun la quala ti es collià, per che ina regla d’automatisaziun possia reagir. Tia posiziun na vegn betg legida."
+            "value" : "holzBar legia il num da la rait WLAN cun la quala ti es collià, per che ina regla d’automatisaziun possia reagir, ed elenchescha las raits en vischinanza, cur che ti smatgas Scanar. Tia posiziun na vegn betg legida."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar считывает название сети Wi-Fi, к которой вы подключены, чтобы правило автоматизации могло на неё реагировать. Местоположение не считывается."
+            "value" : "holzBar считывает название сети Wi-Fi, к которой вы подключены, чтобы правило автоматизации могло на неё реагировать, и показывает ближайшие сети, когда вы нажимаете «Сканировать». Местоположение не считывается."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar läser namnet på Wi-Fi-nätverket du är ansluten till så att en automationsregel kan reagera på det. Den läser inte din plats."
+            "value" : "holzBar läser namnet på Wi-Fi-nätverket du är ansluten till så att en automationsregel kan reagera på det, och listar nätverk i närheten när du trycker på Sök. Den läser inte din plats."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar, bir otomasyon kuralının tepki verebilmesi için bağlı olduğunuz Wi-Fi ağının adını okur. Konumunuzu okumaz."
+            "value" : "holzBar, bir otomasyon kuralının tepki verebilmesi için bağlı olduğunuz Wi-Fi ağının adını okur ve Tara’ya bastığınızda yakındaki ağları listeler. Konumunuzu okumaz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar зчитує назву мережі Wi-Fi, до якої ви підключені, щоб правило автоматизації могло на неї реагувати. Локація не зчитується."
+            "value" : "holzBar зчитує назву мережі Wi-Fi, до якої ви підключені, щоб правило автоматизації могло на неї реагувати, і показує найближчі мережі, коли ви натискаєте «Сканувати». Локація не зчитується."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar 会读取你所连接的 Wi-Fi 网络的名称，以便自动化规则可以据此做出反应。它不会读取你的位置。"
+            "value" : "holzBar 会读取你所连接的 Wi-Fi 网络的名称，以便自动化规则可以据此做出反应，并在你点按“扫描”时列出附近的网络。它不会读取你的位置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar 會讀取你所連接之 Wi-Fi 網路的名稱，讓自動化規則可以對它做出反應。它不會讀取你的位置。"
+            "value" : "holzBar 會讀取你所連接之 Wi-Fi 網路的名稱，讓自動化規則可以對它做出反應，並在你按下「掃描」時列出附近的網路。它不會讀取你的位置。"
           }
         }
       }
@@ -399,121 +399,121 @@
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar čte název sítě Wi-Fi, ke které jste připojeni, aby na něj mohlo pravidlo automatizace reagovat. Nečte vaši polohu."
+            "value" : "holzBar čte název sítě Wi-Fi, ke které jste připojeni, aby na něj mohlo pravidlo automatizace reagovat, a uvádí okolní sítě, když stisknete Vyhledat. Nečte vaši polohu."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar liest den Namen des WLAN-Netzwerks, mit dem du verbunden bist, damit eine Automatisierungsregel darauf reagieren kann. Dein Standort wird nicht gelesen."
+            "value" : "holzBar liest den Namen des WLAN-Netzwerks, mit dem du verbunden bist, damit eine Automatisierungsregel darauf reagieren kann, und listet die Netzwerke in der Nähe auf, wenn du auf „Scannen“ drückst. Dein Standort wird nicht gelesen."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it. It does not read your location."
+            "value" : "holzBar reads the name of the Wi-Fi network you are connected to, so an automation rule can react to it, and lists the networks nearby when you press Scan. It does not read your location."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar lee el nombre de la red Wi-Fi a la que estás conectado para que una regla de automatización pueda reaccionar a él. No lee tu ubicación."
+            "value" : "holzBar lee el nombre de la red Wi-Fi a la que estás conectado para que una regla de automatización pueda reaccionar a él, y muestra las redes cercanas cuando pulsas Escanear. No lee tu ubicación."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar lit le nom du réseau Wi-Fi auquel vous êtes connecté afin qu’une règle d’automatisation puisse y réagir. Votre position n’est pas lue."
+            "value" : "holzBar lit le nom du réseau Wi-Fi auquel vous êtes connecté afin qu’une règle d’automatisation puisse y réagir, et liste les réseaux à proximité lorsque vous cliquez sur Scanner. Votre position n’est pas lue."
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A holzBar beolvassa annak a Wi-Fi hálózatnak a nevét, amelyhez csatlakozik, hogy egy automatizálási szabály reagálhasson rá. A tartózkodási helyét nem olvassa."
+            "value" : "A holzBar beolvassa annak a Wi-Fi hálózatnak a nevét, amelyhez csatlakozik, hogy egy automatizálási szabály reagálhasson rá, és listázza a közeli hálózatokat, ha megnyomja a Keresés gombot. A tartózkodási helyét nem olvassa."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar membaca nama jaringan Wi-Fi yang terhubung dengan Anda agar aturan otomatisasi dapat bereaksi terhadapnya. holzBar tidak membaca lokasi Anda."
+            "value" : "holzBar membaca nama jaringan Wi-Fi yang terhubung dengan Anda agar aturan otomatisasi dapat bereaksi terhadapnya, dan menampilkan jaringan di sekitar saat Anda menekan Pindai. holzBar tidak membaca lokasi Anda."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar legge il nome della rete Wi-Fi a cui sei connesso, così una regola di automazione può reagire. La tua posizione non viene letta."
+            "value" : "holzBar legge il nome della rete Wi-Fi a cui sei connesso, così una regola di automazione può reagire, ed elenca le reti vicine quando premi Scansiona. La tua posizione non viene letta."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar は、接続している Wi-Fi ネットワークの名前を読み取り、オートメーションルールがそれに反応できるようにします。位置情報は読み取りません。"
+            "value" : "holzBar は、接続している Wi-Fi ネットワークの名前を読み取り、オートメーションルールがそれに反応できるようにするほか、「スキャン」を押したときに近くのネットワークを一覧表示します。位置情報は読み取りません。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar는 자동화 규칙이 반응할 수 있도록 연결된 Wi-Fi 네트워크의 이름을 읽습니다. 사용자의 위치는 읽지 않습니다."
+            "value" : "holzBar는 자동화 규칙이 반응할 수 있도록 연결된 Wi-Fi 네트워크의 이름을 읽고, 검색을 누르면 주변 네트워크를 나열합니다. 사용자의 위치는 읽지 않습니다."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar leest de naam van het wifi-netwerk waarmee je bent verbonden, zodat een automatiseringsregel erop kan reageren. Het leest je locatie niet."
+            "value" : "holzBar leest de naam van het wifi-netwerk waarmee je bent verbonden, zodat een automatiseringsregel erop kan reageren, en toont de netwerken in de buurt wanneer je op Scan drukt. Het leest je locatie niet."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar odczytuje nazwę sieci Wi-Fi, z którą jesteś połączony, aby reguła automatyzacji mogła na nią zareagować. Nie odczytuje Twojej lokalizacji."
+            "value" : "holzBar odczytuje nazwę sieci Wi-Fi, z którą jesteś połączony, aby reguła automatyzacji mogła na nią zareagować, i wyświetla pobliskie sieci po naciśnięciu Skanuj. Nie odczytuje Twojej lokalizacji."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O holzBar lê o nome da rede Wi-Fi à qual você está conectado para que uma regra de automação possa reagir a ele. Ele não lê a sua localização."
+            "value" : "O holzBar lê o nome da rede Wi-Fi à qual você está conectado para que uma regra de automação possa reagir a ele e lista as redes próximas quando você clica em Buscar. Ele não lê a sua localização."
           }
         },
         "rm" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar legia il num da la rait WLAN cun la quala ti es collià, per che ina regla d’automatisaziun possia reagir. Tia posiziun na vegn betg legida."
+            "value" : "holzBar legia il num da la rait WLAN cun la quala ti es collià, per che ina regla d’automatisaziun possia reagir, ed elenchescha las raits en vischinanza, cur che ti smatgas Scanar. Tia posiziun na vegn betg legida."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar считывает название сети Wi-Fi, к которой вы подключены, чтобы правило автоматизации могло на неё реагировать. Местоположение не считывается."
+            "value" : "holzBar считывает название сети Wi-Fi, к которой вы подключены, чтобы правило автоматизации могло на неё реагировать, и показывает ближайшие сети, когда вы нажимаете «Сканировать». Местоположение не считывается."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar läser namnet på Wi-Fi-nätverket du är ansluten till så att en automationsregel kan reagera på det. Den läser inte din plats."
+            "value" : "holzBar läser namnet på Wi-Fi-nätverket du är ansluten till så att en automationsregel kan reagera på det, och listar nätverk i närheten när du trycker på Sök. Den läser inte din plats."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar, bir otomasyon kuralının tepki verebilmesi için bağlı olduğunuz Wi-Fi ağının adını okur. Konumunuzu okumaz."
+            "value" : "holzBar, bir otomasyon kuralının tepki verebilmesi için bağlı olduğunuz Wi-Fi ağının adını okur ve Tara’ya bastığınızda yakındaki ağları listeler. Konumunuzu okumaz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar зчитує назву мережі Wi-Fi, до якої ви підключені, щоб правило автоматизації могло на неї реагувати. Локація не зчитується."
+            "value" : "holzBar зчитує назву мережі Wi-Fi, до якої ви підключені, щоб правило автоматизації могло на неї реагувати, і показує найближчі мережі, коли ви натискаєте «Сканувати». Локація не зчитується."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar 会读取你所连接的 Wi-Fi 网络的名称，以便自动化规则可以据此做出反应。它不会读取你的位置。"
+            "value" : "holzBar 会读取你所连接的 Wi-Fi 网络的名称，以便自动化规则可以据此做出反应，并在你点按“扫描”时列出附近的网络。它不会读取你的位置。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "holzBar 會讀取你所連接之 Wi-Fi 網路的名稱，讓自動化規則可以對它做出反應。它不會讀取你的位置。"
+            "value" : "holzBar 會讀取你所連接之 Wi-Fi 網路的名稱，讓自動化規則可以對它做出反應，並在你按下「掃描」時列出附近的網路。它不會讀取你的位置。"
           }
         }
       }

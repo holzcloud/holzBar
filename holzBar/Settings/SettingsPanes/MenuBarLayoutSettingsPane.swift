@@ -46,6 +46,7 @@ struct MenuBarLayoutSettingsPane: View {
                 noticesGroup
                 if #available(macOS 27.0, *) {
                     MakingRoomGroup(advanced: appState.settings.advanced)
+                    orderGroup
                     NotShownGroup(list: appState.notShownList27)
                 }
                 UsageSuggestionsSection(usage: appState.usage)
@@ -156,6 +157,21 @@ struct MenuBarLayoutSettingsPane: View {
                     StuckOverflowWarning(concealer: appState.concealer27)
                 }
             }
+        }
+    }
+
+    /// The switch that puts items back in the saved order (macOS 27), which does nothing while the
+    /// menu bar is not managed.
+    @available(macOS 27.0, *)
+    private var orderGroup: some View {
+        SettingsGroup(SettingsCatalog.LayoutPane.order) {
+            SettingsToggleRow(
+                .layoutRestoresItemOrder,
+                isOn: Bindable(appState.settings.general).restoresItemOrder,
+                small: Text("macOS 27 only"),
+                badge: .preview
+            )
+            .settingsDependent(on: appState.settings.general.managesMenuBar)
         }
     }
 

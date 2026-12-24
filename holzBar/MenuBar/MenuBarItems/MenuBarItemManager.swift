@@ -91,6 +91,16 @@ final class MenuBarItemManager {
     /// items (see `SectionRestore.swift`).
     @ObservationIgnored var needsSectionSave = false
 
+    /// When the user last arranged items where items cannot be moved, so the order is saved after
+    /// a read that comes at least `ItemOrder.requestedSaveDelay` later (see `saveSectionsSoon()`
+    /// in `SectionRestore.swift`). `nil` while nothing is requested.
+    @ObservationIgnored var orderSaveRequestedAt: ContinuousClock.Instant?
+
+    /// Whether the order of the items is saved after a later read.
+    var needsOrderSave: Bool {
+        orderSaveRequestedAt != nil
+    }
+
     /// Whether the sections are being reconciled.
     @ObservationIgnored var isReconcilingSections = false
 
@@ -817,6 +827,32 @@ extension MenuBarItemManager {
                 cacheFromSavedLayout(items: items, displayID: displayID)
             }
             if isCachedFromLayout {
+                // Where holzBar cannot move items the cache is built from the saved layout and the
+                // read ends here, so the order the user arranged is saved here, from a settled bar
+                // only. A request that is held back stays pending for the next read.
+                if !Task.isCancelled,
+                   allowsAutomaticLayoutWork,
+                   ItemOrder.shouldSaveRequestedOrder(
+                       sinceRequest: orderSaveRequestedAt.map { ContinuousClock.now - $0 },
+                       isSettled: appState?.systemActivityMonitor.isSettled ?? true,
+                       isDragging: appState?.isDraggingMenuBarItem ?? false
+                   ) {
+                    orderSaveRequestedAt = nil
+                    saveOrderOnly()
+                }
+                // The restore of the saved order looks at the bar after the order is saved, so
+                // an arrangement of the user is the saved order before it is compared.
+                if #available(macOS 27.0, *), !Task.isCancelled {
+                    appState?.existingOrderRestore27?.barWasRead(items: items)
+                }
+                return
+            }
+
+            // Not managed: no divider is in the bar, so the items are cached as they are and
+            // nothing is moved, learned or saved from the read.
+            guard allowsAutomaticLayoutWork else {
+                cacheUnmanagedItems(items: items, displayID: displayID)
+                await cacheActor.clearCachedItemWindowIDs()
                 return
             }
 
@@ -917,6 +953,27 @@ extension MenuBarItemManager {
             }
         }
         return itemReadCount != readsBefore
+    }
+
+    /// Whether holzBar may move an item by itself or write a section, order or layout now: not
+    /// while the menu bar is not managed (`ManagerSwitch`).
+    var allowsAutomaticLayoutWork: Bool {
+        ManagerSwitch.allowsAutomaticLayoutWork(isOn: appState?.settings.general.managesMenuBar ?? true)
+    }
+
+    /// Caches the items of a bar that holzBar does not manage: there are no dividers, so every
+    /// item the user could arrange is where it sits, in the visible section.
+    private func cacheUnmanagedItems(items: [MenuBarItem], displayID: CGDirectDisplayID?) {
+        var cache = ItemCache(displayID: displayID)
+        for item in items
+        where item.canBeHidden && !item.isSystemClone && (!item.isControlItem || item.tag == .visibleControlItem) {
+            cache[.visible].append(item)
+        }
+        guard itemCache != cache else {
+            return
+        }
+        itemCache = cache
+        logger.debug("Updated menu bar item cache without dividers")
     }
 
     /// Builds the cache from the saved layout where the backend does that (macOS 27), and
@@ -1118,6 +1175,9 @@ extension MenuBarItemManager {
         case .user:
             moveBackoff.recordUserMove()
             loggedPauseEnd = nil
+            if #available(macOS 27.0, *) {
+                appState.existingOrderRestore27?.noteUserArrangement()
+            }
         case .automatic:
             try checkAutomaticMove(of: item, appState: appState)
         }
@@ -1201,6 +1261,11 @@ extension MenuBarItemManager {
     /// Throws when an automatic move of the given item may not run now, and counts it
     /// otherwise.
     private func checkAutomaticMove(of item: MenuBarItem, appState: AppState) throws {
+        // Nothing moves by itself while the menu bar is not managed; the user's own moves do not
+        // pass this check.
+        guard allowsAutomaticLayoutWork else {
+            throw EventError.automaticMovesPaused
+        }
         guard !appState.systemActivityMonitor.isPaused else {
             throw EventError.automaticMovesPaused
         }

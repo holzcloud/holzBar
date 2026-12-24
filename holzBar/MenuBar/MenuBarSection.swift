@@ -183,6 +183,12 @@ final class MenuBarSection {
         origin: RevealOwnership.Origin = .other,
         onShown: ((RevealOwnership.Token) -> Void)? = nil
     ) {
+        // With the manager switched off nothing is shown or hidden: the icon click, the hotkeys,
+        // the URL commands and the Shortcuts all end here.
+        guard appState?.settings.general.managesMenuBar ?? true else {
+            Self.logger.debug("Section command ignored: the menu bar is not managed")
+            return
+        }
         guard let menuBarManager else {
             return
         }
@@ -313,6 +319,12 @@ final class MenuBarSection {
     ///   icon, a section hotkey). Everything else, such as rehiding, is refused while
     ///   the display under the pointer is set to always show everything.
     func hide(isUserRequest: Bool = false) {
+        // With the manager switched off nothing is shown or hidden: the icon click, the hotkeys,
+        // the URL commands and the Shortcuts all end here.
+        guard appState?.settings.general.managesMenuBar ?? true else {
+            Self.logger.debug("Section command ignored: the menu bar is not managed")
+            return
+        }
         guard let menuBarManager, !isHidden else {
             return
         }
@@ -359,6 +371,12 @@ final class MenuBarSection {
     ///   - isUserRequest: Whether the user asked for it directly (see ``hide(isUserRequest:)``).
     ///   - origin: What shows the section (see ``show(bypassingLock:origin:onShown:)``).
     func toggle(isUserRequest: Bool = false, origin: RevealOwnership.Origin = .other) {
+        // With the manager switched off nothing is shown or hidden: the icon click, the hotkeys,
+        // the URL commands and the Shortcuts all end here.
+        guard appState?.settings.general.managesMenuBar ?? true else {
+            Self.logger.debug("Section command ignored: the menu bar is not managed")
+            return
+        }
         if isHidden { show(origin: origin) } else { hide(isUserRequest: isUserRequest) }
     }
 
@@ -549,7 +567,7 @@ final class MenuBarSection {
     }
 
     /// Stops running checks to determine when to rehide the section.
-    private func stopRehideChecks() {
+    func stopRehideChecks() {
         rehideTimer?.invalidate()
         rehideMonitor?.stop()
         rehideTimer = nil

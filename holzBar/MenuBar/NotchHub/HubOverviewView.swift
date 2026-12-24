@@ -12,8 +12,7 @@ import SwiftUI
 /// no module does, an empty state with a button to Settings.
 ///
 /// While a new menu bar app waits for an answer and the Shelf is not used, its question is the
-/// first row; the card is at most 96 pt high, so the Overview scrolls inside its own area
-/// and the hub never grows.
+/// first row. The Overview is as tall as its rows and the question card; the hub grows to them.
 struct HubOverviewView: View {
     let model: NotchHubModel
     let host: any HubHost
@@ -27,21 +26,18 @@ struct HubOverviewView: View {
         if tiles.isEmpty, !hasQuestion {
             emptyState
         } else {
-            ScrollView {
-                VStack(spacing: HolzBarTheme.Hub.tileGap) {
-                    if hasQuestion, let source {
-                        HubNewAppCardView(source: source)
-                            .transition(.opacity)
-                    }
-                    if tiles.isEmpty {
-                        emptyState
-                    } else {
-                        HubTileGrid(tiles: tiles)
-                    }
+            VStack(spacing: HolzBarTheme.Hub.tileGap) {
+                if hasQuestion, let source {
+                    HubNewAppCardView(source: source)
+                        .transition(.opacity)
                 }
-                .animation(HolzBarTheme.Motion.resolved(HolzBarTheme.Motion.smooth, reduceMotion: reduceMotion), value: hasQuestion)
+                if tiles.isEmpty {
+                    emptyState
+                } else {
+                    HubTileGrid(tiles: tiles)
+                }
             }
-            .scrollIndicators(.hidden)
+            .animation(HolzBarTheme.Motion.resolved(HolzBarTheme.Motion.smooth, reduceMotion: reduceMotion), value: hasQuestion)
         }
     }
 
@@ -62,15 +58,9 @@ struct HubOverviewView: View {
 struct HubTileGrid: View {
     let tiles: [(id: String, tile: HubTile)]
 
-    private var columns: [GridItem] {
-        Array(
-            repeating: GridItem(.flexible(), spacing: HolzBarTheme.Hub.tileGap, alignment: .top),
-            count: HolzBarTheme.Hub.columns
-        )
-    }
-
     var body: some View {
-        LazyVGrid(columns: columns, spacing: HolzBarTheme.Hub.tileGap) {
+        // Every tile is laid out at once, so the page's measured height is the real one.
+        HubTileFlowLayout(columns: .fixed(HolzBarTheme.Hub.columns), spacing: HolzBarTheme.Hub.tileGap) {
             ForEach(tiles, id: \.id) { entry in
                 HubWidget(tile: entry.tile)
             }

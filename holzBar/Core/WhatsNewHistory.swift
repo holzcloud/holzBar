@@ -27,6 +27,45 @@ import Foundation
 nonisolated enum WhatsNewHistory {
     /// The releases, newest first.
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "2.1.0",
+            new: [
+                WhatsNewItem(
+                    symbol: "rectangle.topthird.inset.filled",
+                    title: "Hub only",
+                    detail: "Turn the menu bar management off to use holzBar as the hub alone; your layout is kept."
+                ),
+                WhatsNewItem(
+                    symbol: "arrow.up.arrow.down",
+                    title: "Saved order",
+                    detail: "On macOS 27, holzBar can put items back in their saved order."
+                ),
+                WhatsNewItem(
+                    symbol: "macbook",
+                    title: "Hub below the notch",
+                    detail: "The hub can hang below the notch, or sit centred under the menu bar on a Mac without one."
+                ),
+                WhatsNewItem(
+                    symbol: "wifi",
+                    title: "Input and network",
+                    detail: "System readouts show the sound input and the kind of network; an optional scan lists Wi-Fi networks nearby."
+                ),
+                WhatsNewItem(
+                    symbol: "terminal",
+                    title: "Scripts and assistants",
+                    detail: "Shortcuts and AppleScript read holzBar's status; an optional local connection lets an AI assistant read it and show or hide sections."
+                ),
+            ],
+            improved: [
+                WhatsNewItem(
+                    symbol: "tray.and.arrow.down",
+                    title: "Drop on the Shelf",
+                    detail: "Drop an item on the open holzBar Shelf to put it in the section it shows; items macOS keeps in place are marked as held."
+                ),
+            ],
+            fixed: [
+                WhatsNewFix(text: "A settings file with more layout profiles than holzBar takes is refused with a message."),
+            ]
+        ),
         WhatsNewRelease(version: "2.0.1",
             new: [],
             improved: [

@@ -45,68 +45,29 @@ struct FileDropBodyView: View {
             )
             .frame(maxHeight: .infinity)
         } else {
-            VStack(spacing: HolzBarTheme.Spacing.xxs) {
-                grid
-                footer
-            }
+            grid
         }
     }
 
+    /// The tiles, every one laid out at once (``HubTileFlowLayout``), so the page's measured
+    /// height covers all the files.
     private var grid: some View {
-        ScrollView {
-            LazyVGrid(
-                columns: [
-                    GridItem(
-                        .adaptive(minimum: CGFloat(DesignTokens.Hub.fileTileWidth), maximum: CGFloat(DesignTokens.Hub.fileTileWidth)),
-                        spacing: HolzBarTheme.Hub.tileGap
-                    ),
-                ],
-                alignment: .leading,
-                spacing: HolzBarTheme.Hub.tileGap
-            ) {
-                ForEach(runtime.stash.files) { file in
-                    FileDropTile(
-                        file: file,
-                        onRemove: { runtime.remove(file.id) },
-                        onShowInFinder: { runtime.showInFinder(file.id) },
-                        onDragFinished: { completed in
-                            runtime.dragFinished(id: file.id, completed: completed)
-                        }
-                    )
-                }
-            }
-            .padding(.vertical, HolzBarTheme.Spacing.xxs)
-        }
-    }
-
-    /// The notice of a full stash and the button that empties it. Neither needs a timer: the
-    /// notice shows for as long as the stash is full.
-    @ViewBuilder
-    private var footer: some View {
-        let count = runtime.stash.files.count
-        let isFull = count >= FileStash.maximumFiles
-        if isFull || count >= 2 {
-            HStack(spacing: HolzBarTheme.Spacing.sm) {
-                if isFull {
-                    Text("The stash is full")
-                        .font(HolzBarTheme.Typography.caption)
-                        .foregroundStyle(HolzBarTheme.Hub.pillText)
-                }
-                Spacer(minLength: 0)
-                if count >= 2 {
-                    Button {
-                        runtime.removeAll()
-                    } label: {
-                        Text("Remove all")
-                            .font(HolzBarTheme.Typography.caption)
-                            .foregroundStyle(HolzBarTheme.Hub.pillText)
-                            .frame(minHeight: HolzBarTheme.minimumTargetSize)
-                            .contentShape(Rectangle())
+        HubTileFlowLayout(
+            columns: .adaptive(itemWidth: DesignTokens.Hub.fileTileWidth),
+            spacing: HolzBarTheme.Hub.tileGap
+        ) {
+            ForEach(runtime.stash.files) { file in
+                FileDropTile(
+                    file: file,
+                    onRemove: { runtime.remove(file.id) },
+                    onShowInFinder: { runtime.showInFinder(file.id) },
+                    onDragFinished: { completed in
+                        runtime.dragFinished(id: file.id, completed: completed)
                     }
-                    .buttonStyle(.plain)
-                }
+                )
             }
         }
+        .padding(.vertical, HolzBarTheme.Spacing.xxs)
     }
 
     /// The outline and the words that show while a drag is over the body.
@@ -130,6 +91,41 @@ struct FileDropBodyView: View {
         .animation(HolzBarTheme.Motion.resolved(HolzBarTheme.Motion.snappy, reduceMotion: reduceMotion), value: isTargeted)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+/// The File drop tab's pinned footer: the notice of a full stash and the button that empties it.
+/// It stays below the tiles, in reach however many files there are. Neither needs a timer: the
+/// notice shows for as long as the stash is full.
+struct FileDropFooterView: View {
+    let runtime: FileDropRuntime
+
+    var body: some View {
+        let count = runtime.stash.files.count
+        let isFull = count >= FileStash.maximumFiles
+        if isFull || count >= 2 {
+            HStack(spacing: HolzBarTheme.Spacing.sm) {
+                if isFull {
+                    Text("The stash is full")
+                        .font(HolzBarTheme.Typography.caption)
+                        .foregroundStyle(HolzBarTheme.Hub.pillText)
+                }
+                Spacer(minLength: 0)
+                if count >= 2 {
+                    Button {
+                        runtime.removeAll()
+                    } label: {
+                        Text("Remove all")
+                            .font(HolzBarTheme.Typography.caption)
+                            .foregroundStyle(HolzBarTheme.Hub.pillText)
+                            .frame(minHeight: HolzBarTheme.minimumTargetSize)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.top, HolzBarTheme.Spacing.xxs)
+        }
     }
 }
 

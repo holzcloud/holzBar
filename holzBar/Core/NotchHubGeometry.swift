@@ -17,7 +17,9 @@ import Foundation
 /// - the open island (``island(display:contentHeight:width:buttonSize:)``): one black shape up to
 ///   640 points wide with concave top corners and rounded bottom corners, never narrower than the
 ///   notch, a context line below the notch, one module's content and a row of module buttons,
-///   and the height of that content (``contentHeight(overviewTileCount:preferred:)``);
+///   and the height of that content (``contentHeight(measured:overviewTileCount:limit:)``): a page
+///   is as tall as its content, down to the bottom of the screen's usable area
+///   (``contentLimit(display:buttonSize:)``);
 /// - the seed (``seed(display:)``), the shape every opening starts from;
 /// - the panel's frame while the island moves (``transitionFrame(from:to:displayWidth:)``);
 /// - the live state (``live(display:room:)``): while the hub is closed and something is live, the
@@ -32,16 +34,35 @@ nonisolated enum NotchHubGeometry {
 
     /// The space kept to the notch's left and right edges.
     static let clearance: Double = 8
-    /// The space kept to the display's left and right edges.
+    /// The space kept to the display's left and right edges, and between the open island and the
+    /// top of a Dock at the bottom of the screen.
     static let screenMargin: Double = 12
+    /// The space kept between the open island and the bottom edge of the display where no Dock
+    /// takes room there (hidden, on a side, or none). A Dock that hides slides in over the bottom
+    /// edge when the pointer reaches it; the margin leaves the pointer room to go there without
+    /// crossing the island. How tall that Dock would be is not known, so the island may still be
+    /// covered while the Dock is shown.
+    static let bottomEdgeMargin: Double = 24
     /// The width of the hover zone on a display without a notch.
     static let hoverZoneWidth: Double = 200
     /// The height of the hover zone on a display without a notch: the top edge of the screen.
     static let hoverZoneHeight: Double = 3
     /// The height of the top row where the display reports no usable menu bar height.
     static let fallbackMenuBarHeight: Double = 24
+    /// The width of the span the hub hangs below on a display without a notch in the mode below
+    /// the notch: the width of a typical notch, so that the hub's width rules, which take the
+    /// notch's width into account, give the same shape on every Mac.
+    static let belowMenuBarSpanWidth: Double = 186
 
     // MARK: Values
+
+    /// Where the hub opens on a display. The raw values are stored, so a new case goes at the end.
+    nonisolated enum Placement: Int, CaseIterable, Sendable {
+        /// The Notch hub: it grows from the notch, or from the top edge on a display without one.
+        case atNotch = 0
+        /// The hub hangs below the notch, or centred below the menu bar on a display without one.
+        case belowNotch = 1
+    }
 
     /// A rectangle in the display's coordinates, origin at the top-left.
     nonisolated struct Rect: Equatable, Sendable {
@@ -84,6 +105,15 @@ nonisolated enum NotchHubGeometry {
         /// Apple's Dynamic Island on this display, drawn above everything holzBar can draw. When it
         /// is set and valid, ``notch`` is not used: the hub lies below the island.
         var island: Notch?
+        /// Whether the hover zone of a detached layout is the strip at the top edge instead of the
+        /// obstacle's rectangle. Set only for the obstacle holzBar places itself where the display
+        /// has no notch, whose rectangle lies over the menu bar's items.
+        var hoverIsStrip = false
+        /// How much of the display's bottom edge a Dock takes, in points (the usable area's
+        /// distance from the bottom). The open island ends ``screenMargin`` above it; with none,
+        /// ``bottomEdgeMargin`` above the edge. A value that is not a finite non-negative number
+        /// counts as 0.
+        var bottomInset: Double = 0
     }
 
     /// The rectangles of the open island, relative to the display.
@@ -373,12 +403,13 @@ nonisolated enum NotchHubGeometry {
             height: moduleRow.maxY + DesignTokens.Island.rowBottom - offset
         )
         let notchRect = notch.map { Rect(x: $0.minX, y: 0, width: $0.maxX - $0.minX, height: $0.height) }
-        let hoverZone = detached?.rect ?? notchRect ?? Rect(
+        let strip = Rect(
             x: centre - hoverZoneWidth / 2,
             y: 0,
             width: hoverZoneWidth,
             height: hoverZoneHeight
         )
+        let hoverZone = detached.map { display.hoverIsStrip ? strip : $0.rect } ?? notchRect ?? strip
         return IslandLayout(
             shape: shape,
             notch: notchRect,
@@ -391,22 +422,100 @@ nonisolated enum NotchHubGeometry {
         )
     }
 
-    /// The height of the island's content area: a module (`overviewTileCount` is `nil`) takes the
-    /// standard height, or the `preferred` one of a content that cannot scroll, kept between the
-    /// standard and the largest height; a preference that is not a number counts as none. The
-    /// Overview is as high as its rows of cards (``DesignTokens/Hub/columns`` to a row), within the
-    /// same range, and without cards (the empty state) as high as the range allows.
-    static func contentHeight(overviewTileCount: Int?, preferred: Double? = nil) -> Double {
-        let smallest = DesignTokens.Island.contentHeight
-        let largest = DesignTokens.Island.maximumContentHeight
-        guard let overviewTileCount else {
-            guard let preferred, !preferred.isNaN else {
-                return smallest
-            }
-            return min(max(preferred, smallest), largest)
+    /// The largest content height whose open island still ends above the usable bottom of the
+    /// display: ``screenMargin`` above the top of a visible Dock at the bottom, or
+    /// ``bottomEdgeMargin`` above the bottom edge where no Dock takes room there. It is never
+    /// below ``DesignTokens/Island/contentHeight``: on a display so short that the margin cannot
+    /// be kept, the standard height wins over the margin. The chrome around the content comes from
+    /// ``island(display:contentHeight:width:buttonSize:)`` itself, so the notch, the menu bar and
+    /// Apple's Dynamic Island keep their rules in one place. A display without a usable size
+    /// gives the standard height.
+    static func contentLimit(
+        display: Display,
+        buttonSize: Double = DesignTokens.Island.buttonSizes[0]
+    ) -> Double {
+        let standard = DesignTokens.Island.contentHeight
+        guard let bare = island(
+            display: display,
+            contentHeight: 0,
+            width: DesignTokens.Island.baseWidth,
+            buttonSize: buttonSize
+        ) else {
+            return standard
         }
-        guard overviewTileCount > 0 else {
-            return largest
+        let inset = display.bottomInset.isFinite ? max(display.bottomInset, 0) : 0
+        let usableBottom = display.height - inset - (inset > 0 ? screenMargin : bottomEdgeMargin)
+        return max(usableBottom - bare.shape.maxY, standard)
+    }
+
+    /// The most height the pinned footer of a page may take: half of the content limit, so that a
+    /// long footer never pushes the page out of its own island. A limit that is not a number
+    /// gives 0.
+    static func pinnedFooterLimit(contentLimit: Double) -> Double {
+        contentLimit.isFinite ? max(contentLimit, 0) / 2 : 0
+    }
+
+    /// The least height of a page's scrolling part: the standard height less what the pinned
+    /// footer takes, so that page and footer together are never shorter than the standard height.
+    /// A footer height that is not a number counts as none.
+    static func pageContentFloor(footerHeight: Double) -> Double {
+        let footer = footerHeight.isFinite ? max(footerHeight, 0) : 0
+        return max(DesignTokens.Island.contentHeight - footer, 0)
+    }
+
+    /// Whether a page of the given height (scrolling part and footer) is taller than the content
+    /// limit, so that it has to scroll. A height or a limit that is not a number never scrolls.
+    static func pageOverflows(_ height: Double, limit: Double) -> Bool {
+        guard height.isFinite, limit.isFinite else {
+            return false
+        }
+        return height > limit
+    }
+
+    /// The height to record for a tab's page, or `nil` when the record stays as it is: the
+    /// measurement is not a usable height (``measuredHeight(_:)``) or rounds to the height held.
+    static func recordedPageHeight(current: Double?, measured: Double) -> Double? {
+        guard let rounded = measuredHeight(measured), rounded != current else {
+            return nil
+        }
+        return rounded
+    }
+
+    /// How many columns of `itemWidth` fit in `width` with `spacing` between them: at least one,
+    /// also where the width is too small or makes no sense.
+    static func adaptiveColumnCount(width: Double, itemWidth: Double, spacing: Double) -> Int {
+        guard width.isFinite, itemWidth.isFinite, itemWidth > 0 else {
+            return 1
+        }
+        let gap = spacing.isFinite ? max(spacing, 0) : 0
+        let count = ((width + gap) / (itemWidth + gap)).rounded(.down)
+        return count.isFinite ? max(Int(min(count, 10_000)), 1) : 1
+    }
+
+    /// A measured page height rounded up to whole points, so that the content area is never a
+    /// fraction shorter than the page; `nil` when it is not finite or negative.
+    static func measuredHeight(_ raw: Double) -> Double? {
+        guard raw.isFinite, raw >= 0 else {
+            return nil
+        }
+        return raw.rounded(.up)
+    }
+
+    /// The height of the island's content area. A usable `measured` page height (see
+    /// ``measuredHeight(_:)``) wins. Without one, the estimate used before a page has been
+    /// measured: a module (`overviewTileCount` is `nil`) and an Overview without cards take the
+    /// standard height, and an Overview with cards is as high as its rows of cards
+    /// (``DesignTokens/Hub/columns`` to a row). The result is at least the standard height and at
+    /// most `limit`; a limit that is not a number or below the standard height counts as the
+    /// standard height, and `.infinity` means no cap.
+    static func contentHeight(measured: Double?, overviewTileCount: Int?, limit: Double) -> Double {
+        let smallest = DesignTokens.Island.contentHeight
+        let largest = limit.isNaN ? smallest : max(limit, smallest)
+        if let measured, let height = measuredHeight(measured) {
+            return min(max(height, smallest), largest)
+        }
+        guard let overviewTileCount, overviewTileCount > 0 else {
+            return smallest
         }
         let columns = max(DesignTokens.Hub.columns, 1)
         let rows = Double((overviewTileCount + columns - 1) / columns)
@@ -496,6 +605,37 @@ nonisolated enum NotchHubGeometry {
             return nil
         }
         return notch
+    }
+
+    /// The display as the hub is laid out on it in the given placement. At the notch it is `base`.
+    /// Below the notch a display with a notch has the notch handed over as the obstacle the hub
+    /// hangs below, the way it hangs below Apple's Dynamic Island, and a display without a cutout
+    /// gets an obstacle of ``belowMenuBarSpanWidth`` as high as the menu bar, centred, whose hover
+    /// zone is the strip at the top edge (``Display/hoverIsStrip``). A display with Apple's Dynamic
+    /// Island, and one whose width makes no sense, stay as they are. One display and one placement
+    /// give one layout, so the Notch hub and the hub below the notch never show together.
+    static func display(for placement: Placement, base: Display) -> Display {
+        guard placement == .belowNotch, base.width.isFinite, base.width > 0 else {
+            return base
+        }
+        guard detachedIsland(of: base) == nil else {
+            return base
+        }
+        var result = base
+        if let notch = validated(base.notch, in: base.width) {
+            result.notch = nil
+            result.island = notch
+            result.hoverIsStrip = false
+            return result
+        }
+        let span = min(belowMenuBarSpanWidth, base.width)
+        result.island = Notch(
+            minX: (base.width - span) / 2,
+            maxX: (base.width + span) / 2,
+            height: resolvedTopRowHeight(of: base, notch: nil)
+        )
+        result.hoverIsStrip = true
+        return result
     }
 
     /// Whether the display's layouts are detached: it has a Dynamic Island that is valid, the

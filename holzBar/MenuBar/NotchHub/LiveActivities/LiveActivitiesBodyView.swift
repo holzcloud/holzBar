@@ -15,7 +15,7 @@ import SwiftUI
 /// alert shows for as long as it is live. Nothing is filtered by module. A finished
 /// activity shows its own done title and symbol until it leaves; the view asks the system to draw
 /// it again at each of those moments, so it runs no timer and refreshes nothing in between. The
-/// list fills the island's content area and scrolls inside it.
+/// list is as tall as its rows, and the island grows to it.
 struct LiveActivitiesBodyView: View {
     let host: any HubHost
 
@@ -44,16 +44,13 @@ struct LiveActivitiesBodyView: View {
                 .foregroundStyle(HolzBarTheme.Palette.textSecondary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ScrollView {
-                VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.sm) {
-                    ForEach(board.listed) { activity in
-                        row(activity)
-                    }
+            VStack(alignment: .leading, spacing: HolzBarTheme.Spacing.sm) {
+                ForEach(board.listed) { activity in
+                    row(activity)
                 }
-                .frame(maxWidth: .infinity, alignment: .topLeading)
-                .padding(.vertical, HolzBarTheme.Spacing.xxs)
             }
-            .scrollIndicators(.hidden)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .padding(.vertical, HolzBarTheme.Spacing.xxs)
         }
     }
 

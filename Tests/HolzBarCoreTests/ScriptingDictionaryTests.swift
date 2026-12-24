@@ -51,7 +51,7 @@ struct ScriptingDictionaryTests {
         let collector = try parse()
         #expect(collector.commands.sorted() == [
             "apply profile", "disable rule", "enable rule",
-            "hide section", "show section", "toggle section",
+            "hide section", "read status", "show section", "toggle section",
         ])
     }
 

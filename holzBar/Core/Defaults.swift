@@ -154,6 +154,10 @@ nonisolated extension Defaults {
         case holzBarIcon = "IceIcon"
         case customHolzBarIconIsTemplate = "CustomIceIconIsTemplate"
         case useShelf = "UseIceBar"
+        /// Whether holzBar hides, divides and arranges menu bar items (a boolean, on by default).
+        /// Off, it hides nothing, shows no divider and no Shelf, moves nothing and keeps the saved
+        /// layout untouched. Stored on this Mac only: never exported or imported.
+        case managesMenuBar = "ManagesMenuBar"
         /// Whether the holzBar Shelf fades in when it opens. Earlier versions wrote it; it is read
         /// only to choose the animation style of a user who never chose one
         /// (`RevealAnimationStyle.migrated`).
@@ -173,6 +177,10 @@ nonisolated extension Defaults {
         /// Whether a Command-drag of an app's item across the holzBar icon sets the app's section
         /// (macOS 27; on by default).
         case commandDragSetsSection = "CommandDragSetsSection"
+        /// Whether holzBar puts the items of the bar back in the saved order when macOS or an app
+        /// moves them (macOS 27; off by default). Stored on this Mac only: it starts synthetic
+        /// drags, so a settings file must never switch it on.
+        case restoresItemOrder = "RestoresItemOrder"
         /// Whether holzBar draws a stand-in icon for a visible app whose icon macOS 27 hides
         /// anyway (on by default).
         case standInIcons = "StandInIcons"
@@ -233,6 +241,10 @@ nonisolated extension Defaults {
         case asksWhereNewAppGoes = "AsksWhereNewAppGoes"
         case keepLiveActivitiesVisible = "KeepLiveActivitiesVisible"
         case openHiddenItemsInMenuBar = "OpenHiddenItemsInMenuBar"
+        /// Whether an AI assistant on this Mac may reach holzBar through its local connection
+        /// (a boolean, off by default). The connection exists only while it is on. Stored on
+        /// this Mac only: never exported, imported or synced.
+        case localAccessServer = "LocalAccessServer"
         /// The identity keys of the items shown for a moment when they change.
         case revealOnChangeItems = "RevealOnChangeItems"
         /// The image each item shows, by identity: "app" or "file:<name>.png".
@@ -339,6 +351,10 @@ nonisolated extension Defaults {
         /// of `DisplayCutoutOverride` (0 to 3). Local to this Mac, because it describes this Mac's
         /// display: never exported or imported.
         case notchHubCutout = "NotchHubCutout"
+        /// Where the Notch hub opens, as the raw value of `NotchHubGeometry.Placement` (0 at the
+        /// notch, 1 below the notch). Local to this Mac, because it depends on this Mac's displays:
+        /// never exported or imported.
+        case notchHubPlacement = "NotchHubPlacement"
         /// The tab the Notch hub showed last. Local to the Mac: never exported or imported.
         case notchHubLastTab = "NotchHubLastTab"
         /// The timers of the Notch hub's Timers module, as JSON (`TimerBoard`). Local to this
@@ -434,6 +450,10 @@ nonisolated extension Defaults {
         /// macOS interface (a boolean, off by default; the switch of that part, stored on this
         /// Mac only).
         case readoutsReadsGPU = "ReadoutsReadsGPU"
+        /// Whether the System readouts tab offers the Wi-Fi scan, which lists the networks nearby
+        /// when the user presses Scan and needs Location Services (a boolean, off by default; the
+        /// switch of that part, stored on this Mac only).
+        case readoutsScansWiFi = "ReadoutsScansWiFi"
 
         // MARK: Modules
         /// The identifiers of the optional modules the user switched on (a list of strings;
@@ -602,6 +622,7 @@ nonisolated extension Defaults.Key {
             .clockOpensNotificationCenter,
             .appliesLayoutChangesImmediately,
             .commandDragSetsSection,
+            .restoresItemOrder,
             .standInIcons,
             .showsNotchOverflowInShelf,
             .shelfFindsByTyping,
@@ -647,7 +668,10 @@ nonisolated extension Defaults.Key {
             .displayControlsBrightness,
             .displayControlsExternalMonitors,
             .readoutsReadsGPU,
+            .readoutsScansWiFi,
+            .localAccessServer,
             .dockBadgesReadsCounts,
+            .managesMenuBar,
             .systemAlertsCPU,
             .systemAlertsMemoryPressure,
             .systemAlertsThermal,
@@ -684,6 +708,7 @@ nonisolated extension Defaults.Key {
             .revealAnimationStyle,
             .notchHubDisplays,
             .notchHubCutout,
+            .notchHubPlacement,
             .timersFinishSound,
             .nowPlayingPlayers,
             .rehideStrategy,
@@ -807,6 +832,8 @@ nonisolated extension Defaults.Key {
             .wholeNumber(0...3)
         case .notchHubCutout:
             .wholeNumber(0...3)
+        case .notchHubPlacement:
+            .wholeNumber(0...1)
         case .timersFinishSound:
             .wholeNumber(0...5)
         case .nowPlayingPlayers:
@@ -887,9 +914,9 @@ nonisolated extension Defaults.Key {
     /// What's New window last covered (it describes this install), whether the
     /// Shelf's fold was left open and what each display does with the hidden items (the
     /// displays' identifiers are those of this Mac), how far software dimming darkens each display
-    /// (also keyed by display), and the two switches that turn a private
+    /// (also keyed by display), the switch that lets AI assistants reach holzBar, and the two switches that turn a private
     /// interface on: Now Playing's Read all apps, Display controls' External monitors, System
-    /// readouts' Read GPU load and Dock badges' Read badge counts, Indicators' Replace the system display, the System alerts' System notifications switch (a per-Mac
+    /// readouts' Read GPU load and Dock badges' Read badge counts, Indicators' Replace the system display, the switch that puts items back in their saved order (it starts synthetic drags), the System alerts' System notifications switch (a per-Mac
     /// permission state) and the display cutout, which describes this Mac's hardware. The bundle
     /// identifiers of the new menu bar apps whose question waits (and, with them, of those the
     /// user asked never to be asked about) name the apps the user runs and stay here too. So does the marker that offers the undo
@@ -911,10 +938,15 @@ nonisolated extension Defaults.Key {
         .displayControlsExternalMonitors,
         .displayControlsDimLevels,
         .readoutsReadsGPU,
+        .readoutsScansWiFi,
+        .localAccessServer,
         .dockBadgesReadsCounts,
+        .managesMenuBar,
+        .restoresItemOrder,
         .indicatorsReplacesSystemDisplay,
         .systemAlertsNotifications,
         .notchHubCutout,
+        .notchHubPlacement,
         .notificationsExcludedApps,
         .newAppQuestionPending,
         .newAppQuestionDeclined,

@@ -47,6 +47,41 @@ final class NotchHubModel {
     /// the dot on the Overview button, and the controller never names it.
     var newAppQuestionSource: (any HubNewAppQuestionSource)?
 
+    /// The measured height of each tab's page in this opening, in points, by tab id (the Overview
+    /// under ``HubTabStrip/overviewID``). A page that is shown reports its height again every
+    /// opening, so nothing here outlives the opening it was measured in. Only heights are kept,
+    /// in memory only: nothing is stored, exported or logged.
+    private(set) var pageHeights = [String: Double]()
+
+    /// The heights the pages had when the hub last closed: only a starting estimate for a tab
+    /// that has not been measured yet in this opening, and replaced by the measurement.
+    private var heightEstimates = [String: Double]()
+
+    /// The most height the open hub's content area may take, which the controller sets from the
+    /// room the screen leaves. A page that is taller scrolls; a pinned footer takes at most half.
+    var contentLimit = DesignTokens.Island.contentHeight
+
+    /// The measured height of the selected tab's page, or `nil` before it has been measured in
+    /// this opening.
+    var selectedPageHeight: Double? {
+        pageHeights[selectedID]
+    }
+
+    /// What the selected tab's page measured when the hub was last open, or `nil` if it never was.
+    var selectedHeightEstimate: Double? {
+        heightEstimates[selectedID]
+    }
+
+    /// Records the measured height of a tab's page, rounded up to whole points. A value that is
+    /// not a usable height, or equal to the one held, changes nothing, so an equal measurement
+    /// never wakes the views and the controller that read ``selectedPageHeight``.
+    func pageHeightDidChange(_ height: Double, for id: String) {
+        guard let recorded = NotchHubGeometry.recordedPageHeight(current: pageHeights[id], measured: height) else {
+            return
+        }
+        pageHeights[id] = recorded
+    }
+
     init() {
         lastChosenID = Defaults.string(forKey: .notchHubLastTab) ?? HubTabStrip.overviewID
     }
@@ -127,6 +162,10 @@ final class NotchHubModel {
     /// remembered.
     func beginOpening(_ decision: HubContext.Decision) {
         session = HubContext.Session(opening: decision)
+        // What the pages measured last time is only an estimate now: content changes while the
+        // hub is closed, and every page is measured again as it is shown.
+        heightEstimates.merge(pageHeights) { _, latest in latest }
+        pageHeights.removeAll()
     }
 
     /// Ends what the opening had in front, once the hub has closed.

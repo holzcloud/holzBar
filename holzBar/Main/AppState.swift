@@ -76,6 +76,10 @@ final class AppState {
     /// Saved layout profiles.
     let profiles = LayoutProfiles()
 
+    /// The local connection of the access for AI assistants. It exists only while its switch is
+    /// on (``localAccessSwitchDidChange()``).
+    let localAccessServer = LocalAccessServer()
+
     /// Groups of menu bar items behind icons of their own.
     let itemGroups = MenuBarItemGroups()
 
@@ -199,8 +203,8 @@ final class AppState {
     /// Storage for ``overflowAutoMove27``, typed loosely so the property exists on every macOS.
     @ObservationIgnored private var overflowAutoMove27Storage: AnyObject?
 
-    /// Whether the setup got far enough for Automatic to start; the mode loaded from the stored
-    /// settings before that must not start it.
+    /// Whether the setup got far enough for Automatic and the restore of the saved order to start;
+    /// the values loaded from the stored settings before that must not start them.
     @ObservationIgnored private var mayStartAutomaticMove = false
 
     /// Moves apps to Hidden by itself when macOS 27 folds them, in the mode Automatic; created on
@@ -227,10 +231,46 @@ final class AppState {
         guard #available(macOS 27.0, *), mayStartAutomaticMove else {
             return
         }
-        if settings.advanced.makeRoomMode == .automatic {
+        if settings.advanced.makeRoomMode == .automatic, settings.general.managesMenuBar {
             overflowAutoMove27.start()
         } else {
             existingOverflowAutoMove27?.stop()
+        }
+    }
+
+    /// Storage for ``orderRestore27``, typed loosely so the property exists on every macOS.
+    @ObservationIgnored private var orderRestore27Storage: AnyObject?
+
+    /// Puts the items back in the saved order; created when the setting turns on (or at the
+    /// setup with it on) and the menu bar is managed.
+    @available(macOS 27.0, *)
+    var orderRestore27: OrderRestore27 {
+        if let restore = orderRestore27Storage as? OrderRestore27 {
+            return restore
+        }
+        let restore = OrderRestore27(appState: self)
+        orderRestore27Storage = restore
+        return restore
+    }
+
+    /// The restore of the saved order when it exists; reading it never creates it, so with the
+    /// setting off there is none.
+    @available(macOS 27.0, *)
+    var existingOrderRestore27: OrderRestore27? {
+        orderRestore27Storage as? OrderRestore27
+    }
+
+    /// The setting that puts items back in their saved order, or the switch of the menu bar
+    /// management, changed, or the setup finished: the restore runs only with both on, and an
+    /// existing one stops (and forgets its counts) otherwise.
+    func orderRestoreDidChange() {
+        guard #available(macOS 27.0, *), mayStartAutomaticMove else {
+            return
+        }
+        if settings.general.restoresItemOrder, settings.general.managesMenuBar {
+            orderRestore27.start()
+        } else {
+            existingOrderRestore27?.stop()
         }
     }
 
@@ -383,6 +423,9 @@ final class AppState {
     /// Tasks that observe notifications, kept for the app's lifetime.
     @ObservationIgnored private var observerTasks = [Task<Void, Never>]()
 
+    /// The wait for Accessibility that turns the menu bar manager on once it is granted.
+    @ObservationIgnored private var turnOnTask: Task<Void, Never>?
+
     /// Key-value observers, kept for the app's lifetime.
     @ObservationIgnored private var keyValueObservations = [NSKeyValueObservation]()
 
@@ -441,12 +484,13 @@ final class AppState {
             // With the switch on the question model is created here, so a question kept from
             // before the last quit waits again and no view has to create it; with the switch off
             // nothing is created.
-            if settings.advanced.asksWhereNewAppGoes {
+            if settings.advanced.asksWhereNewAppGoes, settings.general.managesMenuBar {
                 _ = newAppQuestions27
             }
             // Automatic starts here when it is the stored mode; before this point it must not.
             mayStartAutomaticMove = true
             makeRoomModeDidChange()
+            orderRestoreDidChange()
         }
         // The item manager watches for item changes from here on; what it sees while the first
         // read runs is read once afterwards.
@@ -507,6 +551,8 @@ final class AppState {
 
         Signposts.measure("setup.observers") { configureObservers() }
         isSetUp = true
+        // The switch was loaded with the settings; the connection follows it only now.
+        localAccessSwitchDidChange()
         if let interval = launchSignpost {
             launchSignpost = nil
             Signposts.end(interval)
@@ -547,6 +593,11 @@ final class AppState {
             // Anything may have changed meanwhile, so every process is asked.
             await ItemReadContext.$current.withValue(.everyone) {
                 _ = await itemManager.cacheItemsRegardless()
+            }
+            // The reshuffle of a wake or a display change is the main case of the restore of the
+            // saved order; it asks its guard again now that the system has settled.
+            if #available(macOS 27.0, *) {
+                existingOrderRestore27?.evaluate()
             }
             // Items that macOS put elsewhere while the displays changed go back.
             await itemManager.reconcileSections(trigger: .settle)
@@ -616,6 +667,62 @@ final class AppState {
         return true
     }
 
+    /// The switch of the access for AI assistants changed, or the setup finished: the local
+    /// connection exists exactly while the switch is on, and never before the setup finished.
+    func localAccessSwitchDidChange() {
+        guard isSetUp else {
+            return
+        }
+        if settings.advanced.localAccessServer {
+            localAccessServer.start()
+        } else {
+            localAccessServer.stop()
+        }
+    }
+
+    /// Switches the menu bar manager on. Without Accessibility the permissions window opens
+    /// first and the switch stays off until the permission is granted, so the manager never
+    /// runs, and never creates a tap or monitor, without the permission it needs.
+    func turnOnMenuBarManager() {
+        turnOnTask?.cancel()
+        turnOnTask = nil
+        guard !permissions.accessibility.hasPermission else {
+            settings.general.managesMenuBar = true
+            return
+        }
+        activate(for: .permissions)
+        openWindow(.permissions)
+        let accessibility = permissions.accessibility
+        turnOnTask = Task { [weak self] in
+            guard await accessibility.waitForPermission(), !Task.isCancelled, let self else {
+                return
+            }
+            turnOnTask = nil
+            settings.general.managesMenuBar = true
+        }
+    }
+
+    /// The user chose to use the hub only: the wait for Accessibility that would turn the
+    /// manager on ends, and so does the check that waited for it.
+    func cancelTurningOnMenuBarManager() {
+        guard turnOnTask != nil else {
+            return
+        }
+        turnOnTask?.cancel()
+        turnOnTask = nil
+        permissions.accessibility.stopCheck()
+    }
+
+    /// The permissions window closed. Without the permission a pending turn-on ends and the
+    /// check for it stops, so nothing keeps asking or polling for a switch the user did not
+    /// finish.
+    func permissionsWindowDidClose() {
+        guard !permissions.accessibility.hasPermission else {
+            return
+        }
+        cancelTurningOnMenuBarManager()
+    }
+
     /// Configures the internal observers for the app state.
     private func configureObservers() {
         // Brings holzBar up to date once the bar has settled after the Mac was not in use.
@@ -682,6 +789,55 @@ final class AppState {
                 }
             }
         )
+
+        // The switch that turns the menu bar management off and on works at once.
+        let general = settings.general
+        observers.append(
+            ObservationLoop.observe { general.managesMenuBar } onChange: { [weak self] isOn in
+                self?.managesMenuBarDidChange(isOn: isOn)
+            }
+        )
+        observers.append(
+            ObservationLoop.observe { general.restoresItemOrder } onChange: { [weak self] isOn in
+                self?.orderRestoreDidChange()
+                guard isOn, let self else {
+                    return
+                }
+                // Turning it on reads the bar once, so a displaced item is found at once.
+                Task {
+                    _ = await self.itemManager.cacheItemsRegardless()
+                }
+            }
+        )
+    }
+
+    /// Starts or stops what moves or asks by itself when the menu bar management is switched on
+    /// or off. The concealer and the dividers follow the switch through observers of their own.
+    /// Switching on reads the bar again and puts the items back in their saved sections.
+    private func managesMenuBarDidChange(isOn: Bool) {
+        makeRoomModeDidChange()
+        orderRestoreDidChange()
+        if #available(macOS 27.0, *) {
+            if isOn {
+                if settings.advanced.asksWhereNewAppGoes {
+                    _ = newAppQuestions27
+                }
+            } else {
+                existingNewAppQuestions27?.switchDidTurnOff()
+            }
+        }
+        guard isOn else {
+            // What a reveal had open closes now: the section commands ignore the manager while it
+            // is off, so nothing else would collapse it, and it would come back revealed.
+            menuBarManager.collapseAllSections()
+            return
+        }
+        // The check for Accessibility that the switch being off had stopped starts again.
+        permissions.refresh()
+        Task {
+            _ = await itemManager.cacheItemsRegardless()
+            await itemManager.reconcileSections(trigger: .settle)
+        }
     }
 
     /// Reads the active space and stores it if it changed.

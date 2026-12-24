@@ -11,7 +11,12 @@ struct ReadoutTilesTests {
     func kindsKeepTheirRawValues() {
         #expect(ReadoutTileKind.allCases.map(\.rawValue) == ["cpu", "gpu", "memory", "network", "disk", "battery"])
         #expect(ReadoutTileChoice.thermalID == "thermal")
-        #expect(ReadoutTileChoice.knownIDs == ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal"])
+        #expect(ReadoutTileChoice.inputID == "input")
+        #expect(ReadoutTileChoice.networkTypeID == "networkType")
+        #expect(
+            ReadoutTileChoice.knownIDs
+                == ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal", "input", "networkType"]
+        )
     }
 
     @Test("A stored list keeps known ids once, in the order of the known ids, and at most 16 are checked")
@@ -42,14 +47,34 @@ struct ReadoutTilesTests {
     @Test("Switching a tile off stores every known id but that one; switching all on again stores nothing")
     func togglingTiles() {
         let off = ReadoutTileChoice.setting("memory", on: false, stored: nil)
-        #expect(off == ["cpu", "gpu", "network", "disk", "battery", "thermal"])
+        #expect(off == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input", "networkType"])
         let offTwice = ReadoutTileChoice.setting("cpu", on: false, stored: off)
-        #expect(offTwice == ["gpu", "network", "disk", "battery", "thermal"])
+        #expect(offTwice == ["gpu", "network", "disk", "battery", "thermal", "input", "networkType"])
         let backOn = ReadoutTileChoice.setting("cpu", on: true, stored: offTwice)
-        #expect(backOn == ["cpu", "gpu", "network", "disk", "battery", "thermal"])
+        #expect(backOn == ["cpu", "gpu", "network", "disk", "battery", "thermal", "input", "networkType"])
         #expect(ReadoutTileChoice.setting("memory", on: true, stored: backOn) == nil)
         #expect(ReadoutTileChoice.setting("memory", on: true, stored: nil) == nil)
         #expect(ReadoutTileChoice.setting("bogus", on: true, stored: ["cpu"]) == ["cpu"])
+    }
+
+    @Test("A status row is off in a list stored before it existed, on when listed or nothing is stored")
+    func statusRowChoice() {
+        let before = ["cpu", "gpu", "memory", "network", "disk", "battery", "thermal"]
+        let full = before + ["input", "networkType"]
+        for id in [ReadoutTileChoice.inputID, ReadoutTileChoice.networkTypeID] {
+            let other = id == ReadoutTileChoice.inputID ? ReadoutTileChoice.networkTypeID : ReadoutTileChoice.inputID
+            #expect(ReadoutTileChoice.isOn(id, stored: nil))
+            #expect(!ReadoutTileChoice.isOn(id, stored: before))
+            #expect(ReadoutTileChoice.isOn(id, stored: before + [id]))
+            #expect(ReadoutTileChoice.sanitized([id, "cpu"]) == ["cpu", id])
+            // Switching it on with the other on completes the list, which stores nothing;
+            // switching it off keeps the rest.
+            #expect(ReadoutTileChoice.setting(id, on: true, stored: before + [other]) == nil)
+            #expect(ReadoutTileChoice.setting(id, on: true, stored: before) == before + [id])
+            #expect(ReadoutTileChoice.setting(id, on: false, stored: nil) == full.filter { $0 != id })
+            #expect(ReadoutTileChoice.setting(id, on: true, stored: ["cpu"]) == ["cpu", id])
+        }
+        #expect(ReadoutTileChoice.sanitized(["networkType", "input"]) == ["input", "networkType"])
     }
 
     @Test("The refresh snaps to 2, 5, 10 or 30 seconds, 2 by default")
@@ -306,3 +331,83 @@ struct ReadoutTilesTests {
     }
 }
 
+
+@Suite("ReadoutTilePlan")
+struct ReadoutTilePlanTests {
+    @Test("With nothing stored every tile that reads asks for its metrics")
+    func everythingOn() {
+        let metrics = ReadoutTilePlan.metrics(stored: nil, readsGPU: true, hasBattery: true, splitsCores: false)
+        #expect(metrics == [.cpu, .thermal, .gpu, .memory, .swap, .memoryPressure, .network, .diskSpace, .power])
+        #expect(ReadoutTilePlan.needsBaseline(metrics))
+    }
+
+    @Test("The cores replace the total on a chip with clusters")
+    func coresReplaceTotal() {
+        let metrics = ReadoutTilePlan.metrics(stored: ["cpu"], readsGPU: false, hasBattery: false, splitsCores: true)
+        #expect(metrics == [.cpuCores])
+        #expect(ReadoutTilePlan.needsBaseline(metrics))
+    }
+
+    @Test("The GPU needs its switch, the battery needs a battery and the thermal state its line")
+    func conditions() {
+        #expect(ReadoutTilePlan.metrics(stored: ["gpu"], readsGPU: false, hasBattery: true, splitsCores: false).isEmpty)
+        #expect(ReadoutTilePlan.metrics(stored: ["gpu"], readsGPU: true, hasBattery: true, splitsCores: false) == [.gpu])
+        #expect(ReadoutTilePlan.metrics(stored: ["battery"], readsGPU: false, hasBattery: false, splitsCores: false).isEmpty)
+        #expect(ReadoutTilePlan.metrics(stored: ["cpu", "thermal"], readsGPU: false, hasBattery: false, splitsCores: false) == [.cpu, .thermal])
+        #expect(ReadoutTilePlan.metrics(stored: ["thermal"], readsGPU: false, hasBattery: false, splitsCores: false).isEmpty)
+    }
+
+    @Test("A status read never asks for the GPU, whichever tiles are on and whatever the switch says")
+    func statusNeverReadsGPU() {
+        #expect(ReadoutTilePlan.statusMetrics(stored: nil, hasBattery: true) == [.cpu, .thermal, .memory, .swap, .memoryPressure, .network, .diskSpace, .power])
+        #expect(ReadoutTilePlan.statusMetrics(stored: ["gpu"], hasBattery: true).isEmpty)
+        #expect(!ReadoutTilePlan.statusMetrics(stored: ["gpu", "cpu", "memory"], hasBattery: false).contains(.gpu))
+    }
+
+    @Test("The status rows read nothing through the monitor, and a plain read needs no baseline")
+    func rowsAndPlainReads() {
+        #expect(ReadoutTilePlan.metrics(stored: ["input", "networkType"], readsGPU: true, hasBattery: true, splitsCores: false).isEmpty)
+        #expect(!ReadoutTilePlan.needsBaseline([.memory, .diskSpace, .power]))
+    }
+
+    @Test("A sample is taken into the readings, and a load needs the second sample")
+    func applyingSamples() {
+        let start = ContinuousClock.now
+        var baseline = ReadoutBaseline()
+        var input = ReadoutTileInput()
+        var first = ReadoutSample(at: start)
+        first.read = [.cpu, .memory, .memoryPressure, .thermal]
+        first.cpuTicks = CPUTicks(user: 100, system: 100, idle: 800, nice: 0)
+        first.memory = MemoryUse(used: 4, total: 16)
+        first.memoryPressure = .critical
+        first.thermal = .serious
+        input.apply(first, readsCores: false, baseline: &baseline, clusterLevels: [])
+        #expect(input.cpuLoad == nil)
+        #expect(input.memory == MemoryUse(used: 4, total: 16))
+        #expect(input.pressure == .critical)
+        #expect(input.thermal == .serious)
+
+        var second = ReadoutSample(at: start)
+        second.read = [.cpu]
+        second.cpuTicks = CPUTicks(user: 150, system: 150, idle: 900, nice: 0)
+        input.apply(second, readsCores: false, baseline: &baseline, clusterLevels: [])
+        let load = input.cpuLoad
+        #expect(load != nil)
+        #expect(load.map { $0 > 0 && $0 <= 1 } == true)
+        // What the second sample did not read is kept.
+        #expect(input.memory == MemoryUse(used: 4, total: 16))
+    }
+
+    @Test("The first power reading with a battery tells that the Mac has one")
+    func powerTellsBattery() {
+        var baseline = ReadoutBaseline()
+        var input = ReadoutTileInput()
+        var sample = ReadoutSample(at: ContinuousClock.now)
+        sample.read = [.power]
+        input.apply(sample, readsCores: false, baseline: &baseline, clusterLevels: [])
+        #expect(!input.hasBattery)
+        sample.power = PowerReading(percent: 50, state: .charging, timeToEmpty: nil, timeToFull: nil, adapterWatts: nil)
+        input.apply(sample, readsCores: false, baseline: &baseline, clusterLevels: [])
+        #expect(input.hasBattery)
+    }
+}

@@ -23,16 +23,23 @@ nonisolated enum ReadoutTileKind: String, CaseIterable, Sendable {
 /// Which tiles the user switched on, as one stored allow-list.
 ///
 /// An absent list means every tile is on, so a tile a later version adds is on for everyone who
-/// never chose. The list also holds ``thermalID``, the thermal state line under the CPU tile. A
-/// value from the defaults or from an imported settings file can be anything, so every stored
-/// list goes through ``sanitized(_:)``.
+/// never chose. The list also holds ``thermalID``, the thermal state line under the CPU tile, and
+/// ``inputID`` and ``networkTypeID``, the status rows under the tiles. A list stored before a row
+/// existed has that row off until the user switches it on. A value from the defaults or from an imported
+/// settings file can be anything, so every stored list goes through ``sanitized(_:)``.
 nonisolated enum ReadoutTileChoice {
     /// The id of the thermal state line under the CPU tile.
     static let thermalID = "thermal"
 
-    /// Every id a stored list may hold, in the order the settings show them: the tiles, then the
-    /// thermal state line.
-    static let knownIDs: [String] = ReadoutTileKind.allCases.map(\.rawValue) + [thermalID]
+    /// The id of the row that shows the sound input under the tiles.
+    static let inputID = "input"
+
+    /// The id of the row that shows the kind of the network under the tiles.
+    static let networkTypeID = "networkType"
+
+    /// Every id a stored list may hold, in the order the settings show them: the tiles, the
+    /// thermal state line, then the status rows.
+    static let knownIDs: [String] = ReadoutTileKind.allCases.map(\.rawValue) + [thermalID, inputID, networkTypeID]
 
     /// How many entries of a stored list are looked at.
     static let maximumChecked = 16
@@ -346,5 +353,122 @@ nonisolated enum ReadoutTiles {
     /// A share from 0 to 1 as a whole percent.
     static func percent(_ share: Double) -> Int {
         min(max(Int((share * 100).rounded()), 0), 100)
+    }
+}
+
+// MARK: What the tiles read
+
+/// Which metrics the tiles that are on need, shared by the open hub and by the one-shot read of
+/// the local status, so both ask the monitor for exactly the same.
+nonisolated enum ReadoutTilePlan {
+    /// The metrics a one-shot read of the local status asks for: those of the tiles that are on,
+    /// never the GPU. The private graphics-driver statistic is read only for a surface that is
+    /// shown, never for a caller outside the app, so the status reports the GPU as not read.
+    static func statusMetrics(stored: [String]?, hasBattery: Bool) -> Set<ReadoutMetric> {
+        metrics(stored: stored, readsGPU: false, hasBattery: hasBattery, splitsCores: false)
+    }
+
+    /// The metrics of the tiles that are on; empty when no tile that reads is on.
+    ///
+    /// - Parameters:
+    ///   - stored: The stored allow-list of tiles.
+    ///   - readsGPU: Whether the Read GPU load switch is on; the GPU tile is read only with it.
+    ///   - hasBattery: Whether this Mac has an internal battery; without one the battery tile is
+    ///     never drawn, so it never follows power events either.
+    ///   - splitsCores: Whether the chip has two or more clusters, so the CPU load is read per
+    ///     core and the total is the sum of the cores.
+    static func metrics(
+        stored: [String]?,
+        readsGPU: Bool,
+        hasBattery: Bool,
+        splitsCores: Bool
+    ) -> Set<ReadoutMetric> {
+        var metrics = Set<ReadoutMetric>()
+        if ReadoutTileChoice.isOn(ReadoutTileKind.cpu.rawValue, stored: stored) {
+            metrics.insert(splitsCores ? .cpuCores : .cpu)
+            if ReadoutTileChoice.isOn(ReadoutTileChoice.thermalID, stored: stored) {
+                metrics.insert(.thermal)
+            }
+        }
+        if readsGPU, ReadoutTileChoice.isOn(ReadoutTileKind.gpu.rawValue, stored: stored) {
+            metrics.insert(.gpu)
+        }
+        if ReadoutTileChoice.isOn(ReadoutTileKind.memory.rawValue, stored: stored) {
+            metrics.formUnion([.memory, .swap, .memoryPressure])
+        }
+        if ReadoutTileChoice.isOn(ReadoutTileKind.network.rawValue, stored: stored) {
+            metrics.insert(.network)
+        }
+        if ReadoutTileChoice.isOn(ReadoutTileKind.disk.rawValue, stored: stored) {
+            metrics.insert(.diskSpace)
+        }
+        if hasBattery, ReadoutTileChoice.isOn(ReadoutTileKind.battery.rawValue, stored: stored) {
+            metrics.insert(.power)
+        }
+        return metrics
+    }
+
+    /// Whether a metric of the set is a difference of two readings, so the request needs a baseline.
+    static func needsBaseline(_ metrics: Set<ReadoutMetric>) -> Bool {
+        !metrics.isDisjoint(with: [.cpu, .cpuCores, .network])
+    }
+}
+
+nonisolated extension ReadoutTileInput {
+    /// Takes what a sample read into the readings. The loads and rates are made from `baseline`,
+    /// which this call advances.
+    ///
+    /// - Parameters:
+    ///   - sample: The sample the monitor delivered.
+    ///   - readsCores: Whether the request asked for the cores, which decides how the CPU load
+    ///     is made.
+    ///   - baseline: The earlier readings of this consumer.
+    ///   - clusterLevels: The chip's clusters, for the cluster line.
+    mutating func apply(
+        _ sample: ReadoutSample,
+        readsCores: Bool,
+        baseline: inout ReadoutBaseline,
+        clusterLevels: [ClusterLevel]
+    ) {
+        if readsCores {
+            if sample.read.contains(.cpuCores) {
+                // The load of each cluster between this reading and the one before it; none while
+                // the levels do not partition the cores, so the tile shows the total only. The
+                // total is the sum of the cores.
+                let pair = baseline.coreTicks(sample.cpuCoreTicks)
+                clusters = pair.flatMap {
+                    CPUClusters.loads(levels: clusterLevels, previous: $0.previous, current: $0.current)
+                } ?? []
+                cpuLoad = pair.flatMap { CPUClusters.totalLoad(previous: $0.previous, current: $0.current) }
+            }
+        } else if sample.read.contains(.cpu) {
+            cpuLoad = baseline.cpuLoad(sample.cpuTicks)
+        }
+        if sample.read.contains(.thermal) {
+            thermal = sample.thermal
+        }
+        if sample.read.contains(.memory) {
+            memory = sample.memory
+        }
+        if sample.read.contains(.swap) {
+            swap = sample.swap
+        }
+        if sample.read.contains(.memoryPressure) {
+            pressure = sample.memoryPressure
+        }
+        if sample.read.contains(.network) {
+            networkRates = baseline.networkRates(sample.network)
+        }
+        if sample.read.contains(.gpu) {
+            gpuPercent = sample.gpuPercent
+        }
+        if sample.read.contains(.diskSpace) {
+            diskSpace = sample.diskSpace
+        }
+        if sample.read.contains(.power) {
+            power = sample.power
+            // The first reading that has a battery tells that this Mac has one.
+            hasBattery = hasBattery || sample.power != nil
+        }
     }
 }

@@ -30,6 +30,10 @@ SPDX-License-Identifier: GPL-3.0-only
 			<cocoa class="HolzBarDisableRuleCommand"/>
 			<direct-parameter description="The name of the rule." type="text"/>
 		</command>
+		<command name="read status" code="HzBrStat" description="Read what holzBar knows about this Mac and about itself as JSON text. It holds no names.">
+			<cocoa class="HolzBarReadStatusCommand"/>
+			<result type="text" description="The status as JSON text."/>
+		</command>
 		<class name="application" code="capp" description="holzBar.">
 			<cocoa class="NSApplication"/>
 			<property name="profile names" code="HzPn" access="r" description="The names of the saved layout profiles.">

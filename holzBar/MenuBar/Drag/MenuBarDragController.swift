@@ -20,8 +20,9 @@ import OSLog
 /// A press on an app's item is held back. A sideways move inside the bar replays the press as
 /// a ⌘ Command-drag that macOS performs; a move down out of the bar replays a plain press into the
 /// item's menu; a release replays a plain click. Every drop then sends the same intent as a move
-/// in the Layout pane (`LayoutBarMoves`). On macOS 27 a drop on holzBar's icon or on the open
-/// Shelf hides the item's application.
+/// in the Layout pane (`LayoutBarMoves`). A drop on the open Shelf sets the section the Shelf
+/// shows, on every supported macOS; on macOS 27 a drop on holzBar's icon hides the item's
+/// application.
 @MainActor
 final class MenuBarDragController {
     /// The module's identifier, as stored with the user's choices.
@@ -45,6 +46,21 @@ final class MenuBarDragController {
     /// No menu bar is taller; a press below this strip is let through without any lookup.
     private static let barStripHeight: CGFloat = 64
 
+    /// A press on an item macOS keeps in place, observed and never held back, so a click on it
+    /// works exactly as without the module.
+    private struct HeldPress {
+        let item: MenuBarDrop.Item
+        let bar: MenuBarDrop.Bar
+        let location: CGPoint
+    }
+
+    /// The open Shelf's frame, extended up to the bar's bottom edge, and the section it shows,
+    /// read together so a Shelf that closes or switches is never mixed with another's frame.
+    private struct ShelfDropZone {
+        let frame: CGRect
+        let section: MenuBarDrop.Section
+    }
+
     /// A press on an app's item that is held back, and the bar as it was then.
     private struct Gesture {
         let dragged: MenuBarItem
@@ -59,10 +75,11 @@ final class MenuBarDragController {
     private var tap: EventTap?
     private var decider = MenuBarDragDecider()
     private var gesture: Gesture?
+    private var heldPress: HeldPress?
 
     /// The open Shelf's zone for the gesture going on, read once at its first drag event so the
     /// tap callback does no screen lookups per event.
-    private var gestureShelfZone: CGRect?
+    private var gestureShelfZone: ShelfDropZone?
     private var hasReadShelfZone = false
 
     /// Whether a drop is being handled; presses pass unchanged until it is done, so the next hit
@@ -187,6 +204,7 @@ final class MenuBarDragController {
     /// Forgets the gesture and tells the Shelf that nothing is dragged over it any more.
     private func endGesture() {
         gesture = nil
+        heldPress = nil
         gestureShelfZone = nil
         hasReadShelfZone = false
         appState?.menuBarManager.shelfPanel.setDropTargeted(false)
@@ -205,6 +223,14 @@ final class MenuBarDragController {
             return event
         }
         let hit = bar.item(at: location)
+        if
+            let hit, hit.kind == .heldByMacOS,
+            appState.menuBarManager.shelfPanel.isVisible
+        {
+            // Observed only: the press goes on to macOS unchanged.
+            heldPress = HeldPress(item: hit, bar: bar, location: location)
+            return event
+        }
         let flags = event.flags
         let press = MenuBarDragPress(
             isOnAppItem: hit?.kind == .app,
@@ -255,10 +281,10 @@ final class MenuBarDragController {
             to: location,
             time: ProcessInfo.processInfo.systemUptime,
             barMaxY: gesture.pressBar.barMaxY,
-            shelfZone: gestureShelfZone
+            shelfZone: gestureShelfZone?.frame
         )
         if let zone = gestureShelfZone {
-            appState?.menuBarManager.shelfPanel.setDropTargeted(location.y > gesture.pressBar.barMaxY && zone.contains(location))
+            appState?.menuBarManager.shelfPanel.setDropTargeted(location.y > gesture.pressBar.barMaxY && zone.frame.contains(location))
         }
         switch action {
         case .pass, .replayClick:
@@ -283,6 +309,7 @@ final class MenuBarDragController {
 
     private func handleUp(_ event: CGEvent) -> CGEvent? {
         guard let gesture else {
+            noteHeldRelease(at: event.location)
             return event
         }
         let location = event.location
@@ -310,6 +337,34 @@ final class MenuBarDragController {
         }
     }
 
+    /// Refuses, with a notice, an item macOS keeps in place that was released on the open Shelf.
+    /// The release itself goes on to macOS, which leaves the item where it is.
+    private func noteHeldRelease(at location: CGPoint) {
+        guard let press = heldPress else {
+            return
+        }
+        heldPress = nil
+        let moved = hypot(location.x - press.location.x, location.y - press.location.y)
+        guard moved > decider.threshold, let zone = shelfZone(for: press.bar) else {
+            return
+        }
+        let resolution = MenuBarDrop.resolve(
+            forDropAt: location,
+            draggedID: press.item.id,
+            in: press.bar,
+            shelfZone: zone.frame,
+            shelfSection: zone.section
+        )
+        guard resolution.zone == .shelf else {
+            return
+        }
+        let intent = MenuBarDrop.intent(for: resolution.target, dragged: press.item, in: press.bar, currentSection: nil)
+        let summary = MenuBarDrop.summary(generation: generation, zone: resolution.zone, intent: intent, result: .notApplied)
+        Self.lastDrop = summary
+        logger.debug("A drop: \(summary, privacy: .public)")
+        appState?.layoutUndo.showNotice(String(localized: "macOS holds this item in place."), place: .menuBar)
+    }
+
     /// Adds ⌘ Command to an event of a decided drag and keeps it inside the bar, so a drop never
     /// lands below it, where macOS removes an item.
     private func addCommandInsideBar(_ event: CGEvent, bar: MenuBarDrop.Bar) {
@@ -322,20 +377,21 @@ final class MenuBarDragController {
         CGPoint(x: point.x, y: min(point.y, bar.barMaxY - 2))
     }
 
-    /// The open Shelf's frame in screen coordinates, extended up to the bar's bottom edge, or
-    /// `nil` when no Shelf is open (or before macOS 27, where a drop on the Shelf is not a target).
-    private func shelfZone(for bar: MenuBarDrop.Bar) -> CGRect? {
+    /// The open Shelf's frame in screen coordinates, extended up to the bar's bottom edge, with
+    /// the section it shows, or `nil` when no Shelf is open or it shows nothing.
+    private func shelfZone(for bar: MenuBarDrop.Bar) -> ShelfDropZone? {
         guard
-            generation == .macOS27,
             let panel = appState?.menuBarManager.shelfPanel,
             panel.isVisible,
+            let name = panel.currentSection,
             let primaryHeight = NSScreen.screens.first?.frame.height
         else {
             return nil
         }
         let bounds = StatusItemWindowFrame.windowBounds(fromAppKitFrame: panel.frame, primaryScreenHeight: primaryHeight)
         let top = min(bounds.minY, bar.barMaxY)
-        return CGRect(x: bounds.minX, y: top, width: bounds.width, height: bounds.maxY - top)
+        let frame = CGRect(x: bounds.minX, y: top, width: bounds.width, height: bounds.maxY - top)
+        return ShelfDropZone(frame: frame, section: Self.section(name))
     }
 
     // MARK: - The drop
@@ -344,7 +400,7 @@ final class MenuBarDragController {
     private func handleDrop(
         _ gesture: Gesture,
         release: CGPoint,
-        shelfZone: CGRect?,
+        shelfZone: ShelfDropZone?,
         at instant: ContinuousClock.Instant
     ) {
         isHandlingDrop = true
@@ -361,7 +417,7 @@ final class MenuBarDragController {
     private func finishDrop(
         _ gesture: Gesture,
         release: CGPoint,
-        shelfZone: CGRect?,
+        shelfZone: ShelfDropZone?,
         settleAt: ContinuousClock.Instant
     ) async {
         defer {
@@ -371,14 +427,26 @@ final class MenuBarDragController {
         guard let appState else {
             return
         }
-        // Before macOS 27 macOS has moved the item, so the intent is where it was placed. On
-        // macOS 27 items move aside while dragging, so the release point is resolved against the
-        // bar as it was at the press.
+        // A release on the open Shelf is decided the same way on both generations, from the
+        // release point against the bar as it was at the press. Otherwise, before macOS 27 macOS
+        // has moved the item, so the intent is where it was placed; on macOS 27 items move aside
+        // while dragging, so the release point is resolved against the bar as it was at the press.
         var settledItems = [MenuBarItem]()
         var bar = gesture.pressBar
         let target: MenuBarDrop.Target?
         var zone = MenuBarDrop.Zone.item
+        let isOnShelf = shelfZone.map { release.y > gesture.pressBar.barMaxY && $0.frame.contains(release) } ?? false
         switch generation {
+        case .before27 where isOnShelf:
+            let resolution = MenuBarDrop.resolve(
+                forDropAt: release,
+                draggedID: gesture.draggedID,
+                in: gesture.pressBar,
+                shelfZone: shelfZone?.frame,
+                shelfSection: shelfZone?.section ?? .hidden
+            )
+            target = resolution.target
+            zone = resolution.zone
         case .before27:
             settledItems = await MenuBarItem.getMenuBarItems(on: gesture.displayID, option: .activeSpace)
             guard let settled = Self.bar(from: settledItems, on: gesture.displayID, generation: generation) else {
@@ -398,7 +466,8 @@ final class MenuBarDragController {
                 draggedID: gesture.draggedID,
                 in: gesture.pressBar,
                 settledIconFrame: settledIconFrame,
-                shelfZone: shelfZone
+                shelfZone: shelfZone?.frame,
+                shelfSection: shelfZone?.section ?? .hidden
             )
             target = resolution.target
             zone = resolution.zone
@@ -533,13 +602,12 @@ final class MenuBarDragController {
             kind = .alwaysHiddenDivider
         } else if item.tag.namespace == .holzBar {
             kind = .holzBarOther
-        } else if
-            !item.isMovable || !item.canBeHidden || item.isSystemClone
-                || item.tag.namespace.description.hasPrefix("com.apple.")
-        {
-            kind = .system
         } else {
-            kind = .app
+            kind = MenuBarDrop.foreignKind(
+                isHeld: item.isHeldByMacOS,
+                canBeHidden: item.canBeHidden,
+                isSystemClone: item.isSystemClone
+            )
         }
         return MenuBarDrop.Item(id: item.windowID, kind: kind, frame: item.bounds)
     }

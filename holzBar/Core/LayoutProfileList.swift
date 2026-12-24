@@ -76,11 +76,9 @@ nonisolated enum LayoutProfileList {
     /// ``maximumEntriesPerProfile`` entries by key stay, and a display or Space UUID that is empty
     /// or longer than ``maximumIdentifierLength`` becomes `nil`.
     static func profiles(from data: Data) -> [LayoutProfile]? {
-        guard data.count <= maximumDataSize,
-            let elements = try? JSONDecoder().decode([LossyLayoutProfile].self, from: data) else {
+        guard let valid = validElements(in: data) else {
             return nil
         }
-        let valid = elements.compactMap(\.value).filter { isValidStoredName($0.name) }
         // Every real stored name is reserved first, so a numbered repeat never takes the name of
         // a later profile that hotkeys and Shortcuts refer to.
         let reserved = Set(valid.map(\.name))
@@ -108,6 +106,32 @@ nonisolated enum LayoutProfileList {
             ))
         }
         return profiles
+    }
+
+    /// Whether a list that is about to cross a settings file, in an export or an import, holds more
+    /// valid profiles than ``maximumProfiles``, counted before ``maximumStoredProfiles`` cuts it.
+    /// Elements that cannot be decoded and names that are not kept do not count: a load drops them
+    /// anyway.
+    ///
+    /// Data that is not a JSON array, or is over ``maximumDataSize``, is not over the limit: the
+    /// normalisation of an import already removes and reports it (``normalized(_:)``).
+    ///
+    /// A settings file is held to this limit in both directions, so a file holzBar wrote never
+    /// fails to import: an export of a longer list is refused rather than cut. The stored read cap
+    /// stays far above it on purpose, so a list that an earlier version grew past
+    /// ``maximumProfiles`` keeps every profile and can still be pruned in the app.
+    static func isOverTransferLimit(_ data: Data) -> Bool {
+        (validElements(in: data)?.count ?? 0) > maximumProfiles
+    }
+
+    /// The elements of a list that decode and carry a kept name, or `nil` when the data is over
+    /// ``maximumDataSize`` or is not a JSON array.
+    private static func validElements(in data: Data) -> [LayoutProfile]? {
+        guard data.count <= maximumDataSize,
+            let elements = try? JSONDecoder().decode([LossyLayoutProfile].self, from: data) else {
+            return nil
+        }
+        return elements.compactMap(\.value).filter { isValidStoredName($0.name) }
     }
 
     /// The JSON of a list of profiles with sorted keys, or `nil` when it would be over

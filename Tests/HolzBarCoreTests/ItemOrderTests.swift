@@ -211,6 +211,52 @@ struct ItemOrderTests {
         #expect(ItemOrder.reappeared(previous: [], current: ["c"], saved: ["c"]) == ["c"])
     }
 
+    // MARK: When a requested order is saved
+
+    @Test("A requested save runs on a settled bar when no item is dragged, once the delay has passed")
+    func requestedOrderRunsWhenSettled() {
+        let delay = ItemOrder.requestedSaveDelay
+        #expect(ItemOrder.shouldSaveRequestedOrder(sinceRequest: delay, isSettled: true, isDragging: false))
+        #expect(ItemOrder.shouldSaveRequestedOrder(sinceRequest: delay + .seconds(60), isSettled: true, isDragging: false))
+    }
+
+    @Test("A read inside the delay leaves the request for the delayed read")
+    func requestedOrderWaitsForTheDelay() {
+        let delay = ItemOrder.requestedSaveDelay
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: .zero, isSettled: true, isDragging: false))
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: delay - .milliseconds(1), isSettled: true, isDragging: false))
+    }
+
+    @Test("A request on an unsettled bar waits")
+    func requestedOrderWaitsForSettle() {
+        let delay = ItemOrder.requestedSaveDelay
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: delay, isSettled: false, isDragging: false))
+    }
+
+    @Test("A request while an item is dragged waits")
+    func requestedOrderWaitsForDrag() {
+        let delay = ItemOrder.requestedSaveDelay
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: delay, isSettled: true, isDragging: true))
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: delay, isSettled: false, isDragging: true))
+    }
+
+    @Test("Without a request nothing is saved, however settled the bar is")
+    func plainReadNeverSaves() {
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: nil, isSettled: true, isDragging: false))
+        #expect(!ItemOrder.shouldSaveRequestedOrder(sinceRequest: nil, isSettled: false, isDragging: true))
+    }
+
+    @Test("Keys with a namespace, a colon and an identifier survive sanitising and keep an absent item's place")
+    func mergeKeepsKeysOfTheNewBackend() {
+        let wifi = "com.apple.controlcenter:WiFi"
+        let focus = "com.apple.controlcenter:FocusModes"
+        let clock = "com.apple.MenuBarAgent:com.apple.menuextra.clock"
+        let saved = [wifi, focus, clock]
+        #expect(ItemOrder.sanitized(saved) == saved)
+        #expect(ItemOrder.merge(saved: saved, current: [wifi, clock]) == saved)
+        #expect(ItemOrder.merge(saved: saved, current: [clock, wifi]) == [clock, wifi, focus])
+    }
+
     // MARK: Settings
 
     @Test("ItemOrder is an importable string array")

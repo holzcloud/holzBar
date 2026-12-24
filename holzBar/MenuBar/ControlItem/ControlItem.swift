@@ -322,6 +322,13 @@ final class ControlItem {
         }
 
         if isSectionDivider {
+            // The dividers come out of the menu bar while the manager is switched off and return
+            // when it is switched on.
+            observers.append(
+                ObservationLoop.observe { general.managesMenuBar } onChange: { [weak self] _ in
+                    self?.updateMenuBarPresence()
+                }
+            )
             observers.append(
                 ObservationLoop.observe { advanced.sectionDividerStyle } onChange: { [weak self] _ in
                     self?.updateStatusItem()
@@ -366,11 +373,25 @@ final class ControlItem {
                 removeFromMenuBar()
             }
         case .hidden:
-            if !statusItem.isVisible {
-                addToMenuBar()
+            // With the manager switched off the divider stays out; its preferred position is
+            // kept, so it returns to its place when the manager is switched on.
+            if ManagerSwitch.dividerBelongsInMenuBar(
+                isAlwaysHidden: false,
+                alwaysHiddenEnabled: appState.settings.advanced.enableAlwaysHiddenSection,
+                isOn: appState.settings.general.managesMenuBar
+            ) {
+                if !statusItem.isVisible {
+                    addToMenuBar()
+                }
+            } else {
+                removeFromMenuBar()
             }
         case .alwaysHidden:
-            if appState.settings.advanced.enableAlwaysHiddenSection {
+            if ManagerSwitch.dividerBelongsInMenuBar(
+                isAlwaysHidden: true,
+                alwaysHiddenEnabled: appState.settings.advanced.enableAlwaysHiddenSection,
+                isOn: appState.settings.general.managesMenuBar
+            ) {
                 addToMenuBar()
             } else {
                 removeFromMenuBar()
@@ -881,8 +902,12 @@ final class ControlItem {
         switch event.type {
         case .leftMouseDown:
             let modifierFlags = NSEvent.heldModifierFlags
+            let click = ManagerSwitch.iconClick(
+                isOn: appState?.settings.general.managesMenuBar ?? true,
+                hubIsActive: appState?.notchHub.isActive ?? false
+            )
 
-            if modifierFlags == .control {
+            if modifierFlags == .control || click == .showMenu {
                 // Shown from a run loop block, not from a task: the menu's tracking loop
                 // inside a main-actor job would hold back every other main-actor job while
                 // the menu is open, on macOS 27 clicks on the clock, battery, Wi-Fi and
@@ -895,6 +920,12 @@ final class ControlItem {
                 }
                 // A block added to a run loop does not wake it up by itself.
                 CFRunLoopWakeUp(CFRunLoopGetMain())
+                return
+            }
+
+            // Nothing is hidden while the menu bar manager is off: the icon opens the hub.
+            if click == .openHub {
+                appState?.notchHub.toggle()
                 return
             }
 
@@ -932,10 +963,6 @@ final class ControlItem {
 
     /// Creates a menu to show under the control item.
     private func createMenu(with appState: AppState) -> NSMenu {
-        func hotkey(withAction action: HotkeyAction) -> Hotkey? {
-            appState.settings.hotkeys.hotkey(withAction: action)
-        }
-
         let menu = NSMenu(title: "holzBar")
 
         let settingsItem = NSMenuItem(
@@ -945,6 +972,31 @@ final class ControlItem {
         )
         settingsItem.keyEquivalentModifierMask = .command
         menu.addItem(settingsItem)
+
+        // While the menu bar manager is off there is nothing to arrange, search or toggle.
+        if ManagerSwitch.menuOffersSectionCommands(isOn: appState.settings.general.managesMenuBar) {
+            addSectionCommands(to: menu, with: appState)
+        }
+
+        menu.addItem(.separator())
+
+        let quitItem = NSMenuItem(
+            title: String(localized: "Quit holzBar"),
+            action: #selector(NSApp.terminate),
+            keyEquivalent: "q"
+        )
+        quitItem.keyEquivalentModifierMask = .command
+        menu.addItem(quitItem)
+
+        return menu
+    }
+
+    /// Adds the commands of the menu bar manager to the menu: arranging, searching, the sections,
+    /// the profiles and, on macOS 27, restart and pause.
+    private func addSectionCommands(to menu: NSMenu, with appState: AppState) {
+        func hotkey(withAction action: HotkeyAction) -> Hotkey? {
+            appState.settings.hotkeys.hotkey(withAction: action)
+        }
 
         let arrangeItem = NSMenuItem(
             title: String(localized: "Arrange Menu Bar…"),
@@ -1049,18 +1101,6 @@ final class ControlItem {
             menu.addItem(.separator())
             commandItems.forEach(menu.addItem)
         }
-
-        menu.addItem(.separator())
-
-        let quitItem = NSMenuItem(
-            title: String(localized: "Quit holzBar"),
-            action: #selector(NSApp.terminate),
-            keyEquivalent: "q"
-        )
-        quitItem.keyEquivalentModifierMask = .command
-        menu.addItem(quitItem)
-
-        return menu
     }
 
     /// Shows the control item's menu.

@@ -77,6 +77,15 @@ final class GeneralSettings {
         }
     }
 
+    /// A Boolean value that indicates whether holzBar manages the menu bar: hides items behind
+    /// its dividers, opens the Shelf and arranges items. Off, it hides nothing and keeps the saved
+    /// layout untouched. Stored on this Mac only.
+    var managesMenuBar = true {
+        didSet {
+            Defaults.set(managesMenuBar, forKey: .managesMenuBar)
+        }
+    }
+
     /// The location where the holzBar Shelf appears.
     var shelfLocation: HolzBarShelfLocation = .dynamic {
         didSet {
@@ -135,6 +144,14 @@ final class GeneralSettings {
     var commandDragSetsSection = true {
         didSet {
             Defaults.set(commandDragSetsSection, forKey: .commandDragSetsSection)
+        }
+    }
+
+    /// A Boolean value that indicates whether holzBar puts the items of the bar back in the saved
+    /// order when macOS or an app moves them (macOS 27). Stored on this Mac only.
+    var restoresItemOrder = false {
+        didSet {
+            Defaults.set(restoresItemOrder, forKey: .restoresItemOrder)
         }
     }
 
@@ -221,7 +238,10 @@ final class GeneralSettings {
     /// it is turned on, and the display under the mouse pointer is one it is
     /// used on.
     var usesShelf: Bool {
-        useShelf && shelfDisplays.includes(NSScreen.screenWithMouse ?? NSScreen.main)
+        ManagerSwitch.usesShelf(
+            requested: useShelf && shelfDisplays.includes(NSScreen.screenWithMouse ?? NSScreen.main),
+            isOn: managesMenuBar
+        )
     }
 
     /// A Boolean value that indicates whether the hidden section
@@ -314,6 +334,7 @@ final class GeneralSettings {
         Defaults.ifPresent(key: .showsHiddenItemCount, assign: &showsHiddenItemCount)
         Defaults.ifPresent(key: .customHolzBarIconIsTemplate, assign: &customHolzBarIconIsTemplate)
         Defaults.ifPresent(key: .useShelf, assign: &useShelf)
+        Defaults.ifPresent(key: .managesMenuBar, assign: &managesMenuBar)
         Defaults.ifPresent(key: .showOnClick, assign: &showOnClick)
         Defaults.ifPresent(key: .showOnHover, assign: &showOnHover)
         Defaults.ifPresent(key: .showOnScroll, assign: &showOnScroll)
@@ -353,6 +374,7 @@ final class GeneralSettings {
         Defaults.ifPresent(key: .clockOpensNotificationCenter, assign: &clockOpensNotificationCenter)
         Defaults.ifPresent(key: .appliesLayoutChangesImmediately, assign: &appliesLayoutChangesImmediately)
         Defaults.ifPresent(key: .commandDragSetsSection, assign: &commandDragSetsSection)
+        Defaults.ifPresent(key: .restoresItemOrder, assign: &restoresItemOrder)
         Defaults.ifPresent(key: .standInIcons, assign: &standInIcons)
         Defaults.ifPresent(key: .showsNotchOverflowInShelf, assign: &showsNotchOverflowInShelf)
         Defaults.ifPresent(key: .smartCategories, assign: &smartCategories)

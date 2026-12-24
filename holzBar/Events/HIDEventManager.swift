@@ -264,6 +264,7 @@ final class HIDEventManager {
         // still has to pause show on hover.
         let usesShelfEverywhere = general.useShelf && NSScreen.screens.allSatisfy { general.shelfDisplays.includes($0) }
         return InputMonitors.Settings(
+            managesMenuBar: general.managesMenuBar,
             showOnClick: general.showOnClick,
             showOnHover: general.showOnHover,
             showOnScroll: general.showOnScroll,
@@ -272,7 +273,10 @@ final class HIDEventManager {
             secondaryContextMenu: advanced.enableSecondaryContextMenu,
             usesShelf: usesShelfEverywhere,
             showAllSectionsOnUserDrag: advanced.showAllSectionsOnUserDrag,
-            savesUserArrangement: MenuBarBackends.current.canMoveItems,
+            savesUserArrangement: InputMonitors.recordsUserArrangement(
+                backendMovesItems: MenuBarBackends.current.canMoveItems,
+                restoresSavedOrder: general.restoresItemOrder
+            ),
             setsSectionOnCommandDrag: MenuBarBackendKind.current == .accessibility27 && general.commandDragSetsSection,
             // Read here, not from events: ⌘ may be held already when the switch turns on or holzBar starts.
             commandHeld: NSEvent.modifierFlags.contains(.command),
@@ -295,13 +299,26 @@ final class HIDEventManager {
     /// HID mouse-moved tap, for one, woke it on every mouse move even with "Show on
     /// hover" off. So a monitor runs only while the manager is enabled and
     /// `InputMonitors.needed(for:)` contains its kind. The macOS 27 system item click
-    /// tap is needed whenever the manager is enabled.
+    /// tap is needed whenever the manager is enabled and managing the menu bar. While the menu bar
+    /// manager is off no monitor runs without Accessibility (`ManagerSwitch.monitorsMayRun`), so
+    /// creating one never makes macOS ask for access; a module that is on gets its monitors as soon
+    /// as it has the permission.
     private func updateMonitors() {
-        var settings = InputMonitors.Settings()
-        if isEnabled, let appState {
+        // Not managing the menu bar until the settings below say so, which also keeps the
+        // click bridge off whenever no monitor may run.
+        var settings = InputMonitors.Settings(managesMenuBar: false)
+        if isEnabled, let appState, monitorsMayRun(appState: appState) {
             settings = inputMonitorSettings(appState: appState)
         }
         apply(settings)
+    }
+
+    /// Whether any monitor or tap may run now: see `ManagerSwitch.monitorsMayRun`.
+    private func monitorsMayRun(appState: AppState) -> Bool {
+        ManagerSwitch.monitorsMayRun(
+            isOn: appState.settings.general.managesMenuBar,
+            hasAccessibility: appState.permissions.accessibility.hasPermission
+        )
     }
 
     /// The ⌘ Command key went down or up. Does nothing but re-decide the monitors.
@@ -375,10 +392,12 @@ final class HIDEventManager {
             collapseDragReveal()
         }
         if let systemItemClickBridge {
-            if isEnabled, !isSystemItemClickBridgeRunning {
+            // The click bridge serves the manager's own items, so it follows the switch too.
+            let bridgeIsWanted = isEnabled && settings.managesMenuBar
+            if bridgeIsWanted, !isSystemItemClickBridgeRunning {
                 systemItemClickBridge.start()
                 isSystemItemClickBridgeRunning = true
-            } else if !isEnabled, isSystemItemClickBridgeRunning {
+            } else if !bridgeIsWanted, isSystemItemClickBridgeRunning {
                 systemItemClickBridge.stop()
                 isSystemItemClickBridgeRunning = false
             }
@@ -424,6 +443,8 @@ final class HIDEventManager {
                 if hasPermission {
                     self?.healthCheck()
                 }
+                // A module that has just obtained the permission gets its monitors at once.
+                self?.updateMonitors()
             }
         )
 
@@ -759,8 +780,11 @@ extension HIDEventManager {
     /// appearance), so the sections the user arranged are saved before anything restores the old
     /// ones.
     private func handleArrangementEnd(with event: NSEvent, alreadySaved: Bool) {
+        // holzBar's own release (the order restore's drag, a click it replays) is not an
+        // arrangement by the user; saving after it would store a half-restored bar as the order.
         guard
             !alreadySaved,
+            event.cgEvent?.getIntegerValueField(.eventSourceUserData) != HIDEventManager.menuBarActivationMarker,
             event.modifierFlags.contains(.command),
             let appState,
             let screen = bestScreen(appState: appState),

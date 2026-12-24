@@ -100,10 +100,12 @@ final class AppPermissions {
         }
     }
 
-    /// Checks every permission again (see ``Permission/refresh()``).
+    /// Checks every permission again (see ``Permission/refresh(polling:)``). While the menu bar
+    /// manager is switched off no check repeats on its own (``Permission/managerPolls``).
     func refresh() {
+        let polling = Permission.managerPolls
         for permission in allPermissions {
-            permission.refresh()
+            permission.refresh(polling: polling)
         }
     }
 

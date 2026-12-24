@@ -88,6 +88,28 @@ nonisolated enum ItemOrder {
         return Array(result.prefix(maximumKeys))
     }
 
+    /// How long a requested save of the order waits before a read may take it: the bar needs this
+    /// long to take the arrangement. The one delayed read that the request schedules runs after it.
+    static let requestedSaveDelay = Duration.milliseconds(1500)
+
+    /// Whether a requested save of the order may run now. An order is the user's only when it was
+    /// asked for after an arrangement (a drop, a drag, an apply), has waited `requestedSaveDelay`
+    /// and is read from a settled bar: never from a bar that is still rearranging after the
+    /// arrangement, a wake or a display change, never while an item is being dragged, and never
+    /// from a plain read of the bar. So any other read that runs inside the delay leaves the
+    /// request for the delayed one. A request that is held back is not lost; the caller keeps it
+    /// for the next read.
+    ///
+    /// - Parameters:
+    ///   - sinceRequest: The time since the order was last asked to be saved, or `nil` when it
+    ///     was not.
+    static func shouldSaveRequestedOrder(sinceRequest: Duration?, isSettled: Bool, isDragging: Bool) -> Bool {
+        guard let sinceRequest, sinceRequest >= requestedSaveDelay else {
+            return false
+        }
+        return isSettled && !isDragging
+    }
+
     private static func valid(_ keys: [String]) -> [String] {
         var seen = Set<String>()
         return keys.filter { key in

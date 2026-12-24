@@ -57,7 +57,7 @@ holzBar follows ideas of these apps too, and takes no code from them:
     Ideas: type to find and drag to arrange in the Shelf, closed apps shown dimmed,
     built-in items and app launchers, animation styles, opening Notification Center
     from the clock, the drawn layout editor, the choice per display, menu bar icon
-    styles and short names in the search.
+    styles, short names in the search and putting items back in their saved order.
 
     Vorssaint (https://github.com/vorssaint/vorssaint-utils)
     Copyright 2026 Vorssaint; GNU General Public License, version 3 or later
@@ -148,6 +148,11 @@ holzBar follows ideas of these apps too, and takes no code from them:
     Proprietary
     Ideas: showing the unread counts of apps, read from the Dock, in the menu bar,
     groups of them and dimming them at zero.
+
+    Fire from Ice (https://github.com/pdurlej/fire-from-ice)
+    by pdurlej; GNU General Public License, version 3
+    Idea: a local MCP server for AI assistants. holzBar's code for it was written in a
+    documented clean-room process.
 
 Later previews of RabenkoYevhenii's macOS 27 branch of Ice
 (https://github.com/RabenkoYevhenii/Ice, GPL-3.0) were a reference for fixes on

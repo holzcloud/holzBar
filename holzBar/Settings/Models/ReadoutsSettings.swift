@@ -10,10 +10,10 @@ import Foundation
 import Observation
 
 /// Model for the System readouts module's own settings: how the network speed counts, which tiles
-/// show, whether the CPU tile carries the thermal state line, how often the tiles read and
-/// whether the GPU load is read, which uses a private macOS interface. The unit and the GPU
-/// switch also serve the widgets, so they work while the module is off. It saves itself in its
-/// `didSet`.
+/// show, whether the CPU tile carries the thermal state line, which status rows show under the
+/// tiles, how often the tiles read, whether the GPU load is read, which uses a private macOS
+/// interface, and whether the tab offers the Wi-Fi scan. The unit and the GPU switch also serve
+/// the widgets, so they work while the module is off. It saves itself in its `didSet`.
 @MainActor
 @Observable
 final class ReadoutsSettings {
@@ -35,9 +35,10 @@ final class ReadoutsSettings {
         }
     }
 
-    /// The ids of the tiles that are on, and "thermal" for the thermal state line; `nil` means
-    /// every tile is on, as long as the user has not chosen. Use ``isOn(_:)`` and
-    /// ``setTile(_:on:)``.
+    /// The ids of the tiles that are on, "thermal" for the thermal state line, "input" for the sound
+    /// input row and "networkType" for the network type row; `nil` means everything is on, as long
+    /// as the user has not chosen. Use ``isOn(_:)``, ``setTile(_:on:)``, ``setThermalLine(_:)``,
+    /// ``setInput(_:)`` and ``setNetworkType(_:)``.
     private(set) var enabledTiles: [String]? {
         didSet {
             if let enabledTiles {
@@ -72,6 +73,18 @@ final class ReadoutsSettings {
         }
     }
 
+    /// Whether the tab offers the Wi-Fi scan: the Wi-Fi scan switch. It needs Location Services,
+    /// so it is off by default and stored on this Mac only. holzBar asks for the permission only
+    /// when the user turns it on, after saying why.
+    var scansWiFi = false {
+        didSet {
+            guard scansWiFi != oldValue else {
+                return
+            }
+            Defaults.set(scansWiFi, forKey: .readoutsScansWiFi)
+        }
+    }
+
     @ObservationIgnored private weak var appState: AppState?
 
     /// Whether a tile is on.
@@ -94,11 +107,32 @@ final class ReadoutsSettings {
         enabledTiles = ReadoutTileChoice.setting(ReadoutTileChoice.thermalID, on: on, stored: enabledTiles)
     }
 
+    /// Whether the tab shows the row of the sound input under the tiles.
+    var showsInput: Bool {
+        ReadoutTileChoice.isOn(ReadoutTileChoice.inputID, stored: enabledTiles)
+    }
+
+    /// Switches the row of the sound input on or off.
+    func setInput(_ on: Bool) {
+        enabledTiles = ReadoutTileChoice.setting(ReadoutTileChoice.inputID, on: on, stored: enabledTiles)
+    }
+
+    /// Whether the tab shows the row of the network type under the tiles.
+    var showsNetworkType: Bool {
+        ReadoutTileChoice.isOn(ReadoutTileChoice.networkTypeID, stored: enabledTiles)
+    }
+
+    /// Switches the row of the network type on or off.
+    func setNetworkType(_ on: Bool) {
+        enabledTiles = ReadoutTileChoice.setting(ReadoutTileChoice.networkTypeID, on: on, stored: enabledTiles)
+    }
+
     /// Loads the stored settings. A stored value that is not a unit is ignored, a tile list keeps
     /// only known ids and a refresh snaps to the nearest choice.
     func performSetup(with appState: AppState) {
         self.appState = appState
         Defaults.ifPresent(key: .readoutsReadsGPU, assign: &readsGPU)
+        Defaults.ifPresent(key: .readoutsScansWiFi, assign: &scansWiFi)
         Defaults.ifPresent(key: .readoutsRateUnit) { (rawValue: Int) in
             if let unit = ReadoutRateUnit(rawValue: rawValue) {
                 rateUnit = unit

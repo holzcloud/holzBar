@@ -9,7 +9,8 @@
 
 import SwiftUI
 
-@main
+/// The app. `HolzBarMain` starts it, after it has found out that this start is not the relay of an
+/// AI assistant.
 struct HolzBarApp: App {
     @NSApplicationDelegateAdaptor var appDelegate: AppDelegate
 

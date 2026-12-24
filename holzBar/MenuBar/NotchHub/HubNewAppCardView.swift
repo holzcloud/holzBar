@@ -33,10 +33,9 @@ protocol HubNewAppQuestionSource: AnyObject {
 /// the look of the expanded notification card (white 4.5 % fill, white 6 % border, radius 14).
 ///
 /// One app gives the single card with the text chip Don't ask again; several give one combined
-/// card with at most ``DesignTokens/Comfort/combinedQuestionMaxRows`` rows. The card is at most
-/// ``DesignTokens/Indicator/cardMaximumHeight`` high: a card that is taller, because its chips
-/// wrapped, scrolls inside itself and never grows the hub. It has no close button; Don't ask
-/// again is the way to dismiss it.
+/// card with at most ``DesignTokens/Comfort/combinedQuestionMaxRows`` rows. The card is as tall as
+/// its chips, and the Overview grows with it. It has no close button; Don't ask again is the way
+/// to dismiss it.
 struct HubNewAppCardView: View {
     let source: any HubNewAppQuestionSource
 
@@ -50,20 +49,13 @@ struct HubNewAppCardView: View {
         let questions = source.hubQuestions
         let radius = CGFloat(DesignTokens.Hub.tileRadius)
         let fill = reduceTransparency ? DesignTokens.Hub.tileFillAlphaOpaque : DesignTokens.Hub.tileFillAlpha
-        ViewThatFits(in: .vertical) {
-            content(for: questions)
-            ScrollView {
-                content(for: questions)
+        content(for: questions)
+            .background(.white.opacity(fill), in: HolzBarTheme.shape(radius))
+            .overlay {
+                HolzBarTheme.shape(radius)
+                    .stroke(.white.opacity(contrast == .increased ? 0.4 : 0.06), lineWidth: HolzBarTheme.Spacing.hairline)
             }
-            .scrollIndicators(.hidden)
-        }
-        .frame(maxWidth: .infinity, maxHeight: DesignTokens.Indicator.cardMaximumHeight, alignment: .topLeading)
-        .background(.white.opacity(fill), in: HolzBarTheme.shape(radius))
-        .overlay {
-            HolzBarTheme.shape(radius)
-                .stroke(.white.opacity(contrast == .increased ? 0.4 : 0.06), lineWidth: HolzBarTheme.Spacing.hairline)
-        }
-        .clipShape(HolzBarTheme.shape(radius))
+            .clipShape(HolzBarTheme.shape(radius))
     }
 
     private func content(for questions: [NewAppQuestion.App]) -> some View {

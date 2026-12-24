@@ -419,6 +419,13 @@ final class Concealer27 {
                 update()
             }
         )
+        // Turning the manager off empties the target, which releases every item at once; turning
+        // it on applies the saved layout again. Nothing is read or written differently.
+        observers.append(
+            ObservationLoop.observe { general.managesMenuBar } onChange: { [weak self] _ in
+                self?.update()
+            }
+        )
         // The applications MenuBarAgent cannot name follow the items of every read; nothing is
         // polled.
         observers.append(
@@ -709,7 +716,10 @@ final class Concealer27 {
             let remaining = concealed.subtracting(liveActivityOwners).subtracting(LiveActivityItem.measuredHosts)
             return remaining.isEmpty ? nil : remaining
         }
-        let target: [Set<String>] = pause.target(restartBreaker.isTripped(at: .now) ? [] : releaseHold.target(planned))
+        let target: [Set<String>] = ManagerSwitch.target(
+            pause.target(restartBreaker.isTripped(at: .now) ? [] : releaseHold.target(planned)),
+            isOn: appState.settings.general.managesMenuBar
+        )
         // What the follow-up's checks would look at, to tell an update that changed nothing.
         let basis = ConcealmentFollowUp27.Basis(
             target: target,
@@ -1550,7 +1560,8 @@ final class Concealer27 {
     /// every application it has seen on the bar or in the layout, so only new ones are
     /// placed, and the first run only records what is there.
     func placeNewApplications(items: [MenuBarItem]) {
-        guard let appState else {
+        // Nothing is placed, recorded or asked while the menu bar is not managed.
+        guard let appState, appState.settings.general.managesMenuBar else {
             return
         }
         let bundleIDs = Set(items.compactMap { item -> String? in

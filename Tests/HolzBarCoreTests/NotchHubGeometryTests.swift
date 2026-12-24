@@ -193,22 +193,165 @@ struct NotchHubGeometryTests {
         #expect(Geometry.island(display: notchedA, contentHeight: -1, width: 560) == nil)
     }
 
-    @Test("The content height: 110 for a module, 110 to 190 by preference, the Overview by its rows of cards")
-    func contentHeightRules() {
-        #expect(Geometry.contentHeight(overviewTileCount: nil) == 110)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: 160) == 160)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: 300) == 190)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: 50) == 110)
-        #expect(Geometry.contentHeight(overviewTileCount: nil, preferred: .nan) == 110)
-        #expect(Geometry.contentHeight(overviewTileCount: 0) == 190)
-        #expect(Geometry.contentHeight(overviewTileCount: -3) == 190)
+    private func withInset(_ display: Geometry.Display, _ inset: Double) -> Geometry.Display {
+        var result = display
+        result.bottomInset = inset
+        return result
+    }
+
+    @Test("The content limit is the room between the island's chrome and the usable bottom of the screen")
+    func contentLimitValues() {
+        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 30) == 842)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, 70), buttonSize: 30) == 784)
+        #expect(Geometry.contentLimit(display: notchedA, buttonSize: 26) == 846)
+    }
+
+    @Test("Without a Dock at the bottom the island keeps the larger margin to the bottom edge")
+    func contentLimitMargins() {
+        #expect(Geometry.bottomEdgeMargin > Geometry.screenMargin)
+        let withDock = Geometry.contentLimit(display: withInset(notchedA, 1), buttonSize: 30)
+        let without = Geometry.contentLimit(display: notchedA, buttonSize: 30)
+        #expect(withDock - without == Geometry.bottomEdgeMargin - Geometry.screenMargin - 1)
+    }
+
+    @Test("The open island at the content limit ends the margin above the usable bottom of the screen")
+    func contentLimitFillsTheScreen() throws {
+        let displays = [notchedA, notchedC, notchless, islandDisplay]
+        for display in displays {
+            for inset in [0.0, 64] {
+                for buttonSize in [30.0, 26] {
+                    let shown = withInset(display, inset)
+                    let limit = Geometry.contentLimit(display: shown, buttonSize: buttonSize)
+                    let layout = try island(shown, contentHeight: limit, buttonSize: buttonSize)
+                    let margin = inset > 0 ? Geometry.screenMargin : Geometry.bottomEdgeMargin
+                    #expect(layout.shape.maxY == shown.height - inset - margin)
+                }
+            }
+        }
+    }
+
+    @Test("The content limit never goes below the standard height and ignores a bottom inset that makes no sense")
+    func contentLimitFloor() {
+        let short = Geometry.Display(width: 1512, height: 200, menuBarHeight: 32, notch: nil)
+        #expect(Geometry.contentLimit(display: short) == 110)
+        let unusable = Geometry.Display(width: 0, height: .nan, menuBarHeight: 32, notch: nil)
+        #expect(Geometry.contentLimit(display: unusable) == 110)
+        let plain = Geometry.contentLimit(display: notchedA)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, .nan)) == plain)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, .infinity)) == plain)
+        #expect(Geometry.contentLimit(display: withInset(notchedA, -40)) == plain)
+    }
+
+    @Test("The floor wins over the margin where the display is too short to keep it")
+    func contentLimitFloorWinsOverMargin() throws {
+        let short = Geometry.Display(width: 1512, height: 200, menuBarHeight: 32, notch: nil)
+        let limit = Geometry.contentLimit(display: short)
+        #expect(limit == DesignTokens.Island.contentHeight)
+        let layout = try island(short, contentHeight: limit, buttonSize: DesignTokens.Island.buttonSizes[0])
+        #expect(layout.shape.maxY > short.height - Geometry.bottomEdgeMargin)
+    }
+
+    @Test("A placement keeps the Dock's bottom inset of the display")
+    func placementKeepsBottomInset() {
+        for base in [notchedA, notchless, islandDisplay] {
+            let shown = withInset(base, 64)
+            for placement in [Geometry.Placement.atNotch, .belowNotch] {
+                #expect(Geometry.display(for: placement, base: shown).bottomInset == 64)
+            }
+        }
+    }
+
+    @Test("The pinned footer takes at most half of the content limit")
+    func pinnedFooterLimitRules() {
+        #expect(Geometry.pinnedFooterLimit(contentLimit: 842) == 421)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: 110) == 55)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: -5) == 0)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: .nan) == 0)
+        #expect(Geometry.pinnedFooterLimit(contentLimit: .infinity) == 0)
+    }
+
+    @Test("The scrolling part of a page is at least the standard height less its footer")
+    func pageContentFloorRules() {
+        #expect(Geometry.pageContentFloor(footerHeight: 0) == 110)
+        #expect(Geometry.pageContentFloor(footerHeight: 30) == 80)
+        #expect(Geometry.pageContentFloor(footerHeight: 400) == 0)
+        #expect(Geometry.pageContentFloor(footerHeight: -30) == 110)
+        #expect(Geometry.pageContentFloor(footerHeight: .nan) == 110)
+    }
+
+    @Test("A page scrolls only where it is taller than the limit")
+    func pageOverflowRules() {
+        #expect(!Geometry.pageOverflows(842, limit: 842))
+        #expect(Geometry.pageOverflows(843, limit: 842))
+        #expect(!Geometry.pageOverflows(.nan, limit: 842))
+        #expect(!Geometry.pageOverflows(900, limit: .nan))
+        #expect(!Geometry.pageOverflows(900, limit: .infinity))
+    }
+
+    @Test("A page height is recorded only when it is usable and differs from the one held")
+    func recordedPageHeightRules() {
+        #expect(Geometry.recordedPageHeight(current: nil, measured: 200.2) == 201)
+        #expect(Geometry.recordedPageHeight(current: 201, measured: 200.2) == nil)
+        #expect(Geometry.recordedPageHeight(current: 201, measured: 300) == 300)
+        #expect(Geometry.recordedPageHeight(current: 201, measured: .nan) == nil)
+        #expect(Geometry.recordedPageHeight(current: nil, measured: -1) == nil)
+        #expect(Geometry.recordedPageHeight(current: nil, measured: 0) == 0)
+    }
+
+    @Test("An adaptive grid fits as many columns as the width allows, and at least one")
+    func adaptiveColumnCountRules() {
+        #expect(Geometry.adaptiveColumnCount(width: 500, itemWidth: 80, spacing: 10) == 5)
+        #expect(Geometry.adaptiveColumnCount(width: 440, itemWidth: 80, spacing: 10) == 5)
+        #expect(Geometry.adaptiveColumnCount(width: 439, itemWidth: 80, spacing: 10) == 4)
+        #expect(Geometry.adaptiveColumnCount(width: 50, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: 0, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: .nan, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: .infinity, itemWidth: 80, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: 500, itemWidth: 0, spacing: 10) == 1)
+        #expect(Geometry.adaptiveColumnCount(width: 500, itemWidth: 80, spacing: .nan) == 6)
+    }
+
+    @Test("A measured page height is rounded up to whole points and rejected when it makes no sense")
+    func measuredHeightRules() {
+        #expect(Geometry.measuredHeight(200.2) == 201)
+        #expect(Geometry.measuredHeight(200) == 200)
+        #expect(Geometry.measuredHeight(0) == 0)
+        #expect(Geometry.measuredHeight(.nan) == nil)
+        #expect(Geometry.measuredHeight(.infinity) == nil)
+        #expect(Geometry.measuredHeight(-1) == nil)
+    }
+
+    @Test("The content height follows the measured page between the standard height and the limit")
+    func measuredContentHeight() {
+        #expect(Geometry.contentHeight(measured: 300, overviewTileCount: nil, limit: 854) == 300)
+        #expect(Geometry.contentHeight(measured: 50, overviewTileCount: nil, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: 1000, overviewTileCount: nil, limit: 854) == 854)
+        #expect(Geometry.contentHeight(measured: 200.2, overviewTileCount: nil, limit: 854) == 201)
+        #expect(Geometry.contentHeight(measured: .nan, overviewTileCount: nil, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: 150, overviewTileCount: 9, limit: 854) == 150)
+    }
+
+    @Test("Before a page is measured the content height is estimated from the Overview's cards")
+    func estimatedContentHeight() {
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: nil, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 0, limit: 854) == 110)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: -3, limit: 854) == 110)
         for count in 1...4 {
-            #expect(Geometry.contentHeight(overviewTileCount: count) == 110)
+            #expect(Geometry.contentHeight(measured: nil, overviewTileCount: count, limit: 854) == 110)
         }
         for count in 5...8 {
-            #expect(Geometry.contentHeight(overviewTileCount: count) == 190)
+            #expect(Geometry.contentHeight(measured: nil, overviewTileCount: count, limit: 854) == 190)
         }
-        #expect(Geometry.contentHeight(overviewTileCount: 40) == 190)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 9, limit: 854) == 288)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 40, limit: 854) == 854)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 40, limit: .infinity) == 974)
+    }
+
+    @Test("A limit that is not a number or below the standard height counts as the standard height")
+    func contentHeightLimitFloor() {
+        #expect(Geometry.contentHeight(measured: 300, overviewTileCount: nil, limit: .nan) == 110)
+        #expect(Geometry.contentHeight(measured: 300, overviewTileCount: nil, limit: 50) == 110)
+        #expect(Geometry.contentHeight(measured: nil, overviewTileCount: 40, limit: .nan) == 110)
     }
 
     @Test("The seed is the notch's rectangle, or a flat strip at the top centre without a notch")
@@ -714,5 +857,162 @@ struct NotchHubGeometryTests {
         #expect(Geometry.detachedAlert(display: notchedA, valueWidth: .nan) == nil)
         #expect(Geometry.detachedAlert(display: notchedA, valueWidth: -1) == nil)
         #expect(Geometry.detachedAlert(display: notchedA, valueWidth: .infinity) == nil)
+    }
+
+    // MARK: Hub position
+
+    private let belowNotch = Geometry.Placement.belowNotch
+
+    @Test("The placement has the stored raw values 0 and 1, and a value no case knows has no placement")
+    func placementRawValues() {
+        #expect(Geometry.Placement.atNotch.rawValue == 0)
+        #expect(Geometry.Placement.belowNotch.rawValue == 1)
+        #expect(Geometry.Placement.allCases == [.atNotch, .belowNotch])
+        #expect(Geometry.Placement(rawValue: 2) == nil)
+        #expect(Geometry.Placement(rawValue: -1) == nil)
+        #expect((Geometry.Placement(rawValue: 7) ?? .atNotch) == .atNotch)
+    }
+
+    @Test("The span below the menu bar is 186 points wide, the width of a typical notch")
+    func belowMenuBarSpan() {
+        #expect(Geometry.belowMenuBarSpanWidth == 186)
+    }
+
+    @Test("At the notch the display is the base display, with a notch, an island or no cutout")
+    func atNotchLeavesTheDisplayAlone() {
+        for display in [notchedA, notchedB, notchedC, notchless, islandDisplay, islandDisplayWithoutCutout] {
+            #expect(Geometry.display(for: .atNotch, base: display) == display)
+        }
+    }
+
+    @Test("Below the notch on a notched display: the notch becomes the obstacle, the hub hangs below it")
+    func belowNotchOnANotchedDisplay() throws {
+        for display in [notchedA, notchedC] {
+            let placed = Geometry.display(for: belowNotch, base: display)
+            let notch = try #require(display.notch)
+            #expect(placed.notch == nil)
+            #expect(placed.island == notch)
+            #expect(!placed.hoverIsStrip)
+            let result = try island(placed)
+            #expect(result.isDetached)
+            #expect(result.notch == nil)
+            #expect(result.shape.x + result.shape.width / 2 == (notch.minX + notch.maxX) / 2)
+            #expect(result.shape.y == notch.height + islandGap)
+            #expect(result.hoverZone == Geometry.Rect(x: notch.minX, y: 0, width: notch.maxX - notch.minX, height: notch.height))
+            #expect(Geometry.hasDetachedIsland(display: placed))
+            for rect in [result.shape, result.contextRow, result.content, result.moduleRow] {
+                #expect(rect.minY >= notch.height + islandGap)
+            }
+        }
+    }
+
+    @Test("Below the notch on a notched display is the layout of a display without a notch, moved down")
+    func belowNotchIsTheNotchlessLayoutMovedDown() throws {
+        let placed = try island(Geometry.display(for: belowNotch, base: notchedA))
+        let plain = try island(Geometry.Display(width: 1512, height: 982, menuBarHeight: 32, notch: nil))
+        #expect(placed.shape.width == plain.shape.width)
+        #expect(placed.shape.x == plain.shape.x)
+        #expect(placed.shape.y == plain.shape.y + 32 + islandGap)
+        #expect(placed.topRowHeight == plain.topRowHeight)
+    }
+
+    @Test("Below the notch without a notch: a span of 186 centred, as high as the menu bar, the strip as hover zone")
+    func belowNotchWithoutANotch() throws {
+        let placed = Geometry.display(for: belowNotch, base: notchless)
+        #expect(placed.notch == nil)
+        #expect(placed.island == Geometry.Notch(minX: 1187, maxX: 1373, height: 24))
+        #expect(placed.hoverIsStrip)
+        let result = try island(placed)
+        #expect(result.isDetached)
+        #expect(result.notch == nil)
+        #expect(result.shape.y == 24 + islandGap)
+        #expect(result.shape.x + result.shape.width / 2 == 1280)
+        // The zone is the strip at the top edge, not the 186 wide obstacle over the menu bar.
+        #expect(result.hoverZone == Geometry.Rect(x: 1180, y: 0, width: 200, height: 3))
+        #expect(result.hoverZone.height < 24)
+        #expect(Geometry.seed(display: placed) == Geometry.Rect(x: 1180, y: 24 + islandGap, width: 200, height: 0))
+    }
+
+    @Test("Below the notch without a notch: the span is as high as the menu bar, with a fallback, and fits the display")
+    func belowNotchSpanFollowsTheDisplay() throws {
+        let unknownBar = Geometry.Display(width: 1512, height: 982, menuBarHeight: .nan, notch: nil)
+        #expect(Geometry.display(for: belowNotch, base: unknownBar).island?.height == Geometry.fallbackMenuBarHeight)
+        let narrow = Geometry.Display(width: 150, height: 300, menuBarHeight: 24, notch: nil)
+        let placed = Geometry.display(for: belowNotch, base: narrow)
+        #expect(placed.island == Geometry.Notch(minX: 0, maxX: 150, height: 24))
+    }
+
+    @Test("Below the notch, a Dynamic Island display and a display whose width makes no sense stay as they are")
+    func belowNotchLeavesOthersAlone() {
+        #expect(Geometry.display(for: belowNotch, base: islandDisplay) == islandDisplay)
+        let withBoth = Geometry.Display(
+            width: 1512, height: 982, menuBarHeight: 40,
+            notch: Geometry.Notch(minX: 663, maxX: 849, height: 32),
+            island: Geometry.Notch(minX: 726.5, maxX: 785.5, height: 40)
+        )
+        #expect(Geometry.display(for: belowNotch, base: withBoth) == withBoth)
+        for width in [0, -5, Double.nan, .infinity] {
+            let broken = Geometry.Display(width: width, height: 982, menuBarHeight: 32, notch: nil)
+            // A width that is not a number is never equal to itself, so the fields are compared.
+            let placed = Geometry.display(for: belowNotch, base: broken)
+            #expect(placed.notch == nil)
+            #expect(placed.island == nil)
+            #expect(!placed.hoverIsStrip)
+            #expect(placed.height == 982 && placed.menuBarHeight == 32)
+        }
+    }
+
+    @Test("Below the notch, a notch that makes no sense counts as none")
+    func belowNotchWithAMalformedNotch() {
+        let malformed = Geometry.Display(
+            width: 1512, height: 982, menuBarHeight: 32,
+            notch: Geometry.Notch(minX: 849, maxX: 663, height: 32)
+        )
+        let placed = Geometry.display(for: belowNotch, base: malformed)
+        #expect(placed.hoverIsStrip)
+        #expect(placed.island == Geometry.Notch(minX: 663, maxX: 849, height: 32))
+    }
+
+    @Test("Below the notch, the live state and the alert are detached like those of a Dynamic Island display")
+    func belowNotchLiveAndAlert() throws {
+        for display in [notchedA, notchedC, notchless] {
+            let placed = Geometry.display(for: belowNotch, base: display)
+            let top = try island(placed).topRowHeight
+            let live = try #require(Geometry.live(display: placed))
+            #expect(live.isDetached)
+            #expect(live.shape.minY == top + islandGap)
+            #expect(live.hoverZone == live.shape)
+            let alert = try #require(Geometry.detachedAlert(display: placed, valueWidth: 30))
+            #expect(alert.isDetached)
+            #expect(alert.shape.minY == top + islandGap)
+            // The menu bar's room is not used below the notch.
+            let tight = Geometry.LiveRoom(left: 0, right: 0)
+            #expect(Geometry.live(display: placed, room: tight) == live)
+        }
+    }
+
+    @Test("One display and one placement give one layout: at the notch it is today's, below it is detached")
+    func onePlacementOneLayout() throws {
+        for display in [notchedA, notchedB, notchedC, notchless, islandDisplay] {
+            let at = try island(Geometry.display(for: .atNotch, base: display))
+            let below = try island(Geometry.display(for: belowNotch, base: display))
+            #expect(at == (try island(display)))
+            #expect(below.isDetached)
+            #expect(below.notch == nil)
+            if display.island == nil {
+                #expect(at.isDetached == false)
+                #expect(at.notch != nil || display.notch == nil)
+                #expect(below.shape.y > at.shape.y)
+            } else {
+                #expect(below == at)
+            }
+        }
+        #expect(try island(Geometry.display(for: .atNotch, base: notchedA)).notch != nil)
+    }
+
+    @Test("A strip as hover zone does not change a layout that is not detached")
+    func hoverStripOnlyAffectsDetachedLayouts() throws {
+        let strip = Geometry.Display(width: 2560, height: 1440, menuBarHeight: 24, notch: nil, hoverIsStrip: true)
+        #expect(try island(strip) == island(notchless))
     }
 }

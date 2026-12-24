@@ -157,6 +157,27 @@ struct InputMonitorsTests {
         #expect(!kinds.contains(.mouseDragged))
     }
 
+    @Test("Where the backend cannot move items, only the restore of the saved order records the arrangement")
+    func restoreRecordsTheArrangementWhereItemsCannotMove() {
+        #expect(InputMonitors.recordsUserArrangement(backendMovesItems: true, restoresSavedOrder: false))
+        #expect(InputMonitors.recordsUserArrangement(backendMovesItems: true, restoresSavedOrder: true))
+        #expect(InputMonitors.recordsUserArrangement(backendMovesItems: false, restoresSavedOrder: true))
+        #expect(!InputMonitors.recordsUserArrangement(backendMovesItems: false, restoresSavedOrder: false))
+    }
+
+    @Test("The restore keeps the mouse-up monitor with Show all sections on drag off, and not without the manager")
+    func restoreKeepsTheMouseUpMonitor() {
+        var settings = Self.defaults
+        settings.showAllSectionsOnUserDrag = false
+        settings.hasCustomAppearance = false
+        settings.savesUserArrangement = InputMonitors.recordsUserArrangement(backendMovesItems: false, restoresSavedOrder: true)
+        let kinds = InputMonitors.needed(for: settings)
+        #expect(kinds.contains(.mouseUp))
+        #expect(!kinds.contains(.mouseDragged))
+        settings.managesMenuBar = false
+        #expect(!InputMonitors.needed(for: settings).contains(.mouseUp))
+    }
+
     @Test("Drag in the Menu Bar needs its tap only while the module is on")
     func dragInTheMenuBarNeedsItsTapOnlyWhileOn() {
         #expect(!InputMonitors.needed(for: Self.defaults).contains(.menuBarDrag))
@@ -211,6 +232,46 @@ struct InputMonitorsTests {
         defaults.setsSectionOnCommandDrag = true
         defaults.commandHeld = true
         #expect(InputMonitors.needed(for: defaults) == without.union([.modifierFlags, .mouseDown, .mouseUp, .mouseDragged]))
+    }
+
+    @Test("With the menu bar manager off, nothing of its own features needs a monitor")
+    func managerOffNeedsNoMonitor() {
+        var everything = Self.defaults
+        everything.showOnHover = true
+        everything.savesUserArrangement = true
+        everything.setsSectionOnCommandDrag = true
+        everything.countsUsage = true
+        everything.commandHeld = true
+        #expect(!InputMonitors.needed(for: everything).isEmpty)
+        everything.managesMenuBar = false
+        #expect(InputMonitors.needed(for: everything).isEmpty)
+        // The same settings with the switch on keep what they had.
+        everything.managesMenuBar = true
+        #expect(InputMonitors.needed(for: everything).contains(.mouseMoved))
+        #expect(InputMonitors.needed(for: everything).contains(.mouseDown))
+    }
+
+    @Test("With the menu bar manager off, the Drag in the Menu Bar module still gets its monitors")
+    func managerOffKeepsDragInTheMenuBar() {
+        var settings = InputMonitors.Settings()
+        settings.managesMenuBar = false
+        settings.dragsWithoutCommand = true
+        #expect(InputMonitors.needed(for: settings) == [.menuBarDrag])
+        settings.showOnClick = true
+        settings.showAllSectionsOnUserDrag = true
+        #expect(InputMonitors.needed(for: settings) == [.menuBarDrag])
+    }
+
+    @Test("With the menu bar manager off, a custom appearance is decided as before")
+    func managerOffKeepsTheAppearanceMonitors() {
+        var settings = InputMonitors.Settings()
+        settings.hasCustomAppearance = true
+        let withManager = InputMonitors.needed(for: settings)
+        settings.managesMenuBar = false
+        #expect(InputMonitors.needed(for: settings) == withManager)
+        #expect(withManager == [.mouseUp, .modifierFlags])
+        settings.commandHeld = true
+        #expect(InputMonitors.needed(for: settings).contains(.mouseDragged))
     }
 
     @Test("The default settings need no monitor")

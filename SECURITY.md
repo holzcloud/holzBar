@@ -21,7 +21,7 @@ Only the newest stable release, the newest beta and `main` receive security fixe
 - **Private logs.** Personal data (item names, bundle identifiers, profile names, paths) is logged as private or hashed.
 - **Settings are input, not code.** Imported settings are decoded only as property lists and JSON, limited to holzBar's own keys with the expected type and range. A settings file, a URL command or a Shortcut never creates, changes or approves a script, and scripts run only from the folder the user chose, after the user approved their exact content.
 - **Releases you can check.** Releases are signed with holzBar's own certificate and carry a GitHub build provenance attestation and SLSA Build Level 3 provenance; verify them against the release workflow and the tag ([docs/signing.md](docs/signing.md)). holzBar has no Apple Developer ID and is not notarized.
-- **A guarded pipeline.** `main` accepts only pull requests with green checks, and a release is built only from a `v*` tag on `main`. Every GitHub Action is pinned by commit SHA and kept current by Dependabot; CodeQL runs weekly, OpenSSF Scorecard rates the repository, and secret scanning with push protection is on.
+- **A guarded pipeline.** `main` accepts only pull requests with green checks, and a release is built only from a `v*` tag on `main`. Every GitHub Action is pinned by commit SHA and kept current by Dependabot; CodeQL runs on demand, OpenSSF Scorecard rates the repository, and secret scanning with push protection is on.
 
 ## Threat register
 

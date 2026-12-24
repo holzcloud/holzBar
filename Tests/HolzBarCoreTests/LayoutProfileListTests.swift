@@ -331,6 +331,39 @@ struct LayoutProfileListTests {
         #expect(accepted.ignored.isEmpty)
     }
 
+    @Test("A list is over the import limit only past 100 valid profiles")
+    func importLimitBoundary() throws {
+        let within = try data((0..<LayoutProfileList.maximumProfiles).map { element("Profile \($0)") })
+        let over = try data((0...LayoutProfileList.maximumProfiles).map { element("Profile \($0)") })
+        #expect(!LayoutProfileList.isOverTransferLimit(within))
+        #expect(LayoutProfileList.isOverTransferLimit(over))
+        #expect(!LayoutProfileList.isOverTransferLimit(Data("[]".utf8)))
+    }
+
+    @Test("A list far past the stored cap is over the import limit")
+    func importLimitVeryLongList() throws {
+        let input = try data((0..<1200).map { element("Profile \($0)", items: [:], apps: [:]) })
+        #expect(LayoutProfileList.isOverTransferLimit(input))
+        let past = try data((0..<(LayoutProfileList.maximumStoredProfiles + 500)).map { element("Profile \($0)", items: [:], apps: [:]) })
+        #expect(LayoutProfileList.isOverTransferLimit(past))
+    }
+
+    @Test("Elements that cannot be decoded do not count toward the import limit")
+    func importLimitIgnoresBrokenElements() throws {
+        let good = (0..<LayoutProfileList.maximumProfiles).map { element("Profile \($0)") }
+        let broken: [[String: Any]] = (0..<50).map { _ in ["name": 7] }
+        let blank = [element("  "), element("")]
+        #expect(!LayoutProfileList.isOverTransferLimit(try data(good + broken + blank)))
+        #expect(LayoutProfileList.isOverTransferLimit(try data(good + broken + [element("One more")])))
+    }
+
+    @Test("Data that is not a list is not over the import limit")
+    func importLimitNotAList() {
+        #expect(!LayoutProfileList.isOverTransferLimit(Data("{\"a\":1}".utf8)))
+        #expect(!LayoutProfileList.isOverTransferLimit(Data("not json".utf8)))
+        #expect(!LayoutProfileList.isOverTransferLimit(Data(repeating: 0x20, count: LayoutProfileList.maximumDataSize + 1)))
+    }
+
     @Test("A LayoutProfiles value that is not a list is removed and reported")
     func settingsFileNotAList() {
         let ownBundle = "com.holzcloud.holzBar"

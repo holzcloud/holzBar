@@ -12,9 +12,13 @@ import SwiftUI
 /// The short landing pane: how holzBar starts, and its icon in the menu bar.
 struct GeneralSettingsPane: View {
     @Bindable var settings: GeneralSettings
+    @Environment(AppState.self) private var appState
 
     var body: some View {
         SettingsPaneHost(.general) {
+            SettingsGroup(SettingsCatalog.GeneralPane.manager) {
+                SettingsToggleRow(.generalManagesMenuBar, isOn: managesMenuBar, badge: .preview)
+            }
             SettingsGroup(SettingsCatalog.GeneralPane.startup) {
                 LaunchAtLoginToggle()
                 SettingsToggleRow(.generalShowWhatsNew, isOn: $settings.showsWhatsNewAfterUpdate)
@@ -36,6 +40,20 @@ struct GeneralSettingsPane: View {
                     .settingsDependent(on: settings.showHolzBarIcon)
                 }
                 HolzBarIconNote(settings: settings)
+            }
+        }
+    }
+
+    /// The switch of the menu bar manager. Turning it on without Accessibility opens the
+    /// permissions window.
+    private var managesMenuBar: Binding<Bool> {
+        Binding {
+            settings.managesMenuBar
+        } set: { isOn in
+            if isOn {
+                appState.turnOnMenuBarManager()
+            } else {
+                settings.managesMenuBar = false
             }
         }
     }
