@@ -29,6 +29,7 @@ struct ReopenGateTests {
             "com.apple.Spotlight",
             "com.apple.apps.launcher",
             "com.apple.launchpad.launcher",
+            "com.apple.campo",
         ]
     )
     func eachLauncherOpensSettings(launcher: String) {
@@ -37,10 +38,10 @@ struct ReopenGateTests {
         #expect(decide(nil, launcher) == .openSettings)
     }
 
-    @Test("The launcher list has exactly the five launchers")
+    @Test("The launcher list has exactly the six launchers")
     func launcherList() {
-        #expect(ReopenGate.launchers.count == 5)
-        #expect(Set(ReopenGate.launchers.map { $0.lowercased() }).count == 5)
+        #expect(ReopenGate.launchers.count == 6)
+        #expect(Set(ReopenGate.launchers.map { $0.lowercased() }).count == 6)
     }
 
     @Test("Identifiers compare without regard to case")
