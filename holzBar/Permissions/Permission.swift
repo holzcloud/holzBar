@@ -51,6 +51,9 @@ class Permission: Identifiable {
     /// and asked for only by the feature that needs it (see ``ScreenRecordingFeature``).
     let requestsAtLaunch: Bool
 
+    /// Where this macOS version lists the permission, when the title does not say it.
+    var grantNote: String? { nil }
+
     /// The URL of the settings pane to open.
     @ObservationIgnored private let settingsURL: URL?
 
@@ -297,6 +300,15 @@ class Permission: Identifiable {
 // MARK: - AccessibilityPermission
 
 final class AccessibilityPermission: Permission {
+    /// macOS 27.3 split the setting: its Accessibility pane now lists only assistive apps,
+    /// and every other app that controls the Mac is under System & App Protection Override.
+    override var grantNote: String? {
+        guard #available(macOS 27.3, *) else {
+            return nil
+        }
+        return String(localized: "From macOS 27.3, turn holzBar on under System & App Protection Override, not under Accessibility.")
+    }
+
     init() {
         super.init(
             title: String(localized: "Accessibility"),
@@ -307,7 +319,9 @@ final class AccessibilityPermission: Permission {
             ],
             isRequired: true,
             requestsAtLaunch: true,
-            settingsURL: nil,
+            // Opened with every request: macOS shows no prompt for a while after it was
+            // dismissed, and the button would then do nothing.
+            settingsURL: URL(string: "x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension?Privacy_Accessibility"),
             tccService: "Accessibility",
             check: {
                 AXHelpers.isProcessTrusted()

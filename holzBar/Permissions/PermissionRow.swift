@@ -63,6 +63,10 @@ struct PermissionRow: View {
                 }
             }
         }
+        if !permission.hasPermission, let note = permission.grantNote {
+            SettingsStateLine(.info, Text(note))
+                .settingsSubRow()
+        }
         if showsReset, !permission.hasPermission, permission.canReset {
             // A permission macOS lists as granted but holzBar cannot use: the fix of
             // Ice #1004 and #834.

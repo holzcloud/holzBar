@@ -200792,6 +200792,360 @@
           }
         }
       }
+    },
+    "Grant… for Accessibility also opens System Settings, so it works when macOS shows no prompt." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tlačítko Udělit… u Zpřístupnění otevře také Nastavení systému, takže funguje, i když macOS nezobrazí žádnou výzvu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Erteilen …“ bei Bedienungshilfen öffnet auch die Systemeinstellungen und wirkt so auch, wenn macOS keine Nachfrage zeigt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Conceder…» de Accesibilidad también abre Ajustes del Sistema, así funciona aunque macOS no muestre ninguna petición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Accorder… » pour Accessibilité ouvre aussi Réglages Système et fonctionne donc même quand macOS n’affiche aucune demande."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Kisegítő lehetőségek „Megadás…” gombja a Rendszerbeállításokat is megnyitja, így akkor is működik, ha a macOS nem jelenít meg kérést."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Beri…” untuk Aksesibilitas juga membuka Pengaturan Sistem, sehingga tetap berfungsi saat macOS tidak menampilkan permintaan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Concedi…» per Accessibilità apre anche Impostazioni di Sistema, così funziona anche quando macOS non mostra alcuna richiesta."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセシビリティの「許可…」はシステム設定も開くため、macOSが確認を表示しない場合でも使えます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "손쉬운 사용의 ‘허용…’은 시스템 설정도 열므로 macOS가 요청 창을 표시하지 않아도 작동합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‘Verleen…’ bij Toegankelijkheid opent ook Systeeminstellingen en werkt zo ook als macOS geen vraag toont."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "„Przyznaj…” przy Dostępności otwiera też Ustawienia systemowe, więc działa nawet wtedy, gdy macOS nie pokazuje monitu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Conceder…” em Acessibilidade também abre os Ajustes do Sistema, funcionando mesmo quando o macOS não mostra nenhum pedido."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "«Conceder …» tar Bedienungshilfen avra era ils parameters dal sistem e funcziuna uschia er sche macOS na mussa nagina dumonda."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка «Предоставить…» для Универсального доступа также открывает Системные настройки и работает, даже когда macOS не показывает запрос."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "”Bevilja…” för Hjälpmedel öppnar även Systeminställningar och fungerar därför även när macOS inte visar någon fråga."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erişilebilirlik için “Ver…” Sistem Ayarları’nı da açar; böylece macOS istem göstermese de çalışır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кнопка «Надати…» для Доступності також відкриває Системні параметри й працює, навіть коли macOS не показує запит."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辅助功能的“授予…”现在也会打开系统设置，即使 macOS 不显示提示也能使用。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輔助使用的「授予⋯」也會打開「系統設定」，即使 macOS 未顯示提示也能使用。"
+          }
+        }
+      }
+    },
+    "From macOS 27.3, turn holzBar on under System & App Protection Override, not under Accessibility." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od macOS 27.3 zapněte holzBar v části „Obcházení ochrany systému a aplikací“, ne v části „Zpřístupnění“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab macOS 27.3 schaltest du holzBar unter „Umgehen von Schutzfunktionen für System und Apps“ ein, nicht unter „Bedienungshilfen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de macOS 27.3, activa holzBar en «Anulación de las protecciones del sistema y las apps», no en «Accesibilidad»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir de macOS 27.3, activez holzBar sous « Ignorer les protections du système et des apps », et non sous « Accessibilité »."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS 27.3-tól a holzBart a(z) „Rendszer- és appbiztonsági funkciók felülbírálása” alatt kapcsold be, ne a(z) „Kisegítő lehetőségek” alatt."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai macOS 27.3, aktifkan holzBar di “Pengabaian Perlindungan Sistem & App”, bukan di “Aksesibilitas”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da macOS 27.3 attiva holzBar in «Ignora protezioni di sistema e app», non in «Accessibilità»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3以降では、holzBarを「アクセシビリティ」ではなく「システムとアプリの保護の上書き」でオンにします。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3부터는 ‘손쉬운 사용’ 항목이 아니라 ‘시스템 및 앱 보호 기능 오버라이드’ 항목에서 holzBar를 켜세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf macOS 27.3 zet je holzBar aan onder ‘Opheffing systeem- en appbeveiliging’, niet onder ‘Toegankelijkheid’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od macOS 27.3 włącz holzBar w sekcji „Obejście ochrony systemowej i aplikacji”, a nie „Dostępność”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir do macOS 27.3, ative o holzBar em “Ignorar Proteção do Sistema e dos Apps”, não em “Acessibilidade”."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir da macOS 27.3 activeschas ti holzBar sut «Umgehen von Schutzfunktionen für System und Apps», betg sut «Bedienungshilfen»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Начиная с macOS 27.3 включайте holzBar в разделе «Обход защиты системы и приложений», а не «Универсальный доступ»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från macOS 27.3 slår du på holzBar under ”Förbigå skydd för system och appar”, inte under ”Hjälpmedel”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3’ten itibaren holzBar’ı “Erişilebilirlik” altında değil, “Sistem ve Uygulama Korumasını Geçersiz Kılma” altında açın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Починаючи з macOS 27.3, вмикайте holzBar у розділі «Обхід захисту системи та програм», а не «Доступність»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 macOS 27.3 起，请在“系统与App保护覆盖”中打开 holzBar，而不是在“无障碍”中。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自 macOS 27.3 起，請在「覆蓋系統與App防護」中開啟 holzBar，而非在「輔助使用」中。"
+          }
+        }
+      }
+    },
+    "On macOS 27.3 and later, the Permissions window says where to switch holzBar on." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od macOS 27.3 okno oprávnění ukazuje, kde holzBar zapnout."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab macOS 27.3 zeigt das Berechtigungsfenster, wo holzBar einzuschalten ist."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de macOS 27.3, la ventana de permisos indica dónde activar holzBar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir de macOS 27.3, la fenêtre des autorisations indique où activer holzBar."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS 27.3-tól az engedélyek ablaka megmutatja, hol kapcsolható be a holzBar."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di macOS 27.3 dan lebih baru, jendela izin menunjukkan tempat mengaktifkan holzBar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da macOS 27.3 la finestra delle autorizzazioni indica dove attivare holzBar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3以降では、holzBarをオンにする場所がアクセス権ウインドウに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 이상에서는 권한 윈도우가 holzBar를 켜는 위치를 알려 줍니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf macOS 27.3 vermeldt het toestemmingenvenster waar je holzBar aanzet."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od macOS 27.3 okno uprawnień podaje, gdzie włączyć holzBar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir do macOS 27.3, a janela de permissões diz onde ativar o holzBar."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir da macOS 27.3 mussa la fanestra da las permissiuns, nua activar holzBar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В macOS 27.3 и новее окно разрешений показывает, где включить holzBar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från macOS 27.3 visar behörighetsfönstret var holzBar slås på."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 ve sonrasında izinler penceresi holzBar’ın nerede açılacağını gösterir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У macOS 27.3 і новіших вікно дозволів показує, де ввімкнути holzBar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 及更高版本上，权限窗口会说明在哪里打开 holzBar。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 以上版本，權限視窗會說明在哪裡開啟 holzBar。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

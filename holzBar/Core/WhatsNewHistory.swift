@@ -27,6 +27,14 @@ import Foundation
 nonisolated enum WhatsNewHistory {
     /// The releases, newest first.
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "2.0.2",
+            new: [],
+            improved: [],
+            fixed: [
+                WhatsNewFix(text: "Grant… for Accessibility also opens System Settings, so it works when macOS shows no prompt."),
+                WhatsNewFix(text: "On macOS 27.3 and later, the Permissions window says where to switch holzBar on."),
+            ]
+        ),
         WhatsNewRelease(version: "2.0.1",
             new: [],
             improved: [
