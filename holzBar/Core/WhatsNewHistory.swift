@@ -33,6 +33,9 @@ nonisolated enum WhatsNewHistory {
             fixed: [
                 WhatsNewFix(text: "Grant… for Accessibility also opens System Settings, so it works when macOS shows no prompt."),
                 WhatsNewFix(text: "On macOS 27.3 and later, the Permissions window says where to switch holzBar on."),
+                WhatsNewFix(text: "If holzBar may control only some apps, it now asks for all of them, so no menu bar items go missing."),
+                WhatsNewFix(text: "App icons show again in Dock badge group menus on macOS 27."),
+                WhatsNewFix(text: "Opening holzBar from Spotlight on macOS 27 opens Settings again. Thanks to dmnbme."),
             ]
         ),
         WhatsNewRelease(version: "2.0.1",

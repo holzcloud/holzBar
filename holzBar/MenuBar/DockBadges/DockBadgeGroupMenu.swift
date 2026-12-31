@@ -52,6 +52,10 @@ enum DockBadgeGroupMenu {
             item.target = target
             item.representedObject = bundleID
             item.image = icon(forBundleID: bundleID)
+            if #available(macOS 27.0, *) {
+                // Apps built with the macOS 27 SDK hide menu images unless they ask for them.
+                item.preferredImageVisibility = .visible
+            }
             item.badge = badge(for: labels[bundleID] ?? .none)
             menu.addItem(item)
         }

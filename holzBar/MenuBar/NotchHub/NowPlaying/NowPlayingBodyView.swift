@@ -164,7 +164,7 @@ struct NowPlayingBodyView: View {
         .disabled(!isOn)
         .opacity(isOn ? 1 : 0.4)
         .accessibilityLabel(label)
-        .help(runtime.canControl ? label : Text("Needs Accessibility access"))
+        .help(runtime.canControl ? label : Text("Needs permission to control your Mac"))
     }
 
     // MARK: Progress

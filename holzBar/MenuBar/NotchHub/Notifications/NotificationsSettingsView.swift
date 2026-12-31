@@ -43,7 +43,7 @@ struct NotificationsSettingsView: View {
             }
         }
         if !appState.permissions.accessibility.hasPermission {
-            SettingsStateLine(.warning, Text("Accessibility access is off")) {
+            SettingsStateLine(.warning, Text("Permission to control your Mac is off")) {
                 Button("Open System Settings") {
                     if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
                         NSWorkspace.shared.open(url)

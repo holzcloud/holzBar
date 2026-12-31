@@ -193,7 +193,7 @@ final class SystemItemClickBridge27: SystemItemClickBridge {
                 guard !tap.isEnabled else {
                     return
                 }
-                if AXIsProcessTrusted() {
+                if AXHelpers.isTrusted() {
                     Self.bridgeLogger.notice("Click bridge: Accessibility is there again, enabling the tap")
                     tap.enable()
                     return

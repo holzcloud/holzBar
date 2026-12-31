@@ -33,11 +33,23 @@ nonisolated enum AXHelpers {
     @discardableResult
     static func isProcessTrusted(prompt: Bool = false) -> Bool {
         queue.sync {
-            // The value of `kAXTrustedCheckOptionPrompt`, a global variable that Swift 6
-            // treats as shared mutable state.
-            let options = ["AXTrustedCheckOptionPrompt": prompt] as CFDictionary
-            return AXIsProcessTrustedWithOptions(options)
+            isTrusted(prompt: prompt)
         }
+    }
+
+    /// Whether holzBar may control every app, asked on the calling thread.
+    ///
+    /// From macOS 27.3 the user can allow single apps only, and `AXIsProcessTrusted()` is true
+    /// as soon as one is allowed. holzBar reads the menu bar items of every app, so it asks for
+    /// all applications.
+    static func isTrusted(prompt: Bool = false) -> Bool {
+        // The value of `kAXTrustedCheckOptionPrompt`, a global variable that Swift 6
+        // treats as shared mutable state.
+        var options: [String: Any] = ["AXTrustedCheckOptionPrompt": prompt]
+        if #available(macOS 27.3, *) {
+            options[kAXTrustedCheckOptionTargetBundleIdentifier as String] = kAXTrustedCheckTargetAllApplications
+        }
+        return AXIsProcessTrustedWithOptions(options as CFDictionary)
     }
 
     static func element(at point: CGPoint) -> AXUIElement? {

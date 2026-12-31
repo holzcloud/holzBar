@@ -153,7 +153,7 @@ final class NotificationBannerReader {
         guard isStarted else {
             return
         }
-        if AXIsProcessTrusted() {
+        if AXHelpers.isTrusted() {
             attach()
         } else {
             invalidateRegistration()
@@ -173,7 +173,7 @@ final class NotificationBannerReader {
         guard isStarted, observer == nil, !isRegistering else {
             return
         }
-        guard AXIsProcessTrusted() else {
+        guard AXHelpers.isTrusted() else {
             state = .noPermission
             return
         }
@@ -256,7 +256,7 @@ final class NotificationBannerReader {
         }
         invalidateRegistration()
         detach()
-        if isStarted, AXIsProcessTrusted() {
+        if isStarted, AXHelpers.isTrusted() {
             state = .notificationCenterMissing
         }
         // Notification Center is already back when the new one launched before this quit arrived.
