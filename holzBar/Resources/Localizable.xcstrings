@@ -201849,124 +201849,6 @@
         }
       }
     },
-    "holzBar needs this to read and move the menu bar items of every app. It never connects to the network." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar to potřebuje, aby mohl číst a přesouvat položky řádku nabídek všech aplikací. K síti se nikdy nepřipojuje."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar braucht das, um die Menüleisten-Einträge aller Apps zu lesen und zu verschieben. Es verbindet sich nie mit dem Netzwerk."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar lo necesita para leer y mover los ítems de la barra de menús de todas las apps. Nunca se conecta a la red."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar en a besoin pour lire et déplacer les éléments de la barre des menus de toutes les apps. Il ne se connecte jamais au réseau."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A holzBarnak erre az összes app menüsorelemeinek olvasásához és mozgatásához van szüksége. A hálózathoz soha nem csatlakozik."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar memerlukannya untuk membaca dan memindahkan item bar menu semua app. holzBar tidak pernah terhubung ke jaringan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar ne ha bisogno per leggere e spostare gli elementi della barra dei menu di tutte le app. Non si connette mai alla rete."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBarはすべてのAppのメニューバー項目を読み取って移動するためにこれを必要とします。ネットワークには一切接続しません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar가 모든 앱의 메뉴 막대 항목을 읽고 옮기려면 이 권한이 필요합니다. 네트워크에는 절대 연결하지 않습니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar heeft dit nodig om de menubalkonderdelen van alle apps te lezen en te verplaatsen. Het maakt nooit verbinding met het netwerk."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar potrzebuje tego, aby odczytywać i przenosić pozycje paska menu wszystkich aplikacji. Nigdy nie łączy się z siecią."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O holzBar precisa disso para ler e mover os itens da barra de menus de todos os apps. Ele nunca se conecta à rede."
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar dovra quai per leger e spustar ils elements da la trav da menu da tut las apps. El na sa collia mai cun la rait."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Это нужно holzBar, чтобы читать и перемещать значки строки меню всех приложений. Он никогда не подключается к сети."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar behöver detta för att läsa och flytta menyradsobjekten för alla appar. Det ansluter aldrig till nätverket."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar’ın tüm uygulamaların menü çubuğu öğelerini okuyup taşıyabilmesi için bu gereklidir. Ağa hiçbir zaman bağlanmaz."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Це потрібно holzBar, щоб читати й переміщувати елементи смуги меню всіх програм. Він ніколи не підключається до мережі."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar 需要此权限来读取和移动所有 App 的菜单栏项目。它从不连接网络。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar 需要此權限來讀取和移動所有 App 的選單列項目。它絕不連接網路。"
-          }
-        }
-      }
-    },
     "On macOS 27.3 and later, the Permissions window lists the steps to allow holzBar." : {
       "localizations" : {
         "cs" : {
@@ -202081,6 +201963,124 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 macOS 27.3 以上版本，權限視窗會列出允許 holzBar 的步驟。"
+          }
+        }
+      }
+    },
+    "macOS lists everything this access could allow. holzBar uses it for the menu bar and the modules you switch on, and never connects to the network." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vypisuje vše, co by tento přístup mohl umožnit. holzBar ho používá pro řádek nabídek a moduly, které zapnete, a nikdy se nepřipojuje k síti."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zählt alles auf, was dieser Zugriff erlauben könnte. holzBar nutzt ihn für die Menüleiste und die Module, die du einschaltest, und verbindet sich nie mit dem Netzwerk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS enumera todo lo que este acceso podría permitir. holzBar lo usa para la barra de menús y los módulos que actives, y nunca se conecta a la red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS énumère tout ce que cet accès pourrait permettre. holzBar l’utilise pour la barre des menus et les modules que vous activez, et ne se connecte jamais au réseau."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS mindent felsorol, amit ez a hozzáférés lehetővé tehetne. A holzBar a menüsorhoz és a bekapcsolt modulokhoz használja, és soha nem csatlakozik a hálózathoz."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS mencantumkan semua yang mungkin diizinkan oleh akses ini. holzBar memakainya untuk bar menu dan modul yang Anda aktifkan, dan tidak pernah terhubung ke jaringan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS elenca tutto ciò che questo accesso potrebbe consentire. holzBar lo usa per la barra dei menu e per i moduli che attivi, e non si connette mai alla rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSはこのアクセスで可能になるすべてのことを列挙します。holzBarはメニューバーと、オンにしたモジュールにのみ使用し、ネットワークには一切接続しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS는 이 접근 권한으로 가능한 모든 것을 나열합니다. holzBar는 메뉴 막대와 켜 둔 모듈에만 사용하며 네트워크에는 절대 연결하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS somt alles op wat deze toegang mogelijk zou kunnen maken. holzBar gebruikt die voor de menubalk en de modules die je inschakelt, en maakt nooit verbinding met het netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS wymienia wszystko, na co ten dostęp mógłby pozwolić. holzBar używa go do paska menu i włączonych modułów i nigdy nie łączy się z siecią."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS lista tudo o que esse acesso poderia permitir. O holzBar o usa para a barra de menus e os módulos que você ativar, e nunca se conecta à rede."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS enumerescha tut quai che quest access pudess permetter. holzBar al dovra per la trav da menu ed ils moduls che ti activeschas, e na sa collia mai cun la rait."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS перечисляет всё, что мог бы разрешить такой доступ. holzBar использует его для строки меню и включённых вами модулей и никогда не подключается к сети."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS räknar upp allt som den här åtkomsten skulle kunna tillåta. holzBar använder den för menyraden och de moduler du slår på, och ansluter aldrig till nätverket."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bu erişimin izin verebileceği her şeyi listeler. holzBar onu yalnızca menü çubuğu ve açtığınız modüller için kullanır ve ağa hiçbir zaman bağlanmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS перелічує все, що міг би дозволити такий доступ. holzBar використовує його для смуги меню та ввімкнених вами модулів і ніколи не підключається до мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 会列出此访问权限可能允许的所有操作。holzBar 仅将其用于菜单栏和你打开的模块，并且从不连接网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 會列出此取用權限可能允許的所有操作。holzBar 僅將其用於選單列和你開啟的模組，並且絕不連接網路。"
           }
         }
       }

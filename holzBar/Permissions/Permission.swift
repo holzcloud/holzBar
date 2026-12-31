@@ -321,7 +321,7 @@ final class AccessibilityPermission: Permission {
             String(localized: "3. Choose Override System Protections."),
             String(localized: "4. Click OK for every item of the warning; scroll down to see them all."),
             String(localized: "5. Click Allow System & App Protection Override and enter your password."),
-            String(localized: "holzBar needs this to read and move the menu bar items of every app. It never connects to the network."),
+            String(localized: "macOS lists everything this access could allow. holzBar uses it for the menu bar and the modules you switch on, and never connects to the network."),
         ].joined(separator: "\n")
     }
 
