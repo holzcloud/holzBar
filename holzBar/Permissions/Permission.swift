@@ -315,7 +315,14 @@ final class AccessibilityPermission: Permission {
         guard #available(macOS 27.3, *) else {
             return nil
         }
-        return String(localized: "In System Settings, click +, choose holzBar under Recently Requested, then Override System Protections.")
+        return [
+            String(localized: "1. Click Grant…. System Settings opens."),
+            String(localized: "2. Click + and choose holzBar under Recently Requested."),
+            String(localized: "3. Choose Override System Protections."),
+            String(localized: "4. Click OK for every item of the warning; scroll down to see them all."),
+            String(localized: "5. Click Allow System & App Protection Override and enter your password."),
+            String(localized: "holzBar needs this to read and move the menu bar items of every app. It never connects to the network."),
+        ].joined(separator: "\n")
     }
 
     init() {
