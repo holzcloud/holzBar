@@ -93413,124 +93413,6 @@
         }
       }
     },
-    "Not reading: Accessibility is off" : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nečte: Zpřístupnění je vypnuté"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Es wird nicht gelesen: Bedienungshilfen sind aus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No se lee: Accesibilidad está desactivada"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lecture arrêtée : l’accessibilité est désactivée"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nem olvas: a Kisegítő lehetőségek ki van kapcsolva"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tidak membaca: Aksesibilitas mati"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lettura ferma: l’accessibilità è disattivata"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "読み取っていません：アクセシビリティがオフです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "읽지 않는 중: 손쉬운 사용이 꺼져 있습니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leest niet: Toegankelijkheid staat uit"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nie odczytuje: Dostępność jest wyłączona"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sem leitura: a Acessibilidade está desativada"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Betg lais: l’accessibilitad è deactivada"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не читает: универсальный доступ выключен"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Läser inte: Hjälpmedel är av"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Okumuyor: Erişilebilirlik kapalı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Не читає: доступність вимкнено"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未在读取：辅助功能已关闭"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未讀取：輔助使用已關閉"
-          }
-        }
-      }
-    },
     "Not reading: Notification Center is not running" : {
       "localizations" : {
         "cs" : {
@@ -95179,124 +95061,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Spotify"
-          }
-        }
-      }
-    },
-    "Needs Accessibility access" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Braucht den Zugriff über die Bedienungshilfen"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nécessite l’accès à l’accessibilité"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Richiede l’accesso all’accessibilità"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dovra l’access a las Bedienungshilfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requiere acceso a Accesibilidad"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Requer acesso à Acessibilidade"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセシビリティへのアクセスが必要です"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要辅助功能权限"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "손쉬운 사용 접근이 필요합니다"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Требуется доступ к универсальному доступу"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Heeft toegang tot Toegankelijkheid nodig"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wymaga dostępu przez Dostępność"
-          }
-        },
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vyžaduje přístup přes Zpřístupnění"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kisegítő lehetőségek hozzáférés szükséges"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kräver åtkomst via Hjälpmedel"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erişilebilirlik erişimi gerekli"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Memerlukan akses Aksesibilitas"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Потрібен доступ «Доступність»"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要「輔助使用」存取權限"
           }
         }
       }
@@ -120750,125 +120514,6 @@
         }
       }
     },
-    "from macOS 26 · needs Accessibility" : {
-      "comment" : "Modules settings pane",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "od macOS 26 · vyžaduje Zpřístupnění"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ab macOS 26 · braucht Bedienungshilfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "desde macOS 26 · requiere Accesibilidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dès macOS 26 · nécessite l’accessibilité"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 26-tól · Kisegítő lehetőségek szükségesek"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "mulai macOS 26 · memerlukan Aksesibilitas"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "da macOS 26 · richiede l’accessibilità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 26 以降 · アクセシビリティが必要"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 26부터 · 손쉬운 사용 필요"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "vanaf macOS 26 · heeft Toegankelijkheid nodig"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "od macOS 26 · wymaga Dostępności"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "a partir do macOS 26 · requer Acessibilidade"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "da macOS 26 · dovra Bedienungshilfen"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "с macOS 26 · нужен универсальный доступ"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "från macOS 26 · kräver Hjälpmedel"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 26'dan itibaren · Erişilebilirlik gerekli"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "від macOS 26 · потрібна доступність"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需 macOS 26 或更高 · 需要辅助功能"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需 macOS 26 或以上 · 需要輔助使用"
-          }
-        }
-      }
-    },
     "asks for Calendar access" : {
       "comment" : "Modules settings pane",
       "localizations" : {
@@ -121222,125 +120867,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "需要藍牙"
-          }
-        }
-      }
-    },
-    "needs Accessibility" : {
-      "comment" : "Modules settings pane",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "vyžaduje Zpřístupnění"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "braucht Bedienungshilfen"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "requiere Accesibilidad"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nécessite l’accessibilité"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kisegítő lehetőségek szükségesek"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "memerlukan Aksesibilitas"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "richiede l’accessibilità"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセシビリティが必要"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "손쉬운 사용 필요"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "heeft Toegankelijkheid nodig"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "wymaga Dostępności"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "requer Acessibilidade"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dovra Bedienungshilfen"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "нужен универсальный доступ"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "kräver Hjälpmedel"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erişilebilirlik gerekli"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "потрібна доступність"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要辅助功能"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "需要輔助使用"
           }
         }
       }
@@ -124078,125 +123604,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "關閉時，檔案會一直留在暫存區，直到你將其移除。"
-          }
-        }
-      }
-    },
-    "Accessibility access is off" : {
-      "comment" : "Modules > hub module settings: state line",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Přístup ke Zpřístupnění je vypnutý"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Zugriff auf Bedienungshilfen ist aus"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El acceso a Accesibilidad está desactivado"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accès à l’accessibilité est désactivé"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Kisegítő lehetőségek-hozzáférés ki van kapcsolva"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akses Aksesibilitas mati"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accesso all’accessibilità è disattivato"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセシビリティへのアクセスがオフです"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "손쉬운 사용 접근이 꺼져 있습니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toegang tot Toegankelijkheid staat uit"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostęp do Dostępności jest wyłączony"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "O acesso a Acessibilidade está desativado"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’access a Bedienungshilfen è deactivà"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступ к универсальному доступу выключен"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Åtkomst till Hjälpmedel är av"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erişilebilirlik erişimi kapalı"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступ до доступності вимкнено"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "辅助功能访问已关闭"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "輔助使用存取已關閉"
           }
         }
       }
@@ -148858,124 +148265,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再次打開 holzBar 時打開設定"
-          }
-        }
-      }
-    },
-    "When holzBar is already running, it opens Settings only if you open it again from the Dock, Finder, Spotlight or Launchpad; the same request from Siri, Shortcuts or any other app is ignored." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Když holzBar už běží, otevře nastavení, jen když ho znovu otevřete z Docku, Finderu, Spotlightu nebo Launchpadu; stejný požadavek od Siri, Zkratek nebo jiné aplikace se ignoruje."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Wenn holzBar bereits läuft, öffnet es die Einstellungen nur, wenn du es erneut über das Dock, den Finder, Spotlight oder das Launchpad öffnest; dieselbe Anfrage von Siri, Kurzbefehlen oder einer anderen App wird ignoriert."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Si holzBar ya se está ejecutando, solo abre los Ajustes cuando lo abres de nuevo desde el Dock, el Finder, Spotlight o Launchpad; la misma petición de Siri, Atajos o cualquier otra app se ignora."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand holzBar est déjà ouvert, il n'ouvre les réglages que si vous le rouvrez depuis le Dock, le Finder, Spotlight ou le Launchpad ; la même demande venant de Siri, de Raccourcis ou de toute autre app est ignorée."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ha a holzBar már fut, csak akkor nyitja meg a Beállításokat, ha újra megnyitja a Dockból, a Finderből, a Spotlightból vagy a Launchpadről; ugyanez a kérés a Siritől, a Parancsoktól vagy bármely más alkalmazástól figyelmen kívül marad."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saat holzBar sudah berjalan, holzBar hanya membuka pengaturan jika Anda membukanya lagi dari Dock, Finder, Spotlight, atau Launchpad; permintaan yang sama dari Siri, Pintasan, atau app lain diabaikan."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se holzBar è già in esecuzione, apre le impostazioni solo se lo riapri dal Dock, dal Finder, da Spotlight o dal Launchpad; la stessa richiesta da Siri, Comandi rapidi o qualsiasi altra app viene ignorata."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar がすでに起動しているときは、Dock、Finder、Spotlight、Launchpad からもう一度開いた場合にだけ設定を開きます。Siri、「ショートカット」、その他の App からの同じ要求は無視されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar가 이미 실행 중이면 Dock, Finder, Spotlight 또는 Launchpad에서 다시 열 때만 설정을 엽니다. Siri, 단축어 또는 다른 앱에서 보낸 같은 요청은 무시됩니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Als holzBar al draait, opent het de instellingen alleen als je het opnieuw opent via het Dock, Finder, Spotlight of Launchpad; hetzelfde verzoek van Siri, Opdrachten of een andere app wordt genegeerd."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gdy holzBar już działa, otwiera ustawienia tylko wtedy, gdy otworzysz go ponownie z Docka, Findera, Spotlightu lub Launchpada; to samo żądanie od Siri, Skrótów lub innej aplikacji jest ignorowane."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quando o holzBar já está aberto, ele só abre os Ajustes se você abri-lo de novo pelo Dock, Finder, Spotlight ou Launchpad; o mesmo pedido da Siri, dos Atalhos ou de qualquer outro app é ignorado."
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sche holzBar è gia avert, avra el be las configuraziuns, sche ti al avras puspè dal Dock, dal Finder, cun Spotlight u dal Launchpad; la medema dumonda da Siri, da Shortcuts u d’in auter app vegn ignorada."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Если holzBar уже запущен, он открывает настройки, только когда вы снова открываете его из Dock, Finder, Spotlight или Launchpad; такой же запрос от Siri, «Быстрых команд» или другого приложения игнорируется."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "När holzBar redan körs öppnar det bara inställningarna om du öppnar det igen från Dock, Finder, Spotlight eller Launchpad; samma begäran från Siri, Genvägar eller någon annan app ignoreras."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar zaten açıkken ayarları yalnızca onu Dock’tan, Finder’dan, Spotlight’tan veya Launchpad’den yeniden açtığınızda açar; Siri’den, Kestirmeler’den ya da başka bir uygulamadan gelen aynı istek yok sayılır."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Якщо holzBar уже запущено, він відкриває параметри, лише коли ви знову відкриваєте його з Dock, Finder, Spotlight або Launchpad; такий самий запит від Siri, «Команд» чи іншої програми ігнорується."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar 已在运行时，只有当你从 Dock、Finder、聚焦或启动台再次打开它时，才会打开设置；来自 Siri、快捷指令或其他 App 的同样请求会被忽略。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "holzBar 已在執行時，只有當你從 Dock、Finder、Spotlight 或啟動台再次打開它時，才會打開設定；來自 Siri、捷徑或其他 App 的同樣請求會被忽略。"
           }
         }
       }
@@ -184718,125 +184007,6 @@
         }
       }
     },
-    "Accessibility is not granted" : {
-      "comment" : "Dock badges settings: state line while holzBar does not have the Accessibility permission",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zpřístupnění není povoleno"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedienungshilfen sind nicht erlaubt"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Accesibilidad no está permitida"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accessibilité n’est pas autorisée"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Kisegítő lehetőségek nincsenek engedélyezve"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aksesibilitas belum diizinkan"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "L’accessibilità non è consentita"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセシビリティが許可されていません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "손쉬운 사용이 허용되지 않았습니다"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toegankelijkheid is niet toegestaan"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dostępność nie jest przyznana"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Acessibilidade não foi concedida"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedienungshilfen n’èn betg permessas"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Универсальный доступ не разрешён"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hjälpmedel är inte tillåtet"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erişilebilirlik izni verilmedi"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Доступність не дозволено"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "未授予辅助功能权限"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "尚未授予輔助使用權限"
-          }
-        }
-      }
-    },
     "holzBar reads the badge numbers on the Dock's icons through Accessibility. It reads nothing else and sends nothing anywhere." : {
       "comment" : "Dock badges settings: info popover of the Accessibility state line",
       "localizations" : {
@@ -184956,125 +184126,6 @@
         }
       }
     },
-    "Grant Accessibility…" : {
-      "comment" : "Dock badges settings: button on the Accessibility state line that asks for the permission",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Povolit Zpřístupnění…"
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bedienungshilfen erlauben …"
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permitir Accesibilidad…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autoriser l’accessibilité…"
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kisegítő lehetőségek engedélyezése…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Izinkan Aksesibilitas…"
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consenti l’accessibilità…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "アクセシビリティを許可…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "손쉬운 사용 허용…"
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Toegankelijkheid toestaan…"
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przyznaj Dostępność…"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conceder Acessibilidade…"
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permetter las Bedienungshilfen …"
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разрешить универсальный доступ…"
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillåt Hjälpmedel…"
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erişilebilirlik İzni Ver…"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дозволити доступність…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "授予辅助功能权限…"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "授予輔助使用權限⋯"
-          }
-        }
-      }
-    },
     "Switch on Dock badges to choose apps." : {
       "comment" : "Dock badges settings: empty row while the module is off",
       "localizations" : {
@@ -185190,125 +184241,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開啟「Dock 標記」以選擇 App。"
-          }
-        }
-      }
-    },
-    "Grant Accessibility to list the apps in your Dock." : {
-      "comment" : "Dock badges settings: empty row in the app list while holzBar does not have the Accessibility permission",
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Povolte Zpřístupnění a zobrazí se seznam aplikací ve vašem Docku."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erlaube die Bedienungshilfen, um die Apps in deinem Dock aufzulisten."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permite Accesibilidad para listar las apps de tu Dock."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorisez l’accessibilité pour lister les apps de votre Dock."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Engedélyezd a Kisegítő lehetőségeket a Dockban lévő alkalmazások listázásához."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Izinkan Aksesibilitas untuk menampilkan daftar app di Dock Anda."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Consenti l’accessibilità per elencare le app nel tuo Dock."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dock にある App を一覧表示するには、アクセシビリティを許可してください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dock에 있는 앱을 나열하려면 손쉬운 사용을 허용하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sta Toegankelijkheid toe om de apps in je Dock op te sommen."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Przyznaj Dostępność, aby wyświetlić aplikacje z Docka."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Conceda a Acessibilidade para listar os apps do seu Dock."
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Permetta las Bedienungshilfen per glistar las apps en tes Dock."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Разрешите универсальный доступ, чтобы показать приложения из Dock."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tillåt Hjälpmedel för att lista apparna i din Dock."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dock’inizdeki uygulamaları listelemek için Erişilebilirlik izni verin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Дозвольте доступність, щоб показати програми з Dock."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "授予辅助功能权限，以列出 Dock 中的 App。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "授予輔助使用權限，以列出 Dock 中的 App。"
           }
         }
       }
@@ -200911,124 +199843,6 @@
         }
       }
     },
-    "From macOS 27.3, turn holzBar on under System & App Protection Override, not under Accessibility." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od macOS 27.3 zapněte holzBar v části „Obcházení ochrany systému a aplikací“, ne v části „Zpřístupnění“."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab macOS 27.3 schaltest du holzBar unter „Umgehen von Schutzfunktionen für System und Apps“ ein, nicht unter „Bedienungshilfen“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir de macOS 27.3, activa holzBar en «Anulación de las protecciones del sistema y las apps», no en «Accesibilidad»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À partir de macOS 27.3, activez holzBar sous « Ignorer les protections du système et des apps », et non sous « Accessibilité »."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A macOS 27.3-tól a holzBart a(z) „Rendszer- és appbiztonsági funkciók felülbírálása” alatt kapcsold be, ne a(z) „Kisegítő lehetőségek” alatt."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mulai macOS 27.3, aktifkan holzBar di “Pengabaian Perlindungan Sistem & App”, bukan di “Aksesibilitas”."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da macOS 27.3 attiva holzBar in «Ignora protezioni di sistema e app», non in «Accessibilità»."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 27.3以降では、holzBarを「アクセシビリティ」ではなく「システムとアプリの保護の上書き」でオンにします。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 27.3부터는 ‘손쉬운 사용’ 항목이 아니라 ‘시스템 및 앱 보호 기능 오버라이드’ 항목에서 holzBar를 켜세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vanaf macOS 27.3 zet je holzBar aan onder ‘Opheffing systeem- en appbeveiliging’, niet onder ‘Toegankelijkheid’."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od macOS 27.3 włącz holzBar w sekcji „Obejście ochrony systemowej i aplikacji”, a nie „Dostępność”."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir do macOS 27.3, ative o holzBar em “Ignorar Proteção do Sistema e dos Apps”, não em “Acessibilidade”."
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir da macOS 27.3 activeschas ti holzBar sut «Umgehen von Schutzfunktionen für System und Apps», betg sut «Bedienungshilfen»."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Начиная с macOS 27.3 включайте holzBar в разделе «Обход защиты системы и приложений», а не «Универсальный доступ»."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Från macOS 27.3 slår du på holzBar under ”Förbigå skydd för system och appar”, inte under ”Hjälpmedel”."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 27.3’ten itibaren holzBar’ı “Erişilebilirlik” altında değil, “Sistem ve Uygulama Korumasını Geçersiz Kılma” altında açın."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Починаючи з macOS 27.3, вмикайте holzBar у розділі «Обхід захисту системи та програм», а не «Доступність»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从 macOS 27.3 起，请在“系统与App保护覆盖”中打开 holzBar，而不是在“无障碍”中。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "自 macOS 27.3 起，請在「覆蓋系統與App防護」中開啟 holzBar，而非在「輔助使用」中。"
-          }
-        }
-      }
-    },
     "On macOS 27.3 and later, the Permissions window says where to switch holzBar on." : {
       "localizations" : {
         "cs" : {
@@ -201143,6 +199957,1540 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 macOS 27.3 以上版本，權限視窗會說明在哪裡開啟 holzBar。"
+          }
+        }
+      }
+    },
+    "System & App Protection Override" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obcházení ochrany systému a aplikací"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anulación de las protecciones del sistema y las apps"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer les protections du système et des apps"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendszer- és appbiztonsági funkciók felülbírálása"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pengabaian Perlindungan Sistem & App"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignora protezioni di sistema e app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システムとアプリの保護の上書き"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 및 앱 보호 기능 오버라이드"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opheffing systeem- en appbeveiliging"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obejście ochrony systemowej i aplikacji"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorar Proteção do Sistema e dos Apps"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umgehen von Schutzfunktionen für System und Apps"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обход защиты системы и приложений"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Förbigå skydd för system och appar"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem ve Uygulama Korumasını Geçersiz Kılma"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обхід захисту системи та програм"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "系统与App保护覆盖"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆蓋系統與App防護"
+          }
+        }
+      }
+    },
+    "In System Settings, click +, choose holzBar under Recently Requested, then Override System Protections." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V Nastavení systému klikněte na +, vyberte holzBar v části „Naposledy vyžádané“ a potom „Obejít systémové ochrany“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicke in den Systemeinstellungen auf +, wähle holzBar unter „Zuletzt angefordert“ und dann „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En Ajustes del Sistema, haz clic en +, elige holzBar en «Solicitudes recientes» y después «Anular protecciones del sistema»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans Réglages Système, cliquez sur +, choisissez holzBar sous « Demande récente », puis « Ignorer les protections système »."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Rendszerbeállításokban kattints a + gombra, válaszd a holzBart a(z) „Nemrég kért” alatt, majd a(z) „Rendszerbiztonsági funkciók felülbírálása” lehetőséget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di Pengaturan Sistem, klik +, pilih holzBar di bawah “Baru Diminta”, lalu “Abaikan Perlindungan Sistem”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Impostazioni di Sistema fai clic su +, scegli holzBar in «Richieste recenti», poi «Ignora protezioni di sistema»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "システム設定で「+」をクリックし、「最近の要求」でholzBarを選んで、「システム保護を上書き」を選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시스템 설정에서 +를 클릭하고 ‘최근 요청’에서 holzBar를 선택한 다음 ‘시스템 보호 기능 오버라이드’을(를) 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klik in Systeeminstellingen op +, kies holzBar onder ‘Recent aangevraagd’ en daarna ‘Opheffing systeembeveiligingen’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W Ustawieniach systemowych kliknij +, wybierz holzBar w sekcji „Ostatnie prośby”, a potem „Obejście ochrony systemowej”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nos Ajustes do Sistema, clique em +, escolha o holzBar em “Solicitações recentes” e depois “Ignorar Proteções do Sistema”."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clicca en ils parameters dal sistem sin +, tscherna holzBar sut «Zuletzt angefordert» e lura «Schutzfunktionen des Systems umgehen»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В Системных настройках нажмите «+», выберите holzBar в разделе «Недавно запрошено», затем «Обойти защиту системы»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klicka på + i Systeminställningar, välj holzBar under ”Senast begärda” och sedan ”Förbigå systemskydd”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sistem Ayarları’nda + düğmesine tıklayın, “Son İsteyenler” altında holzBar’ı, ardından “Sistem Korumalarını Geçersiz Kıl” seçeneğini seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Системних параметрах натисніть +, виберіть holzBar у розділі «Недавні запити», а потім «Обхід системних захистів»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在系统设置中点按“+”，在“最近请求”下选取 holzBar，然后选取“覆盖系统保护”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在「系統設定」中按一下「+」，在「最近要求」下選擇 holzBar，然後選擇「覆蓋系統防護」。"
+          }
+        }
+      }
+    },
+    "Permission to control your Mac is off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oprávnění ovládat váš Mac je vypnuté"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Erlaubnis, deinen Mac zu steuern, ist aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El permiso para controlar el Mac está desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’autorisation de contrôler votre Mac est désactivée"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Mac vezérlésének engedélye ki van kapcsolva"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izin untuk mengontrol Mac Anda nonaktif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il permesso di controllare il Mac è disattivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macを制御する権限がオフです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 제어할 권한이 꺼져 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De toestemming om je Mac te bedienen staat uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uprawnienie do sterowania Makiem jest wyłączone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A permissão para controlar o Mac está desativada"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La permissiun da diriger tes Mac è deactivada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешение на управление Mac выключено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Behörigheten att styra datorn är av"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inizi denetleme izni kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвіл керувати Mac вимкнено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制 Mac 的权限已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "控制 Mac 的權限已關閉"
+          }
+        }
+      }
+    },
+    "Allow Access…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolit přístup…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zugriff erlauben …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir acceso…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hozzáférés engedélyezése…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan Akses…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti accesso…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセスを許可…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "접근 허용…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta toegang toe…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól na dostęp…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permitir Acesso…"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permetter l’access …"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешить доступ…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt åtkomst…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erişime İzin Ver…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозволити доступ…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许访问…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許取用⋯"
+          }
+        }
+      }
+    },
+    "Allow holzBar to control your Mac to list the apps in your Dock." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Povolte holzBaru ovládat váš Mac, aby mohl vypsat aplikace v Docku."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube holzBar, deinen Mac zu steuern, um die Apps in deinem Dock aufzulisten."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permite que holzBar controle el Mac para mostrar las apps del Dock."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez holzBar à contrôler votre Mac pour afficher les apps de votre Dock."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Dock appjainak felsorolásához engedélyezd, hogy a holzBar vezérelje a Macet."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan holzBar mengontrol Mac Anda untuk menampilkan app di Dock."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti a holzBar di controllare il Mac per elencare le app nel Dock."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "DockのAppを一覧表示するには、holzBarにMacの制御を許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock의 앱을 나열하려면 holzBar가 Mac을 제어하도록 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta holzBar toe je Mac te bedienen om de apps in je Dock te tonen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pozwól holzBar sterować Makiem, aby wyświetlić aplikacje z Docka."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita que o holzBar controle o Mac para listar os apps do Dock."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permetta a holzBar da diriger tes Mac per far la glista da las apps en il Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разрешите holzBar управлять Mac, чтобы показать приложения из Dock."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Låt holzBar styra datorn för att lista apparna i Dock."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dock’unuzdaki uygulamaları listelemek için holzBar’ın Mac’inizi denetlemesine izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дозвольте holzBar керувати Mac, щоб показати програми з Dock."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允许 holzBar 控制 Mac 以列出程序坞中的 App。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "允許 holzBar 控制 Mac 以列出 Dock 中的 App。"
+          }
+        }
+      }
+    },
+    "Not reading: permission to control your Mac is off" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nečte se: oprávnění ovládat váš Mac je vypnuté"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Lesen: Die Erlaubnis, deinen Mac zu steuern, ist aus"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin lectura: el permiso para controlar el Mac está desactivado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune lecture : l’autorisation de contrôler votre Mac est désactivée"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nincs olvasás: a Mac vezérlésének engedélye ki van kapcsolva"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tidak membaca: izin untuk mengontrol Mac Anda nonaktif"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nessuna lettura: il permesso di controllare il Mac è disattivato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読み取り停止中：Macを制御する権限がオフです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "읽지 않는 중: Mac을 제어할 권한이 꺼져 있습니다"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Niet aan het lezen: de toestemming om je Mac te bedienen staat uit"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Brak odczytu: uprawnienie do sterowania Makiem jest wyłączone"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sem leitura: a permissão para controlar o Mac está desativada"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na legia betg: la permissiun da diriger tes Mac è deactivada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтение не идёт: разрешение на управление Mac выключено"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Läser inte: behörigheten att styra datorn är av"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Okunmuyor: Mac’inizi denetleme izni kapalı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не читається: дозвіл керувати Mac вимкнено"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未读取：控制 Mac 的权限已关闭"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未讀取：控制 Mac 的權限已關閉"
+          }
+        }
+      }
+    },
+    "needs permission to control your Mac" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vyžaduje oprávnění ovládat Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "braucht die Erlaubnis, deinen Mac zu steuern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "necesita permiso para controlar el Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nécessite l’autorisation de contrôler votre Mac"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a Mac vezérlésének engedélye kell"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "memerlukan izin untuk mengontrol Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "richiede il permesso di controllare il Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macを制御する権限が必要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 제어할 권한 필요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "heeft toestemming nodig om je Mac te bedienen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wymaga uprawnienia do sterowania Makiem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "precisa de permissão para controlar o Mac"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dovra la permissiun da diriger tes Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "нужно разрешение на управление Mac"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kräver behörighet att styra datorn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inizi denetleme izni gerekir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "потрібен дозвіл керувати Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要控制 Mac 的权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要控制 Mac 的權限"
+          }
+        }
+      }
+    },
+    "Needs permission to control your Mac" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vyžaduje oprávnění ovládat Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht die Erlaubnis, deinen Mac zu steuern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Necesita permiso para controlar el Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nécessite l’autorisation de contrôler votre Mac"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Mac vezérlésének engedélye kell"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Memerlukan izin untuk mengontrol Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Richiede il permesso di controllare il Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Macを制御する権限が必要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac을 제어할 권한 필요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heeft toestemming nodig om je Mac te bedienen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wymaga uprawnienia do sterowania Makiem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Precisa de permissão para controlar o Mac"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dovra la permissiun da diriger tes Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нужно разрешение на управление Mac"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kräver behörighet att styra datorn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mac’inizi denetleme izni gerekir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібен дозвіл керувати Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要控制 Mac 的权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要控制 Mac 的權限"
+          }
+        }
+      }
+    },
+    "from macOS 26 · needs permission to control your Mac" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "od macOS 26 · vyžaduje oprávnění ovládat Mac"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ab macOS 26 · braucht die Erlaubnis, deinen Mac zu steuern"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "desde macOS 26 · necesita permiso para controlar el Mac"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à partir de macOS 26 · nécessite l’autorisation de contrôler votre Mac"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 26-tól · a Mac vezérlésének engedélye kell"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mulai macOS 26 · memerlukan izin untuk mengontrol Mac"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "da macOS 26 · richiede il permesso di controllare il Mac"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 26以降 · Macを制御する権限が必要"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 26부터 · Mac을 제어할 권한 필요"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "vanaf macOS 26 · heeft toestemming nodig om je Mac te bedienen"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "od macOS 26 · wymaga uprawnienia do sterowania Makiem"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a partir do macOS 26 · precisa de permissão para controlar o Mac"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "a partir da macOS 26 · dovra la permissiun da diriger tes Mac"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "с macOS 26 · нужно разрешение на управление Mac"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "från macOS 26 · kräver behörighet att styra datorn"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 26’dan itibaren · Mac’inizi denetleme izni gerekir"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "з macOS 26 · потрібен дозвіл керувати Mac"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 26 起 · 需要控制 Mac 的权限"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 26 起 · 需要控制 Mac 的權限"
+          }
+        }
+      }
+    },
+    "When holzBar is already running, it opens Settings only if you open it again from the Dock, Finder, Spotlight or Launchpad; the same request from Shortcuts or any other app is ignored. On macOS 27, Siri is part of Spotlight and opens it too." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když holzBar už běží, otevře nastavení, jen když ho znovu otevřete z Docku, Finderu, Spotlightu nebo Launchpadu; stejný požadavek od Zkratek nebo jiné aplikace se ignoruje. V macOS 27 je Siri součástí Spotlightu a otevře je také."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn holzBar bereits läuft, öffnet es die Einstellungen nur, wenn du es erneut über das Dock, den Finder, Spotlight oder das Launchpad öffnest; dieselbe Anfrage von Kurzbefehlen oder einer anderen App wird ignoriert. Unter macOS 27 ist Siri Teil von Spotlight und öffnet sie ebenfalls."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si holzBar ya se está ejecutando, solo abre los Ajustes cuando lo abres de nuevo desde el Dock, el Finder, Spotlight o Launchpad; la misma petición de Atajos o de otra app se ignora. En macOS 27, Siri forma parte de Spotlight y también los abre."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand holzBar est déjà ouvert, il n’ouvre les réglages que si vous le rouvrez depuis le Dock, le Finder, Spotlight ou le Launchpad ; la même demande venant de Raccourcis ou d’une autre app est ignorée. Sous macOS 27, Siri fait partie de Spotlight et les ouvre aussi."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a holzBar már fut, csak akkor nyitja meg a Beállításokat, ha újra megnyitja a Dockból, a Finderből, a Spotlightból vagy a Launchpadről; ugyanez a kérés a Parancsoktól vagy más apptól figyelmen kívül marad. A macOS 27-ben a Siri a Spotlight része, ezért az is megnyitja."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saat holzBar sudah berjalan, holzBar hanya membuka pengaturan jika Anda membukanya lagi dari Dock, Finder, Spotlight, atau Launchpad; permintaan yang sama dari Pintasan atau app lain diabaikan. Di macOS 27, Siri adalah bagian dari Spotlight dan juga membukanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se holzBar è già in esecuzione, apre le impostazioni solo se lo riapri dal Dock, dal Finder, da Spotlight o dal Launchpad; la stessa richiesta da Comandi rapidi o da un’altra app viene ignorata. Su macOS 27 Siri fa parte di Spotlight e le apre anch’essa."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBarがすでに起動しているときは、Dock、Finder、Spotlight、Launchpadからもう一度開いた場合にだけ設定を開きます。「ショートカット」やほかのAppからの同じ要求は無視されます。macOS 27ではSiriはSpotlightの一部のため、Siriからも開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 이미 실행 중이면 Dock, Finder, Spotlight 또는 Launchpad에서 다시 열 때만 설정을 엽니다. 단축어나 다른 앱에서 보낸 같은 요청은 무시됩니다. macOS 27에서는 Siri가 Spotlight의 일부이므로 Siri로도 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als holzBar al draait, opent het de instellingen alleen als je het opnieuw opent via het Dock, Finder, Spotlight of Launchpad; hetzelfde verzoek van Opdrachten of een andere app wordt genegeerd. In macOS 27 is Siri onderdeel van Spotlight en opent ze ook."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gdy holzBar już działa, otwiera ustawienia tylko wtedy, gdy otworzysz go ponownie z Docka, Findera, Spotlightu lub Launchpada; to samo żądanie od Skrótów lub innej aplikacji jest ignorowane. W macOS 27 Siri jest częścią Spotlightu i też je otwiera."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quando o holzBar já está aberto, ele só abre os Ajustes se você abri-lo de novo pelo Dock, Finder, Spotlight ou Launchpad; o mesmo pedido dos Atalhos ou de outro app é ignorado. No macOS 27, a Siri faz parte do Spotlight e também os abre."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sche holzBar è gia avert, avra el las configuraziuns be sche ti al avras puspè dal Dock, dal Finder, cun Spotlight u dal Launchpad; la medema dumonda da Shortcuts u d’ina autra app vegn ignorada. Sut macOS 27 è Siri ina part da Spotlight ed avra ellas era."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если holzBar уже запущен, он открывает настройки, только когда вы снова открываете его из Dock, Finder, Spotlight или Launchpad; такой же запрос от «Быстрых команд» или другой программы игнорируется. В macOS 27 Siri входит в Spotlight и тоже открывает их."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "När holzBar redan körs öppnar det bara inställningarna om du öppnar det igen från Dock, Finder, Spotlight eller Launchpad; samma begäran från Genvägar eller en annan app ignoreras. I macOS 27 är Siri en del av Spotlight och öppnar dem också."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar zaten açıkken ayarları yalnızca onu Dock’tan, Finder’dan, Spotlight’tan veya Launchpad’den yeniden açtığınızda açar; Kestirmeler’den ya da başka bir uygulamadan gelen aynı istek yok sayılır. macOS 27’de Siri, Spotlight’ın parçasıdır ve ayarları o da açar."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо holzBar уже запущено, він відкриває параметри, лише коли ви знову відкриваєте його з Dock, Finder, Spotlight або Launchpad; такий самий запит від «Команд» чи іншої програми ігнорується. У macOS 27 Siri є частиною Spotlight і теж відкриває їх."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 已在运行时，只有从程序坞、访达、聚焦或启动台再次打开才会打开设置；来自快捷指令或其他 App 的相同请求会被忽略。在 macOS 27 上，Siri 是聚焦的一部分，也会打开设置。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 已在執行時，只有從 Dock、Finder、聚焦或 Launchpad 再次開啟才會打開設定；來自捷徑或其他 App 的相同要求會被忽略。在 macOS 27 上，Siri 是聚焦的一部分，也會打開設定。"
+          }
+        }
+      }
+    },
+    "If holzBar may control only some apps, it now asks for all of them, so no menu bar items go missing." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokud smí holzBar ovládat jen některé aplikace, nyní žádá o všechny, aby nechyběly žádné položky řádku nabídek."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Darf holzBar nur einzelne Apps steuern, fragt es jetzt nach allen, damit keine Menüleisten-Einträge fehlen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si holzBar solo puede controlar algunas apps, ahora las pide todas, para que no falte ningún ítem de la barra de menús."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si holzBar ne peut contrôler que certaines apps, il demande désormais toutes les apps, afin qu’aucun élément de la barre des menus ne manque."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha a holzBar csak egyes appokat vezérelhet, mostantól mindegyikhez kér engedélyt, így nem hiányoznak menüsorelemek."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika holzBar hanya boleh mengontrol sebagian app, kini ia meminta semuanya agar tidak ada item bar menu yang hilang."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se holzBar può controllare solo alcune app, ora le richiede tutte, così non manca alcun elemento della barra dei menu."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一部のAppしか制御できない場合はすべてのAppの許可を求め、メニューバー項目が欠けないようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 일부 앱만 제어할 수 있으면 이제 모든 앱에 대한 권한을 요청하여 메뉴 막대 항목이 빠지지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als holzBar maar enkele apps mag bedienen, vraagt het nu om alle apps, zodat er geen menubalkonderdelen ontbreken."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli holzBar może sterować tylko niektórymi aplikacjami, prosi teraz o wszystkie, aby nie brakowało pozycji paska menu."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se o holzBar puder controlar apenas alguns apps, agora ele pede todos, para que nenhum item da barra de menus falte."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sche holzBar po diriger be singulas apps, dumonda el ussa per tuttas, uschia che nagins elements da la trav da menu mancan."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если holzBar может управлять лишь некоторыми приложениями, теперь он запрашивает все, чтобы значки в строке меню не пропадали."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om holzBar bara får styra vissa appar ber det nu om alla, så att inga objekt i menyraden saknas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar yalnızca bazı uygulamaları denetleyebiliyorsa artık hepsi için izin ister; böylece menü çubuğu öğeleri eksik kalmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо holzBar може керувати лише деякими програмами, тепер він просить усі, щоб у смузі меню нічого не бракувало."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 holzBar 只能控制部分 App，现在会请求全部权限，避免缺少菜单栏项目。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果 holzBar 只能控制部分 App，現在會要求全部權限，避免選單列項目缺漏。"
+          }
+        }
+      }
+    },
+    "App icons show again in Dock badge group menus on macOS 27." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "V macOS 27 se v nabídkách skupin odznaků z Docku znovu zobrazují ikony aplikací."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die App-Symbole erscheinen unter macOS 27 wieder in den Gruppenmenüs der Dock-Kennzeichen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los iconos de apps vuelven a verse en los menús de grupos de globos del Dock en macOS 27."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les icônes d’apps réapparaissent dans les menus de groupes des pastilles du Dock sous macOS 27."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27-en a Dock-jelvények csoportmenüiben újra megjelennek az appok ikonjai."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ikon app tampil lagi di menu grup lencana Dock pada macOS 27."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su macOS 27 le icone delle app tornano nei menu dei gruppi dei badge del Dock."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27で、Dockバッジのグループメニューに App アイコンが再び表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27에서 Dock 배지 그룹 메뉴에 앱 아이콘이 다시 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In macOS 27 staan de app-symbolen weer in de groepsmenu’s van de Dock-badges."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "W macOS 27 ikony aplikacji znów widać w menu grup plakietek Docka."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os ícones dos apps voltam a aparecer nos menus de grupos de selos do Dock no macOS 27."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sut macOS 27 cumparan las iconas da las apps puspè en ils menus da gruppa dals badges dal Dock."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В macOS 27 значки приложений снова видны в меню групп наклеек Dock."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App-symbolerna visas igen i gruppmenyerna för Dock-märken i macOS 27."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27’de Dock rozeti grup menülerinde uygulama simgeleri yeniden görünüyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У macOS 27 значки програм знову видно в меню груп наліпок Dock."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 上，程序坞标记分组菜单中重新显示 App 图标。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 上，Dock 標記群組選單重新顯示 App 圖像。"
+          }
+        }
+      }
+    },
+    "Opening holzBar from Spotlight on macOS 27 opens Settings again. Thanks to dmnbme." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otevření holzBaru ze Spotlightu v macOS 27 opět zobrazí nastavení. Díky patří dmnbme."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnest du holzBar unter macOS 27 über Spotlight, erscheinen die Einstellungen wieder. Danke an dmnbme."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir holzBar desde Spotlight en macOS 27 vuelve a mostrar los Ajustes. Gracias a dmnbme."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrir holzBar depuis Spotlight sous macOS 27 affiche de nouveau les réglages. Merci à dmnbme."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar Spotlightból való megnyitása macOS 27-en újra megnyitja a beállításokat. Köszönet: dmnbme."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membuka holzBar dari Spotlight di macOS 27 kembali membuka pengaturan. Terima kasih kepada dmnbme."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aprendo holzBar da Spotlight su macOS 27 tornano le impostazioni. Grazie a dmnbme."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27でSpotlightからholzBarを開くと、再び設定が開きます。dmnbmeさんに感謝します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27에서 Spotlight로 holzBar를 열면 설정이 다시 열립니다. dmnbme 님 감사합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar openen via Spotlight in macOS 27 opent de instellingen weer. Dank aan dmnbme."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Otwarcie holzBar ze Spotlightu w macOS 27 znów pokazuje ustawienia. Podziękowania dla dmnbme."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrir o holzBar pelo Spotlight no macOS 27 volta a abrir os Ajustes. Obrigado a dmnbme."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sche ti avras holzBar cun Spotlight sut macOS 27, cumparan las configuraziuns puspè. Grazia a dmnbme."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Открытие holzBar из Spotlight в macOS 27 снова показывает настройки. Спасибо dmnbme."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öppnar du holzBar från Spotlight i macOS 27 visas inställningarna igen. Tack till dmnbme."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27’de holzBar’ı Spotlight’tan açmak ayarları yeniden açıyor. dmnbme’ye teşekkürler."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкриття holzBar зі Spotlight у macOS 27 знову показує параметри. Дякуємо dmnbme."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 上从聚焦打开 holzBar 会重新打开设置。感谢 dmnbme。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27 上從聚焦開啟 holzBar 會重新打開設定。感謝 dmnbme。"
           }
         }
       }

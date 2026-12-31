@@ -118,7 +118,7 @@ final class DockObserver {
 
     /// Registers the observer when it can be: Accessibility granted and the Dock running.
     private func attach() {
-        guard isStarted, observer == nil, !isRegistering, AXIsProcessTrusted() else {
+        guard isStarted, observer == nil, !isRegistering, AXHelpers.isTrusted() else {
             return
         }
         guard let dock = NSRunningApplication.runningApplications(withBundleIdentifier: DockReader.bundleIdentifier).first

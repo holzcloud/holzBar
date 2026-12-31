@@ -98,7 +98,7 @@ extension SettingsEntry {
         pane: .advanced,
         group: SettingsCatalog.AdvancedPane.menuBar,
         label: String(localized: "Open Settings when holzBar is opened again"),
-        info: String(localized: "When holzBar is already running, it opens Settings only if you open it again from the Dock, Finder, Spotlight or Launchpad; the same request from Siri, Shortcuts or any other app is ignored.")
+        info: String(localized: "When holzBar is already running, it opens Settings only if you open it again from the Dock, Finder, Spotlight or Launchpad; the same request from Shortcuts or any other app is ignored. On macOS 27, Siri is part of Spotlight and opens it too.")
     )
 
     static let advancedMenuBarCommands27 = SettingsEntry(
@@ -184,7 +184,7 @@ extension SettingsEntry {
         id: "advancedPermissionAccessibility",
         pane: .advanced,
         group: SettingsCatalog.AdvancedPane.permissions,
-        label: String(localized: "Accessibility"),
+        label: AccessibilityPermission.settingName,
         info: String(localized: "holzBar uses it to find, move, show and click menu bar items and to notice clicks, scrolls and hovers. The Notifications module needs it too.")
     )
 

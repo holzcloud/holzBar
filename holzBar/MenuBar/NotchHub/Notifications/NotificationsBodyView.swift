@@ -131,7 +131,7 @@ struct NotificationsBodyView: View {
     private var reason: Text? {
         switch runtime.readerState {
         case .registering, .running: nil
-        case .noPermission: Text("Not reading: Accessibility is off")
+        case .noPermission: Text("Not reading: permission to control your Mac is off")
         case .notificationCenterMissing: Text("Not reading: Notification Center is not running")
         case .unavailable: Text("Not reading: macOS did not allow it")
         }

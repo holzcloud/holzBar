@@ -69,9 +69,9 @@ struct DockBadgesSettingsView: View {
 
     /// The warning that Accessibility is missing, with the explanation and the button that asks.
     private var accessibilityLine: some View {
-        SettingsStateLine(.warning, Text("Accessibility is not granted")) {
+        SettingsStateLine(.warning, Text("Permission to control your Mac is off")) {
             SettingsInfoButton(Text("holzBar reads the badge numbers on the Dock's icons through Accessibility. It reads nothing else and sends nothing anywhere."))
-            Button("Grant Accessibility…") {
+            Button("Allow Access…") {
                 appState.permissions.accessibility.performRequest()
             }
         }
@@ -85,7 +85,7 @@ struct DockBadgesSettingsView: View {
         let settings = appState.settings.dockBadges
         let dockBadges = appState.dockBadges
         if !hasAccess {
-            SettingsEmptyRow(systemImage: "hand.raised", Text("Grant Accessibility to list the apps in your Dock."))
+            SettingsEmptyRow(systemImage: "hand.raised", Text("Allow holzBar to control your Mac to list the apps in your Dock."))
         } else {
             let rows = dockBadges.listState == .notRead ? [] : dockBadges.rows(chosen: settings.apps)
             if rows.isEmpty, dockBadges.listState == .read {

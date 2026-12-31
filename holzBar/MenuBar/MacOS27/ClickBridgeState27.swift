@@ -136,7 +136,7 @@ nonisolated final class ClickBridgeState27: @unchecked Sendable {
                 "Click bridge: the tap was disabled, \(flushed.count, privacy: .public) held press(es) let go"
             )
         }
-        guard AXIsProcessTrusted() else {
+        guard AXHelpers.isTrusted() else {
             Self.logger.notice("Click bridge: the tap was disabled and Accessibility is gone, leaving it off")
             return .stop
         }

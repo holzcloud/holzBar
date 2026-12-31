@@ -145,7 +145,7 @@ nonisolated final class MediaKeyState: @unchecked Sendable {
 
     /// Whether holzBar holds the Accessibility permission right now.
     static func accessibilityIsTrusted() -> Bool {
-        AXIsProcessTrusted()
+        AXHelpers.isTrusted()
     }
 
     /// Replaces the snapshot. Called on the main actor. The record of taken key-downs stays, so a

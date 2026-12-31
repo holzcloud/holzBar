@@ -39,11 +39,11 @@ private struct ScreenRecordingOfferView: View {
         if let feature = appState.navigationState.screenRecordingOfferFeature {
             ConfirmSheet(
                 title: Text("Show real pictures of your menu bar items?"),
-                message: Text(verbatim: feature.reason.localizedFromCatalog)
-                    + Text(verbatim: "\n\n")
-                    + Text("Without it holzBar shows the apps' icons. You can allow it later in Layout.")
-                    + Text(verbatim: "\n\n")
-                    + Text("If macOS offers to quit and reopen holzBar after you allow it, choose Quit & Reopen."),
+                message: Text(verbatim: [
+                    feature.reason.localizedFromCatalog,
+                    String(localized: "Without it holzBar shows the apps' icons. You can allow it later in Layout."),
+                    String(localized: "If macOS offers to quit and reopen holzBar after you allow it, choose Quit & Reopen."),
+                ].joined(separator: "\n\n")),
                 confirmTitle: "Allow Screen Recording…",
                 cancelTitle: "Not Now",
                 onConfirm: {

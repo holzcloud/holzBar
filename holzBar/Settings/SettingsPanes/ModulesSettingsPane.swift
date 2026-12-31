@@ -84,7 +84,7 @@ struct ModulesSettingsPane: View {
     private func smallText(for module: ModuleDescriptor) -> Text? {
         switch module.id {
         case MenuBarDragController.moduleID:
-            return Text("from macOS 26 · needs Accessibility")
+            return Text("from macOS 26 · needs permission to control your Mac")
         case AppleItems.moduleID:
             return Text("macOS 27 only")
         case "live-activities":
@@ -98,7 +98,7 @@ struct ModulesSettingsPane: View {
         switch permission {
         case .calendar: return Text("asks for Calendar access")
         case .bluetooth: return Text("needs Bluetooth")
-        case .accessibility: return Text("needs Accessibility")
+        case .accessibility: return Text("needs permission to control your Mac")
         case .screenRecording, .inputMonitoring, .microphone, .camera, .notifications,
             .fullDiskAccess, .files:
             return nil

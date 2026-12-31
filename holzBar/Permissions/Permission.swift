@@ -300,18 +300,27 @@ class Permission: Identifiable {
 // MARK: - AccessibilityPermission
 
 final class AccessibilityPermission: Permission {
+    /// What System Settings calls the permission on this macOS version.
+    static var settingName: String {
+        if #available(macOS 27.3, *) {
+            String(localized: "System & App Protection Override")
+        } else {
+            String(localized: "Accessibility")
+        }
+    }
+
     /// macOS 27.3 split the setting: its Accessibility pane now lists only assistive apps,
     /// and every other app that controls the Mac is under System & App Protection Override.
     override var grantNote: String? {
         guard #available(macOS 27.3, *) else {
             return nil
         }
-        return String(localized: "From macOS 27.3, turn holzBar on under System & App Protection Override, not under Accessibility.")
+        return String(localized: "In System Settings, click +, choose holzBar under Recently Requested, then Override System Protections.")
     }
 
     init() {
         super.init(
-            title: String(localized: "Accessibility"),
+            title: Self.settingName,
             details: [
                 String(localized: "Read where menu bar items are."),
                 String(localized: "Move, show and click menu bar items for you."),

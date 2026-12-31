@@ -226,18 +226,12 @@ struct MenuBarLayoutSettingsPane: View {
     }
 
     private var barsFootnote: Text {
-        let keys = Text("With the keyboard, ⌥ Option and an arrow key move the selected item, and ⌘1, ⌘2 and ⌘3 put it in a section.")
-        if #available(macOS 27.0, *) {
-            return Text("Drag an item into its section.")
-                + Text(verbatim: " ")
-                + keys
-        } else {
-            return Text("Drag an item into its section.")
-                + Text(verbatim: " ")
-                + Text("You can also ⌘ Command-drag an item in the menu bar: to the left of the holzBar icon, it is hidden.")
-                + Text(verbatim: " ")
-                + keys
+        var sentences = [String(localized: "Drag an item into its section.")]
+        if #unavailable(macOS 27.0) {
+            sentences.append(String(localized: "You can also ⌘ Command-drag an item in the menu bar: to the left of the holzBar icon, it is hidden."))
         }
+        sentences.append(String(localized: "With the keyboard, ⌥ Option and an arrow key move the selected item, and ⌘1, ⌘2 and ⌘3 put it in a section."))
+        return Text(verbatim: sentences.joined(separator: " "))
     }
 
     @ViewBuilder

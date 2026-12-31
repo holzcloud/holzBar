@@ -61,7 +61,7 @@ struct IndicatorsSettingsView: View {
             }
         }
         if settings.replacesSystemDisplay, !appState.permissions.accessibility.hasPermission {
-            SettingsStateLine(.warning, Text("Accessibility access is off")) {
+            SettingsStateLine(.warning, Text("Permission to control your Mac is off")) {
                 Button("Open System Settings") {
                     appState.permissions.accessibility.openSettings()
                 }
