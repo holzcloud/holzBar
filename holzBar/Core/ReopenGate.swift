@@ -42,6 +42,8 @@ nonisolated enum ReopenGate {
         "com.apple.Spotlight",
         "com.apple.apps.launcher",
         "com.apple.launchpad.launcher",
+        // macOS 27 runs Spotlight's UI inside the Siri AI app (com.apple.campo).
+        "com.apple.campo",
     ]
 
     /// The shortest time between two reopens that open Settings.
