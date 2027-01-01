@@ -65,8 +65,7 @@ nonisolated struct ItemImagePass27: Equatable, Sendable {
 
     /// A hash of an image's size and pixels: FNV-1a over both.
     ///
-    /// Unlike a seeded hash, it is the same on every launch, so it can be stored and
-    /// compared with the hash of a picture captured later.
+    /// Unlike a seeded hash, it is the same on every launch.
     static func pixelHash(pixels: [UInt8], width: Int, height: Int) -> UInt64 {
         let prime: UInt64 = 0x0000_0100_0000_01b3
         var hash: UInt64 = 0xcbf2_9ce4_8422_2325

@@ -295,12 +295,31 @@ final class MenuBarItemGroups {
         }
     }
 
+    /// Whether an item of the group that is in the menu bar is not in Visible.
+    private func holdsHiddenItem(_ group: MenuBarItemGroup, appState: AppState) -> Bool {
+        let itemManager = appState.itemManager
+        let keys = Set(group.itemTags.map { itemManager.storedIdentityKey($0) })
+        return [MenuBarSection.Name.hidden, .alwaysHidden].contains { section in
+            itemManager.itemCache[section].contains { keys.contains(itemManager.identityKey(for: $0)) }
+        }
+    }
+
     private func showPanel(for id: UUID, relativeTo button: NSStatusBarButton) {
         guard let appState, let group = groups.first(where: { $0.id == id }) else {
             return
         }
         if popover.isShown {
             popover.performClose(nil)
+            return
+        }
+        // A group that holds a hidden item asks as showing it does.
+        let lock = appState.hiddenItemsLock
+        if lock.requiresAuthentication, holdsHiddenItem(group, appState: appState) {
+            lock.authenticate { [weak self, weak button] in
+                if let button {
+                    self?.showPanel(for: id, relativeTo: button)
+                }
+            }
             return
         }
         // The pictures already stored are in place before the view is built.

@@ -121,31 +121,82 @@ nonisolated enum NowPlayingRemoteLaunch {
         scalar.value < 0x20 || (0x7F...0x9F).contains(scalar.value)
     }
 
-    // MARK: Code requirement
+    // MARK: Code requirements
 
-    /// The length of a code directory hash and of a certificate's SHA-1 digest, in bytes.
+    /// The length of a code directory hash, in bytes.
     static let digestLength = 20
 
+    /// holzBar's signing identifier.
+    static let appIdentifier = "com.holzcloud.holzBar"
+
+    /// The SHA-256 of holzBar's release certificate, the one `release.yml` signs with and
+    /// `docs/signing.md` names. It is compiled in: which certificate signed the files on disk
+    /// says nothing about which one should have.
+    static let releaseCertificateSHA256 = "e55f0df15060b8c06c6842ccee85e6bc9f86cbbda3bd408abf991457840b1d95"
+
+    /// The SHA-1 of the same certificate, by which a code requirement names a certificate.
+    static let releaseCertificateSHA1 = "c06b72cc76bcfc1c57a00ba5c6bcd59e2a4e7e7e"
+
+    /// The flag of a code directory that was signed without a certificate
+    /// (`kSecCodeSignatureAdhoc`).
+    static let adHocFlag: UInt32 = 0x2
+
+    /// How the running app is signed, which decides what the helper has to prove.
+    enum Signer: Equatable, Sendable {
+        /// With holzBar's release certificate.
+        case release
+        /// Without a certificate: a build from source.
+        case adHoc
+    }
+
+    /// How the running app is signed, or `nil` when it is signed in no way that lets the
+    /// helper be trusted.
+    ///
+    /// Only a code directory that says so counts as ad hoc. The flag is part of what the
+    /// running process's code hash covers, so a release build cannot be made to look ad hoc by
+    /// changing files on disk; a build signed with any other certificate is refused.
+    ///
+    /// - Parameters:
+    ///   - codeDirectoryFlags: The flags of the running app's code directory.
+    ///   - meetsReleaseRequirement: Whether the running process meets
+    ///     ``releaseRequirement(identifier:)`` for holzBar.
+    ///   - leafCertificateSHA256: The SHA-256 of the certificate that signs the app.
+    static func signer(
+        codeDirectoryFlags: UInt32,
+        meetsReleaseRequirement: Bool,
+        leafCertificateSHA256: [UInt8]?
+    ) -> Signer? {
+        guard codeDirectoryFlags & adHocFlag == 0 else {
+            return .adHoc
+        }
+        guard meetsReleaseRequirement, leafCertificateSHA256.map(hex) == releaseCertificateSHA256 else {
+            return nil
+        }
+        return .release
+    }
+
+    /// The code requirement of code with the given identifier that holzBar's release
+    /// certificate signed.
+    static func releaseRequirement(identifier: String) -> String {
+        "identifier \"\(identifier)\" and certificate leaf = H\"\(releaseCertificateSHA1)\""
+    }
+
     /// The code requirement the helper must meet before every start: its identifier, the code
-    /// directory hash pinned at the start of the session and, when holzBar is signed with a
-    /// certificate, the same leaf certificate. `nil` when a digest has the wrong length.
+    /// directory hash pinned at the start of the session and, in a release, holzBar's release
+    /// certificate. `nil` when the hash has the wrong length.
     ///
     /// - Parameters:
     ///   - codeDirectoryHash: The helper's code directory hash.
-    ///   - leafCertificateDigest: The SHA-1 of the leaf certificate that signs the running app,
-    ///     or `nil` when it is signed without one (ad hoc).
-    static func requirement(codeDirectoryHash: [UInt8], leafCertificateDigest: [UInt8]?) -> String? {
+    ///   - signer: How the running app is signed.
+    static func requirement(codeDirectoryHash: [UInt8], signer: Signer) -> String? {
         guard codeDirectoryHash.count == digestLength else {
             return nil
         }
-        var text = "identifier \"\(helperIdentifier)\" and cdhash H\"\(hex(codeDirectoryHash))\""
-        if let leafCertificateDigest {
-            guard leafCertificateDigest.count == digestLength else {
-                return nil
-            }
-            text += " and certificate leaf = H\"\(hex(leafCertificateDigest))\""
+        let pin = "cdhash H\"\(hex(codeDirectoryHash))\""
+        switch signer {
+        case .release: return "\(releaseRequirement(identifier: helperIdentifier)) and \(pin)"
+        case .adHoc: return "identifier \"\(helperIdentifier)\" and \(pin)"
         }
-        return text
     }
 
     /// Lowercase hexadecimal digits of `bytes`, two per byte.

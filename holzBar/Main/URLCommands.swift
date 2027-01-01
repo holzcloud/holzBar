@@ -36,7 +36,9 @@ import OSLog
 /// needs the user's answer. A display set to Collapse keeps its hidden items hidden from
 /// URLs too. The questions show no text from the URL, at most one is open, and after the
 /// user declines one, holzBar asks nothing for a while (`URLPrompt`). Commands that arrive
-/// faster than 8 in 2 seconds are ignored (`URLCommand.Throttle`). Shortcuts actions (App
+/// faster than 8 in 2 seconds are ignored (`URLCommand.Throttle`). With the hidden-items lock
+/// on, a command that reveals asks for Touch ID; after the user turned that down, no command
+/// from outside asks again for 30 seconds (`OutsidePromptQuiet`). Shortcuts actions (App
 /// Intents) run without the question and without the limit, because the user built them.
 ///
 /// `ice-bar` still works as another name for `shelf`.
@@ -86,7 +88,10 @@ enum URLCommands {
 
         switch command.action.decision {
         case .perform:
-            perform(command.action, appState: appState)
+            // A command that reveals asks for the hidden-items lock, if it is on.
+            appState.hiddenItemsLock.actingForAnotherApp {
+                perform(command.action, appState: appState)
+            }
         case .ask:
             guard
                 let confirmation = confirmation(for: command.action, appState: appState),

@@ -202202,6 +202202,1422 @@
           }
         }
       }
+    },
+    "Try Again" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zkusit znovu"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erneut versuchen"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reintentar"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Próbálja újra"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coba Lagi"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Riprova"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "やり直す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 시도"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Probeer opnieuw"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spróbuj ponownie"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tentar Novamente"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empruvar anc ina giada"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторить"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Försök igen"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yeniden Dene"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробувати знову"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重试"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再試一次"
+          }
+        }
+      }
+    },
+    "holzBar could not verify your script approvals, so it removed them. Allow your scripts again." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar nemohl ověřit povolení vašich skriptů, a proto je odstranil. Povolte své skripty znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar konnte deine Skriptfreigaben nicht prüfen und hat sie entfernt. Erlaube deine Skripte erneut."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar no pudo verificar los permisos de tus scripts, así que los ha eliminado. Vuelve a permitir tus scripts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar n’a pas pu vérifier les autorisations de vos scripts et les a supprimées. Autorisez de nouveau vos scripts."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar nem tudta ellenőrizni a szkriptek engedélyeit, ezért eltávolította őket. Engedélyezze újra a szkriptjeit."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar tidak dapat memverifikasi izin skrip Anda, jadi izin tersebut dihapus. Izinkan skrip Anda lagi."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar non è riuscito a verificare le autorizzazioni dei tuoi script, quindi le ha rimosse. Consenti di nuovo i tuoi script."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBarはスクリプトの許可を検証できなかったため、許可を取り消しました。スクリプトをもう一度許可してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 스크립트 허용 내역을 확인할 수 없어 삭제했습니다. 스크립트를 다시 허용하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar kon de toestemmingen van je scripts niet controleren en heeft ze verwijderd. Sta je scripts opnieuw toe."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar nie mógł sprawdzić zezwoleń dla skryptów, więc je usunął. Zezwól na swoje skrypty ponownie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar não conseguiu verificar as permissões dos seus scripts, então as removeu. Permita seus scripts novamente."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar n’ha betg pudì verifitgar las permissiuns da tes scrips ed ha perquai allontanà ellas. Lubescha puspè tes scrips."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar не смог проверить разрешения ваших скриптов и удалил их. Разрешите свои скрипты заново."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar kunde inte verifiera tillstånden för dina skript och har tagit bort dem. Tillåt dina skript igen."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar komut dosyası izinlerinizi doğrulayamadığı için onları kaldırdı. Komut dosyalarınıza yeniden izin verin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar не зміг перевірити дозволи ваших скриптів і вилучив їх. Дозвольте свої скрипти знову."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 无法验证你对脚本的授权，因此已将其移除。请重新允许你的脚本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 無法驗證你對指令碼的授權，因此已移除。請重新允許你的指令碼。"
+          }
+        }
+      }
+    },
+    "holzBar could not use its key in your keychain, so the script was not allowed." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar nemohl použít svůj klíč v klíčence, a proto skript nebyl povolen."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar konnte seinen Schlüssel in deinem Schlüsselbund nicht verwenden, deshalb wurde das Skript nicht erlaubt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar no pudo usar su clave del llavero, así que no se ha permitido el script."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar n’a pas pu utiliser sa clé dans votre trousseau, le script n’a donc pas été autorisé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar nem tudta használni a kulcsát a kulcskarikában, ezért a szkript nem lett engedélyezve."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar tidak dapat menggunakan kuncinya di rantai kunci Anda, jadi skrip tidak diizinkan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar non è riuscito a usare la sua chiave nel tuo portachiavi, quindi lo script non è stato consentito."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBarはキーチェーン内の鍵を使用できなかったため、スクリプトは許可されませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 키체인의 키를 사용할 수 없어 스크립트를 허용하지 않았습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar kon zijn sleutel in je sleutelhanger niet gebruiken, dus is het script niet toegestaan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar nie mógł użyć swojego klucza w pęku kluczy, więc nie zezwolono na skrypt."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar não conseguiu usar a chave dele nas suas chaves, então o script não foi permitido."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar n’ha betg pudì duvrar sia clav en tia triada da clavs, perquai n’è il script betg vegnì lubì."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar не смог использовать свой ключ из связки ключей, поэтому скрипт не был разрешён."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar kunde inte använda sin nyckel i din nyckelring, så skriptet tilläts inte."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar anahtar zincirinizdeki anahtarını kullanamadığı için komut dosyasına izin verilmedi."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar не зміг скористатися своїм ключем із в’язки ключів, тому скрипт не дозволено."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 无法使用钥匙串中的密钥，因此未允许该脚本。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 無法使用鑰匙圈中的金鑰，因此未允許該指令碼。"
+          }
+        }
+      }
+    },
+    "holzBar could not read its key from your keychain, so no script runs and nothing about scripts is saved." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar nemohl přečíst svůj klíč z klíčenky, a proto se nespouští žádný skript a nic o skriptech se neukládá."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar konnte seinen Schlüssel nicht aus deinem Schlüsselbund lesen. Deshalb läuft kein Skript, und nichts zu Skripten wird gesichert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar no pudo leer su clave del llavero, así que no se ejecuta ningún script y no se guarda nada sobre los scripts."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar n’a pas pu lire sa clé dans votre trousseau : aucun script ne s’exécute et rien concernant les scripts n’est enregistré."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A holzBar nem tudta kiolvasni a kulcsát a kulcskarikából, ezért egyetlen szkript sem fut, és a szkriptekről semmi sem mentődik."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar tidak dapat membaca kuncinya dari rantai kunci Anda, jadi tidak ada skrip yang dijalankan dan tidak ada yang disimpan tentang skrip."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar non è riuscito a leggere la sua chiave dal tuo portachiavi, quindi nessuno script viene eseguito e nulla sugli script viene salvato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBarはキーチェーンから鍵を読み取れなかったため、スクリプトは実行されず、スクリプトに関する内容も保存されません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar가 키체인에서 키를 읽을 수 없어 스크립트가 실행되지 않으며 스크립트 관련 내용도 저장되지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar kon zijn sleutel niet uit je sleutelhanger lezen, dus wordt er geen script uitgevoerd en wordt niets over scripts bewaard."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar nie mógł odczytać swojego klucza z pęku kluczy, więc żaden skrypt się nie uruchamia i nic o skryptach nie jest zapisywane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O holzBar não conseguiu ler a chave dele nas suas chaves, então nenhum script é executado e nada sobre scripts é salvo."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar n’ha betg pudì leger sia clav ord tia triada da clavs, perquai na curra nagin script e nagut davart scrips vegn memorisà."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar не смог прочитать свой ключ из связки ключей, поэтому скрипты не запускаются и ничего о них не сохраняется."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar kunde inte läsa sin nyckel från din nyckelring, så inga skript körs och inget om skript sparas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar anahtarını anahtar zincirinizden okuyamadığı için hiçbir komut dosyası çalışmaz ve komut dosyalarıyla ilgili hiçbir şey kaydedilmez."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar не зміг прочитати свій ключ із в’язки ключів, тому жоден скрипт не запускається й нічого про скрипти не зберігається."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 无法从钥匙串读取密钥，因此不会运行任何脚本，也不会保存任何与脚本相关的内容。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "holzBar 無法從鑰匙圈讀取金鑰，因此不會執行任何指令碼，也不會儲存任何與指令碼有關的內容。"
+          }
+        }
+      }
+    },
+    "Your hidden items are locked." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vaše skryté položky jsou zamčené."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deine ausgeblendeten Elemente sind gesperrt."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tus elementos ocultos están bloqueados."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos éléments masqués sont verrouillés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A rejtett elemei zárolva vannak."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Item tersembunyi Anda terkunci."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I tuoi elementi nascosti sono bloccati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示の項目はロックされています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 항목이 잠겨 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je verborgen onderdelen zijn vergrendeld."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Twoje ukryte elementy są zablokowane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seus itens ocultos estão bloqueados."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes elements zuppads èn bloccads."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваши скрытые элементы заблокированы."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dina dolda objekt är låsta."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli öğeleriniz kilitli."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші приховані елементи заблоковано."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的隐藏项目已锁定。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的已隱藏項目已鎖定。"
+          }
+        }
+      }
+    },
+    "Show Hidden Items…" : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zobrazit skryté položky…"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgeblendete Elemente einblenden …"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar los elementos ocultos…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher les éléments masqués…"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rejtett elemek megjelenítése…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tampilkan Item Tersembunyi…"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra gli elementi nascosti…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "非表示の項目を表示…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "숨긴 항목 보기…"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toon verborgen onderdelen…"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pokaż ukryte elementy…"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Exibir os itens ocultos…"
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mussar ils elements zuppads…"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показать скрытые элементы…"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visa dolda objekt…"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gizli Öğeleri Göster…"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показати приховані елементи…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示隐藏的项目…"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "顯示已隱藏的項目…"
+          }
+        }
+      }
+    },
+    "Allow your scripts again once: holzBar now seals their approvals with a key in your keychain." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jednou znovu povolte své skripty: holzBar nyní pečetí jejich povolení klíčem z klíčenky."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erlaube deine Skripte einmal neu: holzBar versiegelt die Freigaben jetzt mit einem Schlüssel in deinem Schlüsselbund."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vuelve a permitir tus scripts una vez: holzBar sella ahora sus permisos con una clave de tu llavero."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisez une fois vos scripts de nouveau : holzBar scelle désormais leurs autorisations avec une clé de votre trousseau."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Egyszer engedélyezze újra a szkriptjeit: a holzBar mostantól a kulcskarikában lévő kulccsal pecsételi le az engedélyeket."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Izinkan skrip Anda sekali lagi: kini holzBar menyegel izinnya dengan kunci di rantai kunci Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Consenti di nuovo i tuoi script una volta: ora holzBar sigilla le autorizzazioni con una chiave nel tuo portachiavi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度だけスクリプトをもう一度許可してください。holzBarは許可をキーチェーン内の鍵で封印するようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스크립트를 한 번 다시 허용하세요. holzBar는 이제 키체인의 키로 허용 내역을 봉인합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sta je scripts eenmaal opnieuw toe: holzBar verzegelt de toestemmingen nu met een sleutel in je sleutelhanger."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zezwól raz ponownie na swoje skrypty: holzBar pieczętuje teraz zezwolenia kluczem z pęku kluczy."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Permita seus scripts novamente uma vez: agora o holzBar sela as permissões deles com uma chave das suas chaves."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lubescha puspè tes scrips ina giada: holzBar sigillescha ussa las permissiuns cun ina clav en tia triada da clavs."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один раз разрешите свои скрипты заново: теперь holzBar защищает разрешения ключом из связки ключей."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tillåt dina skript igen en gång: holzBar förseglar nu tillstånden med en nyckel i din nyckelring."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Komut dosyalarınıza bir kez yeniden izin verin: holzBar artık izinleri anahtar zincirinizdeki bir anahtarla mühürlüyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Один раз дозвольте свої скрипти знову: тепер holzBar захищає дозволи ключем із в’язки ключів."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请重新允许一次你的脚本：holzBar 现在用钥匙串中的密钥封存这些授权。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "請重新允許一次你的指令碼：holzBar 現在會用鑰匙圈中的金鑰封存這些授權。"
+          }
+        }
+      }
+    },
+    "The Touch ID lock now also asks for item hotkeys, opening by letter, groups, Shortcuts and the Layout pane." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zámek Touch ID se nyní ptá také u klávesových zkratek položek, otevírání písmenem, skupin, Zkratek a podokna Uspořádání."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Touch-ID-Sperre fragt jetzt auch bei Element-Kurzbefehlen, beim Öffnen per Buchstabe, bei Gruppen, in Kurzbefehle und im Bereich «Anordnung»."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El bloqueo con Touch ID ahora también pregunta con las funciones rápidas de elementos, al abrir con una letra, en los grupos, en Atajos y en el panel Disposición."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le verrou Touch ID demande désormais aussi pour les raccourcis d’éléments, l’ouverture par lettre, les groupes, Raccourcis et la sous-fenêtre Disposition."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Touch ID-zár mostantól az elemek gyorsbillentyűinél, a betűvel való megnyitásnál, a csoportoknál, a Parancsokban és az Elrendezés panelen is kér azonosítást."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kunci Touch ID kini juga bertanya untuk pintasan papan ketik item, membuka dengan huruf, grup, Pintasan, dan panel Tata Letak."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il blocco Touch ID ora chiede anche per le scorciatoie degli elementi, l’apertura con una lettera, i gruppi, Comandi e il pannello Disposizione."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch IDロックは、項目のホットキー、文字で開く操作、グループ、ショートカット、レイアウトのパネルでも認証を求めるようになりました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID 잠금은 이제 항목 단축키, 글자로 열기, 그룹, 단축어, 레이아웃 패널에서도 인증을 요청합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De Touch ID-vergrendeling vraagt nu ook bij sneltoetsen voor onderdelen, openen met een letter, groepen, Opdrachten en het paneel Indeling."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blokada Touch ID pyta teraz także przy skrótach klawiszowych elementów, otwieraniu literą, w grupach, Skrótach i na panelu Układ."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O bloqueio com Touch ID agora também pergunta nos atalhos de teclado de itens, ao abrir por letra, nos grupos, no app Atalhos e no painel Layout."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La serrada Touch ID dumonda ussa era tar las cumbinaziuns da tastas d’elements, l’avrir cun ina letra, las gruppas, Shortcuts ed il champ «Disposiziun»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокировка Touch ID теперь спрашивает и при сочетаниях клавиш элементов, открытии по букве, в группах, «Командах» и на панели «Раскладка»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID-låset frågar nu även för objektens kortkommandon, öppning med bokstav, grupper, Genvägar och Layout."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID kilidi artık öğe kısayol tuşlarında, harfle açmada, gruplarda, Kestirmeler’de ve Düzen bölümünde de soruyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокування Touch ID тепер запитує також для гарячих клавіш елементів, відкриття за літерою, груп, «Команд» і панелі «Розкладка»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "触控 ID 锁现在也会在使用项目快捷键、用字母打开、分组、快捷指令和“布局”面板时要求验证。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touch ID 鎖定現在在使用項目快速鍵、依字母打開、群組、捷徑和「佈局」面板時也會要求驗證。"
+          }
+        }
+      }
+    },
+    "After you decline a Touch ID question raised by a link or AppleScript, neither can ask again for 30 seconds." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Když odmítnete žádost o Touch ID od odkazu nebo AppleScriptu, ani jeden se nemůže 30 sekund zeptat znovu."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wenn du eine Touch-ID-Abfrage eines Links oder von AppleScript ablehnst, können beide 30 Sekunden lang nicht erneut fragen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si rechazas una petición de Touch ID de un enlace o de AppleScript, ninguno puede volver a pedirla durante 30 segundos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous refusez une demande Touch ID venant d’un lien ou d’AppleScript, ni l’un ni l’autre ne peut redemander pendant 30 secondes."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ha elutasít egy hivatkozástól vagy AppleScripttől érkező Touch ID-kérést, egyik sem kérheti újra 30 másodpercig."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jika Anda menolak permintaan Touch ID dari tautan atau AppleScript, keduanya tidak dapat meminta lagi selama 30 detik."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se rifiuti una richiesta Touch ID di un link o di AppleScript, nessuno dei due può richiederla di nuovo per 30 secondi."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクやAppleScriptからのTouch IDの要求を拒否すると、どちらも30秒間は再び要求できません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "링크나 AppleScript에서 보낸 Touch ID 요청을 거절하면 30초 동안은 둘 다 다시 요청할 수 없습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als je een Touch ID-vraag van een link of AppleScript weigert, kunnen beide het 30 seconden lang niet opnieuw vragen."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeśli odrzucisz prośbę o Touch ID od łącza lub AppleScript, żadne z nich nie zapyta ponownie przez 30 sekund."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se você recusar um pedido de Touch ID de um link ou do AppleScript, nenhum deles pode pedir de novo por 30 segundos."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sche ti refusas ina dumonda da Touch ID d’ina colliaziun u dad AppleScript, na pon tuts dus betg dumandar danovamain durant 30 secundas."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Если отклонить запрос Touch ID от ссылки или AppleScript, ни то ни другое не сможет спросить снова в течение 30 секунд."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Om du avvisar en Touch ID-förfrågan från en länk eller AppleScript kan ingen av dem fråga igen på 30 sekunder."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bir bağlantıdan veya AppleScript’ten gelen Touch ID isteğini reddederseniz ikisi de 30 saniye boyunca yeniden soramaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо відхилити запит Touch ID від посилання чи AppleScript, жодне з них не зможе запитати знову протягом 30 секунд."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你拒绝了来自链接或 AppleScript 的触控 ID 请求，两者在 30 秒内都无法再次请求。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果你拒絕了來自連結或 AppleScript 的 Touch ID 要求，兩者在 30 秒內都無法再次要求。"
+          }
+        }
+      }
+    },
+    "Pictures of menu bar items are no longer saved to disk, and the saved ones are deleted." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrázky položek řádku nabídek se už neukládají na disk a uložené se smažou."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder der Menüleistenelemente werden nicht mehr auf der Festplatte gespeichert, und die gespeicherten werden gelöscht."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Las imágenes de los elementos de la barra de menús ya no se guardan en disco, y las guardadas se eliminan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les images des éléments de la barre des menus ne sont plus enregistrées sur le disque, et celles déjà enregistrées sont supprimées."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A menüsor-elemek képei már nem kerülnek lemezre, a mentett képek pedig törlődnek."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gambar item bar menu tidak lagi disimpan ke disk, dan yang sudah tersimpan dihapus."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le immagini degli elementi della barra dei menu non vengono più salvate su disco e quelle già salvate vengono eliminate."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "メニューバー項目の画像はディスクに保存されなくなり、保存済みの画像は削除されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "메뉴 막대 항목의 그림은 더 이상 디스크에 저장되지 않으며, 저장된 그림은 삭제됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afbeeldingen van menubalkonderdelen worden niet meer op schijf bewaard en de bewaarde worden verwijderd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obrazy elementów paska menu nie są już zapisywane na dysku, a zapisane są usuwane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "As imagens dos itens da barra de menus não são mais salvas no disco, e as já salvas são apagadas."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils maletgs dals elements da la trav da menu na vegnan betg pli memorisads sin il disc, ed ils memorisads vegnan stizzads."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Изображения элементов строки меню больше не сохраняются на диск, а сохранённые удаляются."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bilder av menyradsobjekt sparas inte längre på disken och de sparade raderas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menü çubuğu öğelerinin resimleri artık diske kaydedilmiyor ve kaydedilmiş olanlar siliniyor."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зображення елементів смуги меню більше не зберігаються на диску, а збережені видаляються."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "菜单栏项目的图像不再存储到磁盘，已存储的图像会被删除。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選單列項目的圖片不再儲存到磁碟，已儲存的圖片會刪除。"
+          }
+        }
+      }
+    },
+    "The switches for brightness and battery levels stay on this Mac and are never imported." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Přepínače jasu a stavu baterií zůstávají na tomto Macu a nikdy se neimportují."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Schalter für Helligkeit und Akkustände bleiben auf diesem Mac und werden nie importiert."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los interruptores de brillo y de niveles de batería se quedan en este Mac y nunca se importan."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les réglages de luminosité et de niveaux de batterie restent sur ce Mac et ne sont jamais importés."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A fényerő és az akkumulátorszintek kapcsolói ezen a Macen maradnak, és sosem importálódnak."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tombol untuk kecerahan dan level baterai tetap di Mac ini dan tidak pernah diimpor."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gli interruttori per luminosità e livelli delle batterie restano su questo Mac e non vengono mai importati."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輝度とバッテリー残量のスイッチはこのMacにのみ保持され、読み込まれることはありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "밝기 및 배터리 잔량 스위치는 이 Mac에만 남으며 가져오지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De schakelaars voor helderheid en batterijniveaus blijven op deze Mac en worden nooit geïmporteerd."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Przełączniki jasności i poziomów baterii pozostają na tym Macu i nigdy nie są importowane."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Os controles de brilho e de níveis de bateria ficam neste Mac e nunca são importados."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ils interrupturs per la clerezza ed il stadi da las battarias restan sin quest Mac e na vegnan mai importads."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Переключатели яркости и заряда аккумуляторов остаются на этом Mac и никогда не импортируются."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reglagen för ljusstyrka och batterinivåer stannar på den här datorn och importeras aldrig."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Parlaklık ve pil düzeyi anahtarları bu Mac’te kalır ve hiçbir zaman içe aktarılmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перемикачі яскравості та рівнів заряду залишаються на цьому Mac і ніколи не імпортуються."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亮度和电池电量开关仅保留在这台 Mac 上，绝不会被导入。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "亮度和電池電量的開關只保留在這部 Mac 上，絕不會被匯入。"
+          }
+        }
+      }
+    },
+    "The Now Playing helper is checked against holzBar's release certificate." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomocník modulu Právě hraje se ověřuje podle vydávacího certifikátu holzBaru."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Helfer von Wiedergabe wird gegen holzBars Release-Zertifikat geprüft."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El ayudante de Reproduciendo ahora se comprueba con el certificado de publicación de holzBar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistant de Lecture en cours est vérifié avec le certificat de publication de holzBar."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A Most szól segédprogramját a holzBar kiadási tanúsítványával ellenőrzi."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pembantu Sedang Diputar diperiksa terhadap sertifikat rilis holzBar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’assistente di In riproduzione viene verificato con il certificato di rilascio di holzBar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再生中のヘルパーは、holzBarのリリース証明書と照合されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "지금 재생 중의 도우미는 holzBar의 릴리스 인증서와 대조해 확인합니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De helper van Nu aan het afspelen wordt gecontroleerd met het releasecertificaat van holzBar."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pomocnik modułu Teraz odtwarzane jest sprawdzany certyfikatem wydania holzBar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O auxiliar de Tocando agora é verificado com o certificado de lançamento do holzBar."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’agid da Reproducziun actuala vegn verifitgà cun il certificat da publicaziun da holzBar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вспомогательный модуль «Сейчас играет» проверяется по сертификату выпуска holzBar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hjälparen för Spelas nu kontrolleras mot holzBars utgivningscertifikat."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Şimdi çalıyor yardımcısı, holzBar’ın yayın sertifikasına göre denetlenir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Помічник «Зараз грає» перевіряється за сертифікатом випуску holzBar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“正在播放”的辅助程序会对照 holzBar 的发布证书进行检查。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「正在播放」的輔助程式會以 holzBar 的發佈憑證進行檢查。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

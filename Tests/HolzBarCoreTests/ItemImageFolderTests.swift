@@ -7,23 +7,33 @@ import Testing
 
 @Suite("ItemImageFolder")
 struct ItemImageFolderTests {
-    /// A folder of its own for one test, with the old and the new place of the images.
+    /// A folder of its own for one test, standing in for the user's Library.
     private struct Sandbox {
         let root: URL
-        var legacyParent: URL { root.appending(path: "Application Support/holzBar", directoryHint: .isDirectory) }
+        var caches: URL { root.appending(path: "Caches", directoryHint: .isDirectory) }
+        var applicationSupport: URL { root.appending(path: "Application Support", directoryHint: .isDirectory) }
+        var cached: URL { caches.appending(path: "com.holzcloud.holzBar/ItemImages", directoryHint: .isDirectory) }
+        var legacyParent: URL { applicationSupport.appending(path: "holzBar", directoryHint: .isDirectory) }
         var legacy: URL { legacyParent.appending(path: "ItemImages", directoryHint: .isDirectory) }
-        var destination: URL { root.appending(path: "Caches/com.holzcloud.holzBar/ItemImages", directoryHint: .isDirectory) }
 
         init() throws {
             root = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
             try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         }
 
-        func write(_ names: [String], in folder: URL) throws {
+        func write(_ names: [String], in folder: URL, content: String = "x") throws {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             for name in names {
-                try Data(name.utf8).write(to: folder.appending(path: name))
+                try Data(content.utf8).write(to: folder.appending(path: name))
             }
+        }
+
+        func link(_ link: URL, to target: URL) throws {
+            try FileManager.default.createDirectory(at: link.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try FileManager.default.createSymbolicLink(
+                atPath: String(link.path(percentEncoded: false).dropLast(link.hasDirectoryPath ? 1 : 0)),
+                withDestinationPath: target.path(percentEncoded: false)
+            )
         }
 
         func contents(of folder: URL) throws -> [String] {
@@ -34,70 +44,98 @@ struct ItemImageFolderTests {
             FileManager.default.fileExists(atPath: url.path(percentEncoded: false))
         }
 
+        @discardableResult
+        func removeStoredImages() throws -> Int {
+            try ItemImageFolder.removeStoredImages(
+                cachesDirectory: caches,
+                applicationSupportDirectory: applicationSupport,
+                bundleIdentifier: "com.holzcloud.holzBar"
+            )
+        }
+
         func remove() {
             try? FileManager.default.removeItem(at: root)
         }
     }
 
-    @Test("Old images are moved to the caches")
-    func oldImagesAreMoved() throws {
+    @Test("Both folders of stored pictures are deleted, and nothing next to them")
+    func bothFoldersAreDeleted() throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
-        try sandbox.write(["a.png", "b.png"], in: sandbox.legacy)
+        try sandbox.write(["index.json", "version.txt", "0123456789abcdef.png"], in: sandbox.cached)
+        try sandbox.write(["a.png"], in: sandbox.legacy)
+        try sandbox.write(["Other"], in: sandbox.cached.deletingLastPathComponent())
+        try sandbox.write(["Scripts.json"], in: sandbox.legacyParent)
 
-        let outcome = try ItemImageFolder.moveLegacyFolder(from: sandbox.legacy, to: sandbox.destination)
+        #expect(try sandbox.removeStoredImages() == 2)
 
-        #expect(outcome == .moved)
-        #expect(try sandbox.contents(of: sandbox.destination) == ["a.png", "b.png"])
+        #expect(!sandbox.exists(sandbox.cached))
         #expect(!sandbox.exists(sandbox.legacy))
+        #expect(try sandbox.contents(of: sandbox.cached.deletingLastPathComponent()) == ["Other"])
+        #expect(try sandbox.contents(of: sandbox.legacyParent) == ["Scripts.json"])
     }
 
-    @Test("Images already in the caches win over old ones")
-    func imagesInTheCachesWin() throws {
+    @Test("An old index that names paths outside the folder deletes nothing there")
+    func indexNamesAreNotFollowed() throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
-        try sandbox.write(["old.png"], in: sandbox.legacy)
-        try sandbox.write(["new.png"], in: sandbox.destination)
+        let documents = sandbox.root.appending(path: "Downloads", directoryHint: .isDirectory)
+        try sandbox.write(["keep.txt"], in: documents)
+        let index = """
+        {"a:Item-0":{"fileName":"../../../Downloads/keep.txt","scale":2},"b:Item-0":{"fileName":"../../../Downloads","scale":2}}
+        """
+        try sandbox.write(["index.json"], in: sandbox.cached, content: index)
 
-        let outcome = try ItemImageFolder.moveLegacyFolder(from: sandbox.legacy, to: sandbox.destination)
+        #expect(try sandbox.removeStoredImages() == 1)
 
-        #expect(outcome == .removedOldCopy)
-        #expect(try sandbox.contents(of: sandbox.destination) == ["new.png"])
-        #expect(!sandbox.exists(sandbox.legacy))
+        #expect(try sandbox.contents(of: documents) == ["keep.txt"])
     }
 
-    @Test("Nothing happens without old images")
-    func nothingHappensWithoutOldImages() throws {
+    @Test("A link in the folder's place is removed, not followed")
+    func linkIsNotFollowed() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let documents = sandbox.root.appending(path: "Downloads", directoryHint: .isDirectory)
+        try sandbox.write(["keep.txt"], in: documents)
+        try sandbox.link(sandbox.cached, to: documents)
+
+        #expect(try sandbox.removeStoredImages() == 1)
+
+        #expect(try sandbox.contents(of: documents) == ["keep.txt"])
+        #expect(try sandbox.contents(of: sandbox.cached.deletingLastPathComponent()).isEmpty)
+    }
+
+    @Test("Nothing is deleted below a folder that is a link")
+    func linkedParentIsLeftAlone() throws {
+        let sandbox = try Sandbox()
+        defer { sandbox.remove() }
+        let documents = sandbox.root.appending(path: "Documents", directoryHint: .isDirectory)
+        try sandbox.write(["keep.txt"], in: documents.appending(path: "ItemImages", directoryHint: .isDirectory))
+        try sandbox.link(sandbox.cached.deletingLastPathComponent(), to: documents)
+
+        #expect(try sandbox.removeStoredImages() == 0)
+
+        #expect(try sandbox.contents(of: documents.appending(path: "ItemImages")) == ["keep.txt"])
+    }
+
+    @Test("Nothing happens without stored pictures")
+    func nothingToDelete() throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
 
-        let outcome = try ItemImageFolder.moveLegacyFolder(from: sandbox.legacy, to: sandbox.destination)
-
-        #expect(outcome == .nothingToMove)
+        #expect(try sandbox.removeStoredImages() == 0)
         #expect(try sandbox.contents(of: sandbox.root).isEmpty)
     }
 
-    @Test("The empty old folder is removed")
+    @Test("The old holzBar folder goes when the pictures were all it held")
     func emptyOldFolderIsRemoved() throws {
         let sandbox = try Sandbox()
         defer { sandbox.remove() }
         try sandbox.write(["a.png"], in: sandbox.legacy)
 
-        _ = try ItemImageFolder.moveLegacyFolder(from: sandbox.legacy, to: sandbox.destination)
+        try sandbox.removeStoredImages()
 
         #expect(!sandbox.exists(sandbox.legacyParent))
-        #expect(sandbox.exists(sandbox.legacyParent.deletingLastPathComponent()))
-    }
-
-    @Test("A non-empty old folder is kept")
-    func nonEmptyOldFolderIsKept() throws {
-        let sandbox = try Sandbox()
-        defer { sandbox.remove() }
-        try sandbox.write(["a.png"], in: sandbox.legacy)
-        try sandbox.write(["Other.plist"], in: sandbox.legacyParent)
-
-        _ = try ItemImageFolder.moveLegacyFolder(from: sandbox.legacy, to: sandbox.destination)
-
-        #expect(try sandbox.contents(of: sandbox.legacyParent) == ["Other.plist"])
+        #expect(sandbox.exists(sandbox.applicationSupport))
     }
 }

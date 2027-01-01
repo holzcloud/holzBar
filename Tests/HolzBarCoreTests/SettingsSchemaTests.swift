@@ -262,10 +262,10 @@ struct SettingsSchemaTests {
         #expect(Defaults.Key.localOnlyKeys.contains(.displayControlsExternalMonitors))
         #expect(Defaults.Key.importableKinds["DisplayControlsExternalMonitors"] == nil)
         let result = Defaults.Key.validatedSettings(
-            ["DisplayControlsExternalMonitors": true, "DisplayControlsBrightness": false],
+            ["DisplayControlsExternalMonitors": true, "ShowOnHover": false],
             ownBundleIdentifier: ownBundle
         )
-        #expect(result.accepted.keys.sorted() == ["DisplayControlsBrightness"])
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
         #expect(result.ignored == ["DisplayControlsExternalMonitors"])
     }
 
@@ -276,10 +276,10 @@ struct SettingsSchemaTests {
         #expect(Defaults.Key.localOnlyKeys.contains(.displayControlsDimLevels))
         #expect(Defaults.Key.importableKinds["DisplayControlsDimLevels"] == nil)
         let result = Defaults.Key.validatedSettings(
-            ["DisplayControlsDimLevels": ["A": 0.5], "DisplayControlsBrightness": false],
+            ["DisplayControlsDimLevels": ["A": 0.5], "ShowOnHover": false],
             ownBundleIdentifier: ownBundle
         )
-        #expect(result.accepted.keys.sorted() == ["DisplayControlsBrightness"])
+        #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
         #expect(result.ignored == ["DisplayControlsDimLevels"])
     }
 
@@ -618,30 +618,24 @@ struct SettingsSchemaTests {
         }
     }
 
-    @Test("The low-battery settings travel as a boolean, a number within 10 to 30 and a boolean")
+    @Test("The low-battery settings travel as a boolean and a number within 10 to 30")
     func accessoryBatterySettingsTravel() {
         #expect(Defaults.Key.accessoryAlertsOnLowBattery.settingsKind == .bool)
         #expect(Defaults.Key.accessoryAlertsLowBatteryLevel.settingsKind == .number)
-        #expect(Defaults.Key.accessoryAlertsReadsBattery.settingsKind == .bool)
         #expect(Defaults.Key.accessoryAlertsLowBatteryLevel.numberRule == .clamped(10...30))
         #expect(!Defaults.Key.localOnlyKeys.contains(.accessoryAlertsOnLowBattery))
         #expect(!Defaults.Key.localOnlyKeys.contains(.accessoryAlertsLowBatteryLevel))
-        #expect(!Defaults.Key.localOnlyKeys.contains(.accessoryAlertsReadsBattery))
         let accepted = Defaults.Key.validatedSettings(
             [
                 "AccessoryAlertsOnLowBattery": false,
                 "AccessoryAlertsLowBatteryLevel": 25,
-                "AccessoryAlertsReadsBattery": false,
             ],
             ownBundleIdentifier: ownBundle
         )
-        #expect(accepted.accepted.keys.sorted() == [
-            "AccessoryAlertsLowBatteryLevel", "AccessoryAlertsOnLowBattery", "AccessoryAlertsReadsBattery",
-        ])
-        for key in ["AccessoryAlertsOnLowBattery", "AccessoryAlertsReadsBattery"] {
-            for refused: Any in [1.5, 2, "yes", ["a"]] {
-                #expect(Defaults.Key.validatedSettings([key: refused], ownBundleIdentifier: ownBundle).accepted.isEmpty)
-            }
+        #expect(accepted.accepted.keys.sorted() == ["AccessoryAlertsLowBatteryLevel", "AccessoryAlertsOnLowBattery"])
+        for refused: Any in [1.5, 2, "yes", ["a"]] {
+            let result = Defaults.Key.validatedSettings(["AccessoryAlertsOnLowBattery": refused], ownBundleIdentifier: ownBundle)
+            #expect(result.accepted.isEmpty)
         }
         for refused: Any in ["20", true, ["a"]] {
             let result = Defaults.Key.validatedSettings(["AccessoryAlertsLowBatteryLevel": refused], ownBundleIdentifier: ownBundle)
@@ -745,16 +739,22 @@ struct SettingsSchemaTests {
         }
     }
 
-    @Test("The display controls' brightness setting travels")
-    func displayControlsBrightnessSettingTravels() {
-        #expect(Defaults.Key.importableKinds["DisplayControlsBrightness"] == .bool)
-        #expect(Defaults.Key.displayControlsBrightness.settingsKind == .bool)
-        #expect(!Defaults.Key.localOnlyKeys.contains(.displayControlsBrightness))
-        let accepted = Defaults.Key.validatedSettings(["DisplayControlsBrightness": false], ownBundleIdentifier: ownBundle)
-        #expect(accepted.accepted.keys.sorted() == ["DisplayControlsBrightness"])
-        for refused: Any in [1.5, 2, "yes", ["a"]] {
-            let result = Defaults.Key.validatedSettings(["DisplayControlsBrightness": refused], ownBundleIdentifier: ownBundle)
-            #expect(result.accepted.isEmpty)
+    @Test("The switches for the brightness call and the battery read are local-only: no file can set them")
+    func privateInterfaceSwitchesStayLocal() {
+        let keys: [Defaults.Key] = [.displayControlsBrightness, .accessoryAlertsReadsBattery]
+        #expect(keys.map(\.rawValue) == ["DisplayControlsBrightness", "AccessoryAlertsReadsBattery"])
+        for key in keys {
+            #expect(key.settingsKind == .bool)
+            #expect(Defaults.Key.localOnlyKeys.contains(key))
+            #expect(Defaults.Key.importableKinds[key.rawValue] == nil)
+            for value in [true, false] {
+                let result = Defaults.Key.validatedSettings(
+                    [key.rawValue: value, "ShowOnHover": true],
+                    ownBundleIdentifier: ownBundle
+                )
+                #expect(result.accepted.keys.sorted() == ["ShowOnHover"])
+                #expect(result.ignored == [key.rawValue])
+            }
         }
     }
 

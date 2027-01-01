@@ -120,7 +120,8 @@ nonisolated enum ProfileHooks {
 /// (the full SHA-256 of the exact content), the time limits, the rules that use a script and
 /// their place among the rules, and the profile hooks. Decoding is defensive: a file of a
 /// newer version is not read, a file that is not a store is unreadable, and anything the file
-/// holds is validated and capped (T-31).
+/// holds is validated and capped (T-31). Any process of the user can write the file, so its
+/// approvals count only when its seal holds (``ScriptStoreSeal``).
 nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
     /// The format of this build. A file with a higher version is read-only and never overwritten.
     /// Raise it whenever an enum of the file gains a case that an older build cannot decode: an
@@ -129,6 +130,8 @@ nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
     static let currentVersion = 1
     /// The largest file that is read, in bytes.
     static let maximumSize = 1_000_000
+    /// The room the seal takes, left free when the file is written.
+    static let sealReserveBytes = 128
     /// The most approvals and the most time limits that are kept.
     static let maximumEntries = 200
     /// The longest folder path that is kept, in UTF-8 bytes.
@@ -156,8 +159,11 @@ nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
     /// bindings and the widgets say "Choose a script"; raising the version would make that
     /// build read the whole store as read-only and run no script at all.
     var widgetScripts = [String: String]()
-    /// Whether the script rules and approvals of 0.0.8-beta1 and beta2 were moved here.
+    /// Whether the script rules of 0.0.8-beta1 and beta2 were moved here.
     var hasMigratedLegacyData = false
+    /// Whether approvals were removed because the file's seal did not hold, and the user has
+    /// not approved a script since.
+    var approvalsNeedRenewal = false
 
     nonisolated private enum CodingKeys: String, CodingKey {
         case version
@@ -169,6 +175,7 @@ nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
         case profileHooks
         case widgetScripts
         case hasMigratedLegacyData
+        case approvalsNeedRenewal
     }
 
     /// Whether a string is a SHA-256 in lowercase hexadecimal.
@@ -266,21 +273,28 @@ nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
         return Dictionary(uniqueKeysWithValues: dictionary.sorted { $0.key < $1.key }.prefix(limit).map { $0 })
     }
 
-    /// The file with the script rules and approvals of 0.0.8-beta1 and beta2 added, once.
+    /// The file without any approval, for a file whose seal does not hold. Scripts, rules and
+    /// everything else stay; the user is asked to allow the scripts again.
     ///
-    /// A file that already migrated comes back unchanged. What the file holds already wins over
-    /// the beta's data. A beta had no end script, so a rule that runs a script does not start
-    /// to run one when it ends (11-02 note): its end option is off.
+    /// - Parameter removed: The approvals the file had.
+    func removingApprovals(_ removed: [String: String]) -> ScriptStoreFile {
+        var result = self
+        result.approvals = [:]
+        result.approvalsNeedRenewal = approvalsNeedRenewal || !removed.isEmpty
+        return result
+    }
+
+    /// The file with the script rules of 0.0.8-beta1 and beta2 added, once.
+    ///
+    /// A file that already migrated comes back unchanged. A beta had no end script, so a rule
+    /// that runs a script does not start to run one when it ends (11-02 note): its end option
+    /// is off. The betas' approvals are not taken over: their file has no seal, and any process
+    /// could write it.
     ///
     /// - Parameters:
     ///   - rules: The rules of the settings that use a script.
-    ///   - approvals: The beta's approvals by file name.
     ///   - order: The order of every rule of the settings, so the rules keep their place.
-    func adoptingLegacy(
-        rules legacyRules: [AutomationRule],
-        approvals legacyApprovals: [String: String],
-        order: [UUID] = []
-    ) -> ScriptStoreFile {
+    func adoptingLegacy(rules legacyRules: [AutomationRule], order: [UUID] = []) -> ScriptStoreFile {
         guard !hasMigratedLegacyData else {
             return self
         }
@@ -291,9 +305,6 @@ nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
                 rule.restoresWhenEnded = false
             }
             result.rules.append(rule)
-        }
-        for (name, hash) in legacyApprovals where result.approvals[name] == nil {
-            result.approvals[name] = hash
         }
         if result.ruleOrder.isEmpty {
             result.ruleOrder = order
@@ -336,11 +347,12 @@ nonisolated struct ScriptStoreFile: Codable, Equatable, Sendable {
         return .file(file.validated())
     }
 
-    /// The JSON to write, with sorted keys, or `nil` when it would be over ``maximumSize``.
+    /// The JSON to write, with sorted keys, or `nil` when it would be over ``maximumSize`` once
+    /// sealed.
     func encoded() -> Data? {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        guard let data = try? encoder.encode(self), data.count <= Self.maximumSize else {
+        guard let data = try? encoder.encode(self), data.count <= Self.maximumSize - Self.sealReserveBytes else {
             return nil
         }
         return data
@@ -381,6 +393,7 @@ nonisolated extension ScriptStoreFile {
         widgetScripts = try container.decodeIfPresent([String: Lossy<String>].self, forKey: .widgetScripts)?
             .compactMapValues(\.value) ?? [:]
         hasMigratedLegacyData = try container.decodeIfPresent(Bool.self, forKey: .hasMigratedLegacyData) ?? false
+        approvalsNeedRenewal = try container.decodeIfPresent(Bool.self, forKey: .approvalsNeedRenewal) ?? false
     }
 }
 

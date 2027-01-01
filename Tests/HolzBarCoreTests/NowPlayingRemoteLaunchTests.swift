@@ -137,29 +137,72 @@ struct NowPlayingRemoteLaunchTests {
     // MARK: Requirement
 
     private let hash: [UInt8] = Array(0..<20)
-    private let certificate: [UInt8] = Array(repeating: 0xAB, count: 20)
+    private let hashHex = "000102030405060708090a0b0c0d0e0f10111213"
 
-    @Test("The requirement names the identifier and the code hash, and the leaf certificate when there is one")
-    func requirement() {
-        let hashHex = "000102030405060708090a0b0c0d0e0f10111213"
+    private var releaseDigest: [UInt8] {
+        let text = Array(NowPlayingRemoteLaunch.releaseCertificateSHA256)
+        return stride(from: 0, to: text.count, by: 2).compactMap { UInt8(String(text[$0...$0 + 1]), radix: 16) }
+    }
+
+    @Test("In a release the helper needs the release certificate and the pinned code hash")
+    func releaseHelperRequirement() {
         #expect(
-            NowPlayingRemoteLaunch.requirement(codeDirectoryHash: hash, leafCertificateDigest: nil)
-                == "identifier \"com.holzcloud.holzBar.NowPlayingRemote\" and cdhash H\"\(hashHex)\""
+            NowPlayingRemoteLaunch.requirement(codeDirectoryHash: hash, signer: .release)
+                == "identifier \"com.holzcloud.holzBar.NowPlayingRemote\""
+                + " and certificate leaf = H\"\(NowPlayingRemoteLaunch.releaseCertificateSHA1)\" and cdhash H\"\(hashHex)\""
         )
-        let certificateHex = String(repeating: "ab", count: 20)
         #expect(
-            NowPlayingRemoteLaunch.requirement(codeDirectoryHash: hash, leafCertificateDigest: certificate)
-                == "identifier \"com.holzcloud.holzBar.NowPlayingRemote\" and cdhash H\"\(hashHex)\""
-                + " and certificate leaf = H\"\(certificateHex)\""
+            NowPlayingRemoteLaunch.releaseRequirement(identifier: NowPlayingRemoteLaunch.appIdentifier)
+                == "identifier \"com.holzcloud.holzBar\" and certificate leaf = H\"c06b72cc76bcfc1c57a00ba5c6bcd59e2a4e7e7e\""
         )
     }
 
-    @Test("A digest of the wrong length gives no requirement")
+    @Test("In an ad hoc build the helper needs its identifier and the pinned code hash")
+    func adHocHelperRequirement() {
+        #expect(
+            NowPlayingRemoteLaunch.requirement(codeDirectoryHash: hash, signer: .adHoc)
+                == "identifier \"com.holzcloud.holzBar.NowPlayingRemote\" and cdhash H\"\(hashHex)\""
+        )
+    }
+
+    @Test("A code hash of the wrong length gives no requirement")
     func wrongLengths() {
         for bad in [[], Array(hash.prefix(19)), hash + [0], Array(repeating: UInt8(1), count: 32)] {
-            #expect(NowPlayingRemoteLaunch.requirement(codeDirectoryHash: bad, leafCertificateDigest: nil) == nil)
-            #expect(NowPlayingRemoteLaunch.requirement(codeDirectoryHash: hash, leafCertificateDigest: bad) == nil)
+            #expect(NowPlayingRemoteLaunch.requirement(codeDirectoryHash: bad, signer: .release) == nil)
+            #expect(NowPlayingRemoteLaunch.requirement(codeDirectoryHash: bad, signer: .adHoc) == nil)
         }
+    }
+
+    @Test("Only the release certificate or an ad hoc code directory lets the helper be used")
+    func signers() {
+        let runtime: UInt32 = 0x10000
+        func signer(flags: UInt32, meets: Bool, digest: [UInt8]?) -> NowPlayingRemoteLaunch.Signer? {
+            NowPlayingRemoteLaunch.signer(
+                codeDirectoryFlags: flags,
+                meetsReleaseRequirement: meets,
+                leafCertificateSHA256: digest
+            )
+        }
+        #expect(releaseDigest.count == 32)
+        #expect(signer(flags: runtime, meets: true, digest: releaseDigest) == .release)
+        #expect(signer(flags: runtime | NowPlayingRemoteLaunch.adHocFlag, meets: false, digest: nil) == .adHoc)
+        // A release build whose files on disk no longer match never counts as ad hoc.
+        #expect(signer(flags: runtime, meets: false, digest: nil) == nil)
+        #expect(signer(flags: runtime, meets: false, digest: releaseDigest) == nil)
+        // Another certificate.
+        #expect(signer(flags: runtime, meets: true, digest: Array(repeating: 0xAB, count: 32)) == nil)
+        #expect(signer(flags: runtime, meets: true, digest: nil) == nil)
+    }
+
+    @Test("The compiled-in certificate is the one the release workflow signs with")
+    func certificateMatchesTheReleaseWorkflow() throws {
+        // The Linux script links the tests into a scratch package; the links lead back here.
+        var root = URL(filePath: #filePath).resolvingSymlinksInPath()
+        for _ in 0..<3 {
+            root.deleteLastPathComponent()
+        }
+        let workflow = try String(contentsOf: root.appending(path: ".github/workflows/release.yml"), encoding: .utf8)
+        #expect(workflow.contains("EXPECTED_CERT_SHA256: \(NowPlayingRemoteLaunch.releaseCertificateSHA256)"))
     }
 
     @Test("Hexadecimal digits are lowercase, two per byte")

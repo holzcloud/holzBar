@@ -11,14 +11,16 @@
 #   pins         Every action is pinned by its full commit SHA with a
 #                "# vX.Y.Z" comment, so a moved tag cannot change what runs;
 #                local actions (./) and docker:// images pinned by digest pass.
-#                The only tag reference allowed is the SLSA generic generator,
-#                which verifies itself by its tag.
+#                "uses:" is written at the start of
+#                its own line: a flow-style mapping, an anchor or a tag in front of it
+#                fails, as the pin could not be read.
 #   permissions  Every workflow sets read-only top-level permissions, and a job
 #                asks for write access only where WRITE_ALLOWED says so.
 #   secrets      A secret appears only in the jobs SECRETS_ALLOWED names
 #                (GITHUB_TOKEN anywhere); no "secrets: inherit", no dynamic
 #                secret access, and no pull_request_target or workflow_run
-#                trigger, which run with secrets on code from others.
+#                trigger, which run with secrets on code from others. Context and
+#                secret names count in any letter case, as Actions reads them so.
 #   credentials  Every checkout sets persist-credentials: false, so no later
 #                step finds a token or key in .git/config; the release
 #                workflow's cask job loads its deploy key into an ssh-agent
@@ -46,8 +48,6 @@ import sys
 # (workflow file, job) -> scopes the job may write.
 WRITE_ALLOWED = {
     ("release.yml", "publish"): {"contents", "id-token", "attestations"},
-    ("release.yml", "provenance"): {"contents", "id-token"},
-    ("codeql.yml", "swift"): {"security-events"},
     ("codeql.yml", "actions"): {"security-events"},
     ("scorecard.yml", "analysis"): {"security-events", "id-token"},
 }
@@ -61,22 +61,24 @@ SECRETS_ALLOWED = {
 # (workflow file, job) whose checkout keeps its credentials. None does.
 CREDENTIALS_ALLOWED = set()
 
-SLSA_GENERATOR = re.compile(
-    r"^slsa-framework/slsa-github-generator/\.github/workflows/generator_generic_slsa3\.yml@v\d+\.\d+\.\d+$")
 SHA_PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 VERSION_COMMENT = re.compile(r"^v\d+\.\d+\.\d+$")
 DOCKER_PINNED = re.compile(r"^docker://\S+@sha256:[0-9a-f]{64}$")
 
-USES = re.compile(r"^(\s*)(-\s+)?uses:\s*(.*)$")
+USES = re.compile(r"^(\s*)(-\s+)?[\"']?uses[\"']?\s*:\s*(.*)$")
+# A "uses" key anywhere else on a line: in a flow mapping ("- {uses: ...}"), behind an anchor
+# or a tag.
+OTHER_USES = re.compile(r"(?<![A-Za-z0-9_-])uses([\"']\s*:|\s*:(\s|$|[\"'\[{]))")
 TOP_LEVEL_KEY = re.compile(r"^([\"']?[A-Za-z_][A-Za-z0-9_-]*[\"']?):(.*)$")
 JOB = re.compile(r"^  ([A-Za-z0-9_-]+):\s*(#.*)?$")
 JOB_PERMISSIONS = re.compile(r"^    permissions:\s*(.*)$")
 SCOPE = re.compile(r"^\s+([a-z-]+):\s*([a-z-]+)\s*(#.*)?$")
 # DOTALL: an expression may span lines; a folded scalar joins them into one.
 EXPRESSION = re.compile(r"\$\{\{(.*?)\}\}", re.DOTALL)
-SECRET = re.compile(r"\bsecrets\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)")
-DYNAMIC_SECRET = re.compile(r"\bsecrets\s*\[|\(\s*secrets\s*\)")
-INHERIT = re.compile(r"^\s*secrets:\s*inherit\b")
+# Actions reads context and secret names in any letter case.
+SECRET = re.compile(r"\bsecrets\s*\.\s*([A-Za-z_][A-Za-z0-9_]*)", re.IGNORECASE)
+DYNAMIC_SECRET = re.compile(r"\bsecrets\s*\[|\bsecrets\s*\.\s*\*|[(,]\s*secrets\s*[),]", re.IGNORECASE)
+INHERIT = re.compile(r"(^|[{,])\s*[\"']?secrets[\"']?\s*:\s*[\"']?inherit\b", re.IGNORECASE)
 UNSAFE_TRIGGER = re.compile(r"\b(pull_request_target|workflow_run)\b")
 STEP = re.compile(r"^(\s*)-\s")
 BREW = re.compile(r"(^|[\s;&|(`$])brew\s")
@@ -153,6 +155,8 @@ def check_pins(path, lines):
             continue
         match = USES.match(line)
         if not match:
+            if OTHER_USES.search(line.split(" #", 1)[0]):
+                annotate(path, number, "Write uses: at the start of its own line, so its pin can be checked")
             continue
         value, comment = split_comment(match.group(3))
         count += 1
@@ -161,11 +165,6 @@ def check_pins(path, lines):
         if value.startswith("docker://"):
             if not DOCKER_PINNED.match(value):
                 annotate(path, number, f"{value} is not pinned by an image digest (@sha256:...)")
-            continue
-        if SLSA_GENERATOR.match(value):
-            continue
-        if value.startswith("slsa-framework/slsa-github-generator/.github/workflows/"):
-            annotate(path, number, f"{value} must be referenced by its version tag (@vX.Y.Z): the generator checks its own ref")
             continue
         if not SHA_PINNED.match(value):
             annotate(path, number, f"{value} is not pinned by a full commit SHA")
@@ -230,7 +229,7 @@ def check_secrets(path, lines, jobs, keys, is_action):
     name = os.path.basename(path)
     for index, line in enumerate(lines):
         number = index + 1
-        if INHERIT.match(line):
+        if not is_blank_or_comment(line) and INHERIT.search(line.split(" #", 1)[0]):
             annotate(path, number, "secrets: inherit hands every secret to another workflow")
         if keys[index] == "on" and not line.lstrip().startswith("#") and UNSAFE_TRIGGER.search(line):
             annotate(path, number, "pull_request_target and workflow_run run with secrets on code from others")
@@ -245,11 +244,11 @@ def check_secrets(path, lines, jobs, keys, is_action):
         if DYNAMIC_SECRET.search(expression):
             annotate(path, number, "Secrets may only be named one by one (secrets.NAME)")
         for secret in SECRET.findall(expression):
-            if secret == "GITHUB_TOKEN":
+            if secret.upper() == "GITHUB_TOKEN":
                 continue
             if is_action:
                 annotate(path, number, f"A composite action may not use secrets.{secret}")
-            elif secret not in SECRETS_ALLOWED.get((name, jobs[index]), set()):
+            elif secret.upper() not in SECRETS_ALLOWED.get((name, jobs[index]), set()):
                 where = f"job {jobs[index]}" if jobs[index] else "this place"
                 annotate(path, number, f"secrets.{secret} is not allowed in {where} of {name}")
 
@@ -263,7 +262,8 @@ def check_credentials(path, lines, jobs):
         if not match:
             continue
         value, _ = split_comment(match.group(3))
-        if not value.startswith("actions/checkout@"):
+        # GitHub reads owner and repository names in any letter case.
+        if not value.lower().startswith("actions/checkout@"):
             continue
         if (name, jobs[index]) in CREDENTIALS_ALLOWED:
             continue

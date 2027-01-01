@@ -66,15 +66,6 @@ struct ItemImages27Tests {
         #expect(rect == nil)
     }
 
-    @Test("File names are stable, distinct and safe")
-    func fileNames() {
-        let name = ItemImages27.fileName(forTag: "eu.exelban.Stats:Item-0")
-        #expect(name == ItemImages27.fileName(forTag: "eu.exelban.Stats:Item-0"))
-        #expect(name != ItemImages27.fileName(forTag: "eu.exelban.Stats:Item-1"))
-        #expect(name.hasSuffix(".png"))
-        #expect(!name.contains("/") && !name.contains(":"))
-    }
-
     @Test("Two items that overlap by more than the tolerance both lose their pictures")
     func overlappingFrames() {
         let tags = ItemImages27.overlappingTags(frames: [

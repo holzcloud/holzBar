@@ -28,7 +28,9 @@ struct LayoutListView: View {
         // Reading the revision makes the list follow every change of the drawing or the bar.
         _ = editor.revision
         let filter = appState.navigationState.layoutFilter
-        return editor.availableSections.flatMap { section in
+        // Only Visible while the hidden-items lock keeps the others out of sight.
+        let isLocked = appState.hiddenItemsLock.hidesLayout
+        return editor.availableSections.filter { !isLocked || $0 == .visible }.flatMap { section in
             editor.items(in: section).filter { item in
                 !item.isControlItem && LayoutListFilter.matches(
                     query: filter,

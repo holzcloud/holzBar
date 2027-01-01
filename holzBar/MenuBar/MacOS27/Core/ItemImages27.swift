@@ -502,16 +502,6 @@ nonisolated enum ItemImages27 {
 
     /// How much more haze than ink a tile may hold before it counts as a fade.
     private static let hazeToInkLimit = 3
-
-    /// A stable file name for an item's image, safe to use on disk.
-    static func fileName(forTag tag: String) -> String {
-        var hash: UInt64 = 0xcbf2_9ce4_8422_2325
-        for byte in tag.utf8 {
-            hash ^= UInt64(byte)
-            hash &*= 0x0000_0100_0000_01b3
-        }
-        return String(format: "%016llx.png", hash)
-    }
 }
 
 /// Decides when an application may be shown for a moment to photograph its item.

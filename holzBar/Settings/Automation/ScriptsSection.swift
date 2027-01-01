@@ -39,7 +39,21 @@ struct ScriptsSection: View {
                 SettingsStateLine(.warning, refusalText(refusal))
             }
             if let problem = store.problem {
-                SettingsStateLine(.warning, problemText(problem))
+                if problem == .keyUnavailable {
+                    SettingsStateLine(.warning, problemText(problem)) {
+                        Button("Try Again") {
+                            store.retryKeyAccess()
+                        }
+                    }
+                } else {
+                    SettingsStateLine(.warning, problemText(problem))
+                }
+            }
+            if store.approvalsWereReset {
+                SettingsStateLine(.warning, Text("holzBar could not verify your script approvals, so it removed them. Allow your scripts again."))
+            }
+            if store.approvalFailed {
+                SettingsStateLine(.warning, Text("holzBar could not use its key in your keychain, so the script was not allowed."))
             }
             if store.saveFailed {
                 SettingsStateLine(.warning, Text("Your script settings could not be saved on this Mac. holzBar tries again at the next change."))
@@ -128,6 +142,8 @@ struct ScriptsSection: View {
         case .setAside: Text("The scripts file could not be read and was set aside. Allow your scripts again.")
         case .unavailable:
             Text("The scripts file could not be opened just now. Nothing runs and nothing is saved until holzBar starts again.")
+        case .keyUnavailable:
+            Text("holzBar could not read its key from your keychain, so no script runs and nothing about scripts is saved.")
         }
     }
 
@@ -145,7 +161,9 @@ struct ScriptsSection: View {
                 isCareful: true,
                 onConfirm: {
                     pending = nil
-                    store.approve(entry)
+                    Task {
+                        await store.approve(entry)
+                    }
                 },
                 onCancel: {
                     pending = nil

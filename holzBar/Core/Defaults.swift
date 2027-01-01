@@ -887,10 +887,12 @@ nonisolated extension Defaults.Key {
     /// What's New window last covered (it describes this install), whether the
     /// Shelf's fold was left open and what each display does with the hidden items (the
     /// displays' identifiers are those of this Mac), how far software dimming darkens each display
-    /// (also keyed by display), and the two switches that turn a private
-    /// interface on: Now Playing's Read all apps, Display controls' External monitors, System
-    /// readouts' Read GPU load and Dock badges' Read badge counts, Indicators' Replace the system display, the System alerts' System notifications switch (a per-Mac
-    /// permission state) and the display cutout, which describes this Mac's hardware. The bundle
+    /// (also keyed by display), and the switches of the optional private interfaces: Now
+    /// Playing's Read all apps, Display controls' Brightness and External monitors, Accessory
+    /// alerts' Read battery levels, System readouts' Read GPU load and Dock badges' Read badge
+    /// counts, so that a settings file never turns one on. Indicators' Replace the system
+    /// display, the System alerts' System notifications switch (a per-Mac permission state)
+    /// and the display cutout, which describes this Mac's hardware, stay here too. The bundle
     /// identifiers of the new menu bar apps whose question waits (and, with them, of those the
     /// user asked never to be asked about) name the apps the user runs and stay here too. So does the marker that offers the undo
     /// of an import once, which describes this launch only.
@@ -908,6 +910,8 @@ nonisolated extension Defaults.Key {
         .timersBoard,
         .calendarHiddenCalendars,
         .nowPlayingReadsAllApps,
+        .accessoryAlertsReadsBattery,
+        .displayControlsBrightness,
         .displayControlsExternalMonitors,
         .displayControlsDimLevels,
         .readoutsReadsGPU,

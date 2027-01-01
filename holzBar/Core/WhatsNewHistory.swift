@@ -27,6 +27,18 @@ import Foundation
 nonisolated enum WhatsNewHistory {
     /// The releases, newest first.
     static let releases: [WhatsNewRelease] = [
+        WhatsNewRelease(version: "2.0.3",
+            new: [],
+            improved: [],
+            fixed: [
+                WhatsNewFix(text: "Allow your scripts again once: holzBar now seals their approvals with a key in your keychain."),
+                WhatsNewFix(text: "The Touch ID lock now also asks for item hotkeys, opening by letter, groups, Shortcuts and the Layout pane."),
+                WhatsNewFix(text: "After you decline a Touch ID question raised by a link or AppleScript, neither can ask again for 30 seconds."),
+                WhatsNewFix(text: "Pictures of menu bar items are no longer saved to disk, and the saved ones are deleted."),
+                WhatsNewFix(text: "The switches for brightness and battery levels stay on this Mac and are never imported."),
+                WhatsNewFix(text: "The Now Playing helper is checked against holzBar's release certificate."),
+            ]
+        ),
         WhatsNewRelease(version: "2.0.2",
             new: [],
             improved: [],

@@ -78,6 +78,14 @@ final class ItemHintsPanel: NSPanel {
             NSSound.beep()
             return
         }
+        // The hints name and picture the hidden items, so they ask as showing them does.
+        let lock = appState.hiddenItemsLock
+        if lock.requiresAuthentication, items.contains(where: { $0.section != .visible }) {
+            lock.authenticate { [weak self] in
+                self?.show()
+            }
+            return
+        }
         let hints = ItemHints.letters(count: items.count)
         model.entries = zip(items, hints).enumerated().map { index, pair in
             ItemHintsModel.Entry(
