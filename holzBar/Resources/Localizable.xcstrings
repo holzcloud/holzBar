@@ -199843,124 +199843,6 @@
         }
       }
     },
-    "On macOS 27.3 and later, the Permissions window says where to switch holzBar on." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od macOS 27.3 okno oprávnění ukazuje, kde holzBar zapnout."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ab macOS 27.3 zeigt das Berechtigungsfenster, wo holzBar einzuschalten ist."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir de macOS 27.3, la ventana de permisos indica dónde activar holzBar."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À partir de macOS 27.3, la fenêtre des autorisations indique où activer holzBar."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A macOS 27.3-tól az engedélyek ablaka megmutatja, hol kapcsolható be a holzBar."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di macOS 27.3 dan lebih baru, jendela izin menunjukkan tempat mengaktifkan holzBar."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Da macOS 27.3 la finestra delle autorizzazioni indica dove attivare holzBar."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 27.3以降では、holzBarをオンにする場所がアクセス権ウインドウに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 27.3 이상에서는 권한 윈도우가 holzBar를 켜는 위치를 알려 줍니다."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vanaf macOS 27.3 vermeldt het toestemmingenvenster waar je holzBar aanzet."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Od macOS 27.3 okno uprawnień podaje, gdzie włączyć holzBar."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir do macOS 27.3, a janela de permissões diz onde ativar o holzBar."
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A partir da macOS 27.3 mussa la fanestra da las permissiuns, nua activar holzBar."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В macOS 27.3 и новее окно разрешений показывает, где включить holzBar."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Från macOS 27.3 visar behörighetsfönstret var holzBar slås på."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "macOS 27.3 ve sonrasında izinler penceresi holzBar’ın nerede açılacağını gösterir."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У macOS 27.3 і новіших вікно дозволів показує, де ввімкнути holzBar."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 macOS 27.3 及更高版本上，权限窗口会说明在哪里打开 holzBar。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在 macOS 27.3 以上版本，權限視窗會說明在哪裡開啟 holzBar。"
-          }
-        }
-      }
-    },
     "System & App Protection Override" : {
       "localizations" : {
         "cs" : {
@@ -200075,124 +199957,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "覆蓋系統與App防護"
-          }
-        }
-      }
-    },
-    "In System Settings, click +, choose holzBar under Recently Requested, then Override System Protections." : {
-      "localizations" : {
-        "cs" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "V Nastavení systému klikněte na +, vyberte holzBar v části „Naposledy vyžádané“ a potom „Obejít systémové ochrany“."
-          }
-        },
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klicke in den Systemeinstellungen auf +, wähle holzBar unter „Zuletzt angefordert“ und dann „Schutzfunktionen des Systems umgehen“."
-          }
-        },
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En Ajustes del Sistema, haz clic en +, elige holzBar en «Solicitudes recientes» y después «Anular protecciones del sistema»."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dans Réglages Système, cliquez sur +, choisissez holzBar sous « Demande récente », puis « Ignorer les protections système »."
-          }
-        },
-        "hu" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A Rendszerbeállításokban kattints a + gombra, válaszd a holzBart a(z) „Nemrég kért” alatt, majd a(z) „Rendszerbiztonsági funkciók felülbírálása” lehetőséget."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di Pengaturan Sistem, klik +, pilih holzBar di bawah “Baru Diminta”, lalu “Abaikan Perlindungan Sistem”."
-          }
-        },
-        "it" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In Impostazioni di Sistema fai clic su +, scegli holzBar in «Richieste recenti», poi «Ignora protezioni di sistema»."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "システム設定で「+」をクリックし、「最近の要求」でholzBarを選んで、「システム保護を上書き」を選びます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "시스템 설정에서 +를 클릭하고 ‘최근 요청’에서 holzBar를 선택한 다음 ‘시스템 보호 기능 오버라이드’을(를) 선택하세요."
-          }
-        },
-        "nl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klik in Systeeminstellingen op +, kies holzBar onder ‘Recent aangevraagd’ en daarna ‘Opheffing systeembeveiligingen’."
-          }
-        },
-        "pl" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "W Ustawieniach systemowych kliknij +, wybierz holzBar w sekcji „Ostatnie prośby”, a potem „Obejście ochrony systemowej”."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nos Ajustes do Sistema, clique em +, escolha o holzBar em “Solicitações recentes” e depois “Ignorar Proteções do Sistema”."
-          }
-        },
-        "rm" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Clicca en ils parameters dal sistem sin +, tscherna holzBar sut «Zuletzt angefordert» e lura «Schutzfunktionen des Systems umgehen»."
-          }
-        },
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "В Системных настройках нажмите «+», выберите holzBar в разделе «Недавно запрошено», затем «Обойти защиту системы»."
-          }
-        },
-        "sv" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Klicka på + i Systeminställningar, välj holzBar under ”Senast begärda” och sedan ”Förbigå systemskydd”."
-          }
-        },
-        "tr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sistem Ayarları’nda + düğmesine tıklayın, “Son İsteyenler” altında holzBar’ı, ardından “Sistem Korumalarını Geçersiz Kıl” seçeneğini seçin."
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У Системних параметрах натисніть +, виберіть holzBar у розділі «Недавні запити», а потім «Обхід системних захистів»."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在系统设置中点按“+”，在“最近请求”下选取 holzBar，然后选取“覆盖系统保护”。"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "在「系統設定」中按一下「+」，在「最近要求」下選擇 holzBar，然後選擇「覆蓋系統防護」。"
           }
         }
       }
@@ -201491,6 +201255,950 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 macOS 27 上從聚焦開啟 holzBar 會重新打開設定。感謝 dmnbme。"
+          }
+        }
+      }
+    },
+    "1. Click Grant…. System Settings opens." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klikněte na „Udělit…“. Otevře se Nastavení systému."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klicke auf „Erteilen …“. Die Systemeinstellungen öffnen sich."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Haz clic en «Conceder…». Se abren los Ajustes del Sistema."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Cliquez sur « Accorder… ». Réglages Système s’ouvre."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Kattints a(z) „Megadás…” gombra. Megnyílik a Rendszerbeállítások."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klik “Beri…”. Pengaturan Sistem terbuka."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Fai clic su «Concedi…». Si aprono le Impostazioni di Sistema."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 「許可…」をクリックします。システム設定が開きます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. ‘허용…’을(를) 클릭하면 시스템 설정이 열립니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klik op ‘Verleen…’. Systeeminstellingen wordt geopend."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Kliknij „Przyznaj…”. Otworzą się Ustawienia systemowe."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Clique em “Conceder…”. Os Ajustes do Sistema são abertos."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Clicca sin «Conceder …». Ils parameters dal sistem sa avran."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Нажмите «Предоставить…». Откроются Системные настройки."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Klicka på ”Bevilja…”. Systeminställningar öppnas."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. “Ver…” düğmesine tıklayın. Sistem Ayarları açılır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Натисніть «Надати…». Відкриються Системні параметри."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 点按“授予…”。系统设置随即打开。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. 按一下「授予⋯」。「系統設定」隨即打開。"
+          }
+        }
+      }
+    },
+    "2. Click + and choose holzBar under Recently Requested." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Klikněte na + a vyberte holzBar v části „Naposledy vyžádané“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Klicke auf + und wähle holzBar unter „Zuletzt angefordert“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Haz clic en + y elige holzBar en «Solicitudes recientes»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Cliquez sur + et choisissez holzBar sous « Demande récente »."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Kattints a + gombra, és válaszd a holzBart a(z) „Nemrég kért” alatt."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Klik + dan pilih holzBar di bawah “Baru Diminta”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Fai clic su + e scegli holzBar in «Richieste recenti»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 「+」をクリックし、「最近の要求」でholzBarを選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. +를 클릭하고 ‘최근 요청’에서 holzBar를 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Klik op + en kies holzBar onder ‘Recent aangevraagd’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Kliknij + i wybierz holzBar w sekcji „Ostatnie prośby”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Clique em + e escolha o holzBar em “Solicitações recentes”."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Clicca sin + e tscherna holzBar sut «Zuletzt angefordert»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Нажмите «+» и выберите holzBar в разделе «Недавно запрошено»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Klicka på + och välj holzBar under ”Senast begärda”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. + düğmesine tıklayın ve “Son İsteyenler” altında holzBar’ı seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. Натисніть + і виберіть holzBar у розділі «Недавні запити»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 点按“+”，在“最近请求”下选取 holzBar。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2. 按一下「+」，在「最近要求」下選擇 holzBar。"
+          }
+        }
+      }
+    },
+    "3. Choose Override System Protections." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Vyberte „Obejít systémové ochrany“."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Wähle „Schutzfunktionen des Systems umgehen“."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Elige «Anular protecciones del sistema»."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Choisissez « Ignorer les protections système »."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Válaszd a(z) „Rendszerbiztonsági funkciók felülbírálása” lehetőséget."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Pilih “Abaikan Perlindungan Sistem”."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Scegli «Ignora protezioni di sistema»."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 「システム保護を上書き」を選びます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. ‘시스템 보호 기능 오버라이드’을(를) 선택하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Kies ‘Opheffing systeembeveiligingen’."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Wybierz „Obejście ochrony systemowej”."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Escolha “Ignorar Proteções do Sistema”."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Tscherna «Schutzfunktionen des Systems umgehen»."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Выберите «Обойти защиту системы»."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Välj ”Förbigå systemskydd”."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. “Sistem Korumalarını Geçersiz Kıl” seçeneğini seçin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. Виберіть «Обхід системних захистів»."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 选取“覆盖系统保护”。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3. 選擇「覆蓋系統防護」。"
+          }
+        }
+      }
+    },
+    "4. Click OK for every item of the warning; scroll down to see them all." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. U každé položky upozornění klikněte na „OK“; posunutím zobrazíte všechny."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Klicke bei jedem Punkt der Warnung auf „OK“; scrolle, um alle zu sehen."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Haz clic en «OK» en cada punto de la advertencia; desplázate para verlos todos."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Cliquez sur « OK » pour chaque point de l’avertissement ; faites défiler pour tous les voir."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. A figyelmeztetés minden pontjánál kattints az „OK” gombra; görgess, hogy mindet lásd."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Klik “OK” pada setiap butir peringatan; gulir untuk melihat semuanya."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Fai clic su «OK» per ogni voce dell’avviso; scorri per vederle tutte."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. 警告のすべての項目で「OK」をクリックします。下にスクロールして全項目を確認してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. 경고의 모든 항목에서 ‘확인’을 클릭하세요. 아래로 스크롤하면 모두 볼 수 있습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Klik bij elk onderdeel van de waarschuwing op ‘OK’; scrol om alles te zien."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Kliknij „OK” przy każdym punkcie ostrzeżenia; przewiń, aby zobaczyć wszystkie."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Clique em “OK” em cada item do aviso; role para ver todos."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Clicca sin «OK» per mintga punct da l’avertiment; scrolla per vesair tuts."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Нажмите «OK» у каждого пункта предупреждения; прокрутите, чтобы увидеть все."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Klicka på ”OK” för varje punkt i varningen; rulla för att se alla."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Uyarıdaki her madde için “Tamam”a tıklayın; hepsini görmek için kaydırın."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. Натисніть «OK» біля кожного пункту попередження; прокрутіть, щоб побачити всі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. 对警告中的每一项点按“好”；向下滚动查看全部。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "4. 在警告的每個項目按「好」；向下捲動查看全部。"
+          }
+        }
+      }
+    },
+    "5. Click Allow System & App Protection Override and enter your password." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Klikněte na „Povolit obcházení ochrany systému a aplikací“ a zadejte heslo."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Klicke auf „Umgehen der Schutzfunktionen für System und Apps erlauben“ und gib dein Passwort ein."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Haz clic en «Permitir anular las protecciones del sistema y las apps» e introduce tu contraseña."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Cliquez sur « Permettre d’ignorer les protections du système et des apps » et saisissez votre mot de passe."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Kattints a(z) „Rendszer- és appbiztonsági funkciók felülbírálásának engedélyezése” gombra, és add meg a jelszavad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Klik “Izinkan Pengabaian Perlindungan Sistem & App” dan masukkan kata sandi Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Fai clic su «Consenti di ignorare le protezioni di sistema e app» e inserisci la password."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. 「システムとアプリの保護の上書きを許可」をクリックし、パスワードを入力します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. ‘‘시스템 및 앱 보호 기능 오버라이드’ 허용’을(를) 클릭하고 암호를 입력하세요."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Klik op ‘Sta 'Opheffing systeem- en appbeveiliging' toe’ en voer je wachtwoord in."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Kliknij „Pozwól na obchodzenie ochrony systemowej i aplikacji” i wpisz hasło."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Clique em “Permitir Anulação da Proteção do Sistema e dos Apps” e digite sua senha."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Clicca sin «Umgehen der Schutzfunktionen für System und Apps erlauben» ed endatescha tes pled-clav."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Нажмите «Разрешить обход защиты системы и приложений» и введите пароль."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Klicka på ”Tillåt förbigång av skydd för system och appar” och ange ditt lösenord."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. “Sistem ve Uygulama Korumasını Geçersiz Kılma’ya İzin Ver” düğmesine tıklayın ve parolanızı girin."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. Натисніть «Дозволити обхід захисту системи та програм» і введіть пароль."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. 点按“允许系统与App保护覆盖”并输入密码。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "5. 按一下「允許覆蓋系統與App防護」並輸入密碼。"
+          }
+        }
+      }
+    },
+    "On macOS 27.3 and later, the Permissions window lists the steps to allow holzBar." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od macOS 27.3 okno oprávnění uvádí kroky k povolení holzBaru."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab macOS 27.3 nennt das Berechtigungsfenster die Schritte, um holzBar zu erlauben."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir de macOS 27.3, la ventana de permisos indica los pasos para permitir holzBar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À partir de macOS 27.3, la fenêtre des autorisations détaille les étapes pour autoriser holzBar."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS 27.3-tól az engedélyek ablaka felsorolja a holzBar engedélyezésének lépéseit."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Di macOS 27.3 dan lebih baru, jendela izin mencantumkan langkah untuk mengizinkan holzBar."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Da macOS 27.3 la finestra delle autorizzazioni elenca i passaggi per consentire holzBar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3以降では、holzBarを許可する手順がアクセス権ウインドウに表示されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 이상에서는 권한 윈도우에 holzBar를 허용하는 단계가 표시됩니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vanaf macOS 27.3 toont het toestemmingenvenster de stappen om holzBar toe te staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Od macOS 27.3 okno uprawnień podaje kroki, aby zezwolić holzBar."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir do macOS 27.3, a janela de permissões lista os passos para permitir o holzBar."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A partir da macOS 27.3 numna la fanestra da las permissiuns ils pass per permetter holzBar."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В macOS 27.3 и новее окно разрешений перечисляет шаги, чтобы разрешить holzBar."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Från macOS 27.3 listar behörighetsfönstret stegen för att tillåta holzBar."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 27.3 ve sonrasında izinler penceresi holzBar’a izin verme adımlarını gösterir."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У macOS 27.3 і новіших вікно дозволів перелічує кроки, щоб дозволити holzBar."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 及更高版本上，权限窗口会列出允许 holzBar 的步骤。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 macOS 27.3 以上版本，權限視窗會列出允許 holzBar 的步驟。"
+          }
+        }
+      }
+    },
+    "macOS lists everything this access could allow. holzBar uses it for the menu bar and the modules you switch on, and never connects to the network." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS vypisuje vše, co by tento přístup mohl umožnit. holzBar ho používá pro řádek nabídek a moduly, které zapnete, a nikdy se nepřipojuje k síti."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS zählt alles auf, was dieser Zugriff erlauben könnte. holzBar nutzt ihn für die Menüleiste und die Module, die du einschaltest, und verbindet sich nie mit dem Netzwerk."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS enumera todo lo que este acceso podría permitir. holzBar lo usa para la barra de menús y los módulos que actives, y nunca se conecta a la red."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS énumère tout ce que cet accès pourrait permettre. holzBar l’utilise pour la barre des menus et les modules que vous activez, et ne se connecte jamais au réseau."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A macOS mindent felsorol, amit ez a hozzáférés lehetővé tehetne. A holzBar a menüsorhoz és a bekapcsolt modulokhoz használja, és soha nem csatlakozik a hálózathoz."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS mencantumkan semua yang mungkin diizinkan oleh akses ini. holzBar memakainya untuk bar menu dan modul yang Anda aktifkan, dan tidak pernah terhubung ke jaringan."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS elenca tutto ciò che questo accesso potrebbe consentire. holzBar lo usa per la barra dei menu e per i moduli che attivi, e non si connette mai alla rete."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOSはこのアクセスで可能になるすべてのことを列挙します。holzBarはメニューバーと、オンにしたモジュールにのみ使用し、ネットワークには一切接続しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS는 이 접근 권한으로 가능한 모든 것을 나열합니다. holzBar는 메뉴 막대와 켜 둔 모듈에만 사용하며 네트워크에는 절대 연결하지 않습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS somt alles op wat deze toegang mogelijk zou kunnen maken. holzBar gebruikt die voor de menubalk en de modules die je inschakelt, en maakt nooit verbinding met het netwerk."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS wymienia wszystko, na co ten dostęp mógłby pozwolić. holzBar używa go do paska menu i włączonych modułów i nigdy nie łączy się z siecią."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O macOS lista tudo o que esse acesso poderia permitir. O holzBar o usa para a barra de menus e os módulos que você ativar, e nunca se conecta à rede."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS enumerescha tut quai che quest access pudess permetter. holzBar al dovra per la trav da menu ed ils moduls che ti activeschas, e na sa collia mai cun la rait."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS перечисляет всё, что мог бы разрешить такой доступ. holzBar использует его для строки меню и включённых вами модулей и никогда не подключается к сети."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS räknar upp allt som den här åtkomsten skulle kunna tillåta. holzBar använder den för menyraden och de moduler du slår på, och ansluter aldrig till nätverket."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS bu erişimin izin verebileceği her şeyi listeler. holzBar onu yalnızca menü çubuğu ve açtığınız modüller için kullanır ve ağa hiçbir zaman bağlanmaz."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS перелічує все, що міг би дозволити такий доступ. holzBar використовує його для смуги меню та ввімкнених вами модулів і ніколи не підключається до мережі."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 会列出此访问权限可能允许的所有操作。holzBar 仅将其用于菜单栏和你打开的模块，并且从不连接网络。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 會列出此取用權限可能允許的所有操作。holzBar 僅將其用於選單列和你開啟的模組，並且絕不連接網路。"
+          }
+        }
+      }
+    },
+    "After Reset or Revoke of Screen Recording, holzBar stays in the list, switched off." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po resetování nebo odvolání nahrávání obrazovky zůstane holzBar v seznamu, vypnutý."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Zurücksetzen oder Widerrufen der Bildschirmaufnahme bleibt holzBar ausgeschaltet in der Liste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras restablecer o revocar la grabación de pantalla, holzBar sigue en la lista, desactivado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la réinitialisation ou la révocation de l’enregistrement de l’écran, holzBar reste dans la liste, désactivé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A képernyőfelvétel visszaállítása vagy visszavonása után a holzBar kikapcsolva a listában marad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah Perekaman Layar diatur ulang atau dicabut, holzBar tetap ada di daftar dalam keadaan mati."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo il ripristino o la revoca della registrazione dello schermo, holzBar resta nell’elenco, disattivato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面収録をリセットまたは取り消したあとも、holzBarはオフの状態で一覧に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록을 재설정하거나 취소해도 holzBar는 꺼진 상태로 목록에 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na het herstellen of intrekken van schermopname blijft holzBar uitgeschakeld in de lijst staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po zresetowaniu lub cofnięciu nagrywania ekranu holzBar pozostaje na liście, wyłączony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Após redefinir ou revogar a gravação da tela, o holzBar permanece na lista, desativado."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suenter reinizialisar u revocar la registraziun dal visur resta holzBar en la glista, deactivà."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После сброса или отзыва записи экрана holzBar остаётся в списке в выключенном состоянии."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter återställning eller återkallande av skärminspelning finns holzBar kvar i listan, avstängd."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran kaydı sıfırlandıktan veya iptal edildikten sonra holzBar listede kapalı olarak kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після скидання або відкликання запису екрана holzBar лишається у списку вимкненим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置或撤销屏幕录制后，holzBar 会保留在列表中并处于关闭状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置或撤銷螢幕錄製後，holzBar 會保留在列表中並處於關閉狀態。"
           }
         }
       }

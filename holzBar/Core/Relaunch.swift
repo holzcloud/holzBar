@@ -21,11 +21,36 @@ nonisolated enum Relaunch {
     /// How long the new instance waits for the previous one to quit.
     static let waitTimeout: Duration = .seconds(10)
 
+    /// What the new instance does about Screen Recording once it has set up.
+    ///
+    /// macOS answers only one request for it in each process, and after `tccutil` removed
+    /// the app's entry, only a new process can put the app back into the list, switched off.
+    enum ScreenRecordingRequest: String {
+        /// Ask, so that holzBar is listed again.
+        case register
+        /// Ask and open the pane of System Settings.
+        case grant
+    }
+
+    /// The environment variable that names the request the new instance makes.
+    static let screenRecordingKey = "HOLZBAR_SCREEN_RECORDING"
+
     /// The environment that hands the previous instance over to the new one.
     ///
     /// - Parameter previousPID: The process identifier of the instance that relaunches.
-    static func environment(previousPID: pid_t) -> [String: String] {
-        [previousInstanceKey: String(previousPID)]
+    /// - Parameter screenRecording: What the new instance asks for, if anything.
+    static func environment(
+        previousPID: pid_t,
+        screenRecording: ScreenRecordingRequest? = nil
+    ) -> [String: String] {
+        var environment = [previousInstanceKey: String(previousPID)]
+        environment[screenRecordingKey] = screenRecording?.rawValue
+        return environment
+    }
+
+    /// The Screen Recording request named in `environment`, or `nil`.
+    static func screenRecordingRequest(in environment: [String: String]) -> ScreenRecordingRequest? {
+        environment[screenRecordingKey].flatMap(ScreenRecordingRequest.init(rawValue:))
     }
 
     /// The previous instance's process identifier named in `environment`.

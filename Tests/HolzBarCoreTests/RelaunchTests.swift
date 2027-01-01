@@ -18,6 +18,16 @@ struct RelaunchTests {
         #expect(Relaunch.previousPID(in: ["PATH": "/usr/bin"]) == nil)
     }
 
+    @Test("The Screen Recording request is handed over")
+    func screenRecordingRequestIsHandedOver() {
+        for request in [Relaunch.ScreenRecordingRequest.register, .grant] {
+            let environment = Relaunch.environment(previousPID: 4242, screenRecording: request)
+            #expect(Relaunch.screenRecordingRequest(in: environment) == request)
+        }
+        #expect(Relaunch.screenRecordingRequest(in: Relaunch.environment(previousPID: 4242)) == nil)
+        #expect(Relaunch.screenRecordingRequest(in: [Relaunch.screenRecordingKey: "yes"]) == nil)
+    }
+
     @Test("A malformed hand-off is ignored")
     func malformedHandOffIsIgnored() {
         for value in ["abc", "0", "-5", "99999999999", ""] {

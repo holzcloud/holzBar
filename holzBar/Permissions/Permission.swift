@@ -211,18 +211,8 @@ class Permission: Identifiable {
             performRequest()
             return
         }
-        let process = Process()
-        process.executableURL = URL(filePath: "/usr/bin/tccutil")
-        process.arguments = ["reset", tccService, bundleIdentifier]
-        process.terminationHandler = { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.performRequest()
-            }
-        }
-        do {
-            try process.run()
-        } catch {
-            performRequest()
+        removeEntry(tccService, bundleIdentifier, then: .grant) { [weak self] in
+            self?.performRequest()
         }
     }
 
@@ -235,15 +225,39 @@ class Permission: Identifiable {
         guard let tccService, let bundleIdentifier = Bundle.main.bundleIdentifier else {
             return
         }
+        removeEntry(tccService, bundleIdentifier, then: .register) { [weak self] in
+            self?.refresh()
+        }
+    }
+
+    /// Runs `tccutil` for the app's entry, then `completion`.
+    ///
+    /// For Screen Recording holzBar restarts instead, so that the new instance can ask
+    /// macOS to list it again: the entry stays in System Settings, switched off.
+    private func removeEntry(
+        _ service: String,
+        _ bundleIdentifier: String,
+        then request: Relaunch.ScreenRecordingRequest,
+        completion: @escaping @MainActor () -> Void
+    ) {
         let process = Process()
         process.executableURL = URL(filePath: "/usr/bin/tccutil")
-        process.arguments = ["reset", tccService, bundleIdentifier]
-        process.terminationHandler = { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.refresh()
+        process.arguments = ["reset", service, bundleIdentifier]
+        process.terminationHandler = { process in
+            let removed = process.terminationStatus == 0
+            Task { @MainActor in
+                if removed, service == "ScreenCapture" {
+                    SettingsBackup.relaunch(screenRecording: request, onFailure: completion)
+                } else {
+                    completion()
+                }
             }
         }
-        try? process.run()
+        do {
+            try process.run()
+        } catch {
+            completion()
+        }
     }
 
     /// Opens the pane of System Settings where the user can remove the permission by hand.
@@ -315,7 +329,14 @@ final class AccessibilityPermission: Permission {
         guard #available(macOS 27.3, *) else {
             return nil
         }
-        return String(localized: "In System Settings, click +, choose holzBar under Recently Requested, then Override System Protections.")
+        return [
+            String(localized: "1. Click Grant…. System Settings opens."),
+            String(localized: "2. Click + and choose holzBar under Recently Requested."),
+            String(localized: "3. Choose Override System Protections."),
+            String(localized: "4. Click OK for every item of the warning; scroll down to see them all."),
+            String(localized: "5. Click Allow System & App Protection Override and enter your password."),
+            String(localized: "macOS lists everything this access could allow. holzBar uses it for the menu bar and the modules you switch on, and never connects to the network."),
+        ].joined(separator: "\n")
     }
 
     init() {

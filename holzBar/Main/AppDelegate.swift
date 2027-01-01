@@ -145,6 +145,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             appState.permissions.logger.debug("Failed required permissions checks")
             appState.performSetup(hasPermissions: false)
         }
+
+        requestScreenRecordingAfterReset()
+    }
+
+    /// Asks for Screen Recording in the instance that a reset or revoke of it started.
+    private func requestScreenRecordingAfterReset() {
+        switch Relaunch.screenRecordingRequest(in: ProcessInfo.processInfo.environment) {
+        case .register: ScreenCapture.requestPermissions()
+        case .grant: appState.permissions.screenRecording.performRequest()
+        case nil: break
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
