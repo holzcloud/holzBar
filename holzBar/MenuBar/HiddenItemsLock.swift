@@ -40,6 +40,9 @@ final class HiddenItemsLock {
     @ObservationIgnored private var gate = RevealGate()
     @ObservationIgnored private var isAuthenticating = false
     @ObservationIgnored private var observerTasks = [Task<Void, Never>]()
+    @ObservationIgnored private var outsideQuiet = OutsidePromptQuiet()
+    /// Whether the code running now acts on another app's command.
+    @ObservationIgnored private var isActingForAnotherApp = false
     /// Whether the Layout pane may show the hidden items: after an authentication, until the
     /// pane closes, the screen locks or the Mac sleeps.
     private(set) var isLayoutRevealed = false
@@ -110,6 +113,18 @@ final class HiddenItemsLock {
 
     // MARK: Asking
 
+    /// Runs `body`, which acts on a command of another app (a URL or an Apple event). A
+    /// question it raises is not asked again from outside for a while after the user turned
+    /// it down (``OutsidePromptQuiet``).
+    func actingForAnotherApp(_ body: () -> Void) {
+        let before = isActingForAnotherApp
+        isActingForAnotherApp = true
+        defer {
+            isActingForAnotherApp = before
+        }
+        body()
+    }
+
     /// Runs `proceed` at once when no authentication is needed, or after the user answered.
     /// Nothing runs when the answer is no.
     ///
@@ -119,8 +134,10 @@ final class HiddenItemsLock {
             proceed()
             return
         }
+        // Read now: the command that raised the question is over when the task runs.
+        let isFromOutside = isActingForAnotherApp
         Task {
-            if await confirm(returningFocus: returningFocus) {
+            if await confirm(returningFocus: returningFocus, isFromOutside: isFromOutside) {
                 proceed()
             }
         }
@@ -135,10 +152,18 @@ final class HiddenItemsLock {
     ///   to the front for the prompt; a reveal that takes no keys itself (the bar, the Shelf
     ///   opened by the pointer) gives the focus back, a search or the palette keeps it.
     func confirm(returningFocus: Bool = false) async -> Bool {
+        await confirm(returningFocus: returningFocus, isFromOutside: isActingForAnotherApp)
+    }
+
+    private func confirm(returningFocus: Bool, isFromOutside: Bool) async -> Bool {
         guard requiresAuthentication else {
             return true
         }
         guard !isAuthenticating else {
+            return false
+        }
+        if isFromOutside, !outsideQuiet.allowsPrompt(at: .now) {
+            logger.notice("Not asking again: another app's question was turned down just now")
             return false
         }
         isAuthenticating = true
@@ -166,6 +191,9 @@ final class HiddenItemsLock {
         if isApproved {
             gate.unlock(now: .now)
         } else {
+            if isFromOutside {
+                outsideQuiet.refused(at: .now)
+            }
             logger.notice("The hidden items stay hidden: not authenticated")
         }
         return isApproved
