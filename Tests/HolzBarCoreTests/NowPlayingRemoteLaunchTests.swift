@@ -196,7 +196,8 @@ struct NowPlayingRemoteLaunchTests {
 
     @Test("The compiled-in certificate is the one the release workflow signs with")
     func certificateMatchesTheReleaseWorkflow() throws {
-        var root = URL(filePath: #filePath)
+        // The Linux script links the tests into a scratch package; the links lead back here.
+        var root = URL(filePath: #filePath).resolvingSymlinksInPath()
         for _ in 0..<3 {
             root.deleteLastPathComponent()
         }

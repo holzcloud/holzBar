@@ -160,6 +160,7 @@ sources=(
   OnboardingPolicy
   OpenMenuWait
   OutputVolumePlan
+  OutsidePromptQuiet
   OverflowAutoMove
   OwnArrangedItem
   OwnBundle
@@ -357,6 +358,7 @@ tests=(
   OnboardingPolicyTests
   OpenMenuWaitTests
   OutputVolumePlanTests
+  OutsidePromptQuietTests
   OverflowAutoMoveTests
   OwnArrangedItemTests
   OwnBundleTests
