@@ -206,14 +206,21 @@ enum SettingsBackup {
     ///
     /// - Parameter onFailure: Called before the message when the new instance could not be
     ///   started, so a caller that waits for the restart (a sheet that locks itself) can let go.
-    static func relaunch(onFailure: (@MainActor () -> Void)? = nil) {
+    /// - Parameter screenRecording: What the new instance asks for, if anything.
+    static func relaunch(
+        screenRecording: Relaunch.ScreenRecordingRequest? = nil,
+        onFailure: (@MainActor () -> Void)? = nil
+    ) {
         // The new instance reads the settings at once, so write them out first.
         CFPreferencesAppSynchronize(kCFPreferencesCurrentApplication)
 
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
         configuration.addsToRecentItems = false
-        configuration.environment = Relaunch.environment(previousPID: ProcessInfo.processInfo.processIdentifier)
+        configuration.environment = Relaunch.environment(
+            previousPID: ProcessInfo.processInfo.processIdentifier,
+            screenRecording: screenRecording
+        )
 
         NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { @Sendable _, error in
             Task { @MainActor in

@@ -202084,6 +202084,124 @@
           }
         }
       }
+    },
+    "After Reset or Revoke of Screen Recording, holzBar stays in the list, switched off." : {
+      "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po resetování nebo odvolání nahrávání obrazovky zůstane holzBar v seznamu, vypnutý."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nach Zurücksetzen oder Widerrufen der Bildschirmaufnahme bleibt holzBar ausgeschaltet in der Liste."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras restablecer o revocar la grabación de pantalla, holzBar sigue en la lista, desactivado."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après la réinitialisation ou la révocation de l’enregistrement de l’écran, holzBar reste dans la liste, désactivé."
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A képernyőfelvétel visszaállítása vagy visszavonása után a holzBar kikapcsolva a listában marad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setelah Perekaman Layar diatur ulang atau dicabut, holzBar tetap ada di daftar dalam keadaan mati."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dopo il ripristino o la revoca della registrazione dello schermo, holzBar resta nell’elenco, disattivato."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "画面収録をリセットまたは取り消したあとも、holzBarはオフの状態で一覧に残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "화면 기록을 재설정하거나 취소해도 holzBar는 꺼진 상태로 목록에 남습니다."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Na het herstellen of intrekken van schermopname blijft holzBar uitgeschakeld in de lijst staan."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Po zresetowaniu lub cofnięciu nagrywania ekranu holzBar pozostaje na liście, wyłączony."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Após redefinir ou revogar a gravação da tela, o holzBar permanece na lista, desativado."
+          }
+        },
+        "rm" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suenter reinizialisar u revocar la registraziun dal visur resta holzBar en la glista, deactivà."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "После сброса или отзыва записи экрана holzBar остаётся в списке в выключенном состоянии."
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efter återställning eller återkallande av skärminspelning finns holzBar kvar i listan, avstängd."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran kaydı sıfırlandıktan veya iptal edildikten sonra holzBar listede kapalı olarak kalır."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Після скидання або відкликання запису екрана holzBar лишається у списку вимкненим."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置或撤销屏幕录制后，holzBar 会保留在列表中并处于关闭状态。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置或撤銷螢幕錄製後，holzBar 會保留在列表中並處於關閉狀態。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
