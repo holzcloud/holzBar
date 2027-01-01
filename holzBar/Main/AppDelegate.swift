@@ -124,6 +124,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    /// Deletes the item pictures that earlier versions kept on disk. Item pictures are only
+    /// held in memory now (`ItemImageStore27`).
+    private func removeStoredItemImages() {
+        Task.detached(priority: .utility) {
+            let fileManager = FileManager.default
+            do {
+                try ItemImageFolder.removeStoredImages(
+                    cachesDirectory: fileManager.urls(for: .cachesDirectory, in: .userDomainMask)[0],
+                    applicationSupportDirectory: fileManager.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0],
+                    bundleIdentifier: Constants.bundleIdentifier,
+                    fileManager: fileManager
+                )
+            } catch {
+                Logger.default.error("Could not delete the stored item pictures: \(error, privacy: .private)")
+            }
+        }
+    }
+
     /// Checks for conflicting apps and sets up holzBar.
     private func finishLaunching() {
         // Another menu bar manager would fight holzBar over the same items.
@@ -131,6 +149,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             NSApp.terminate(nil)
             return
         }
+
+        removeStoredItemImages()
 
         // Depending on the permissions state, either perform setup
         // or prompt to grant permissions.

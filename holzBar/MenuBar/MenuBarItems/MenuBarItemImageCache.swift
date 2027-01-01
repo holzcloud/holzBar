@@ -172,9 +172,6 @@ final class MenuBarItemImageCache {
     /// The macOS 27 capture passes that are running now.
     @ObservationIgnored private var activeCaptures27 = 0
 
-    /// Whether a capture has used the macOS 27 store, which then holds pictures to release.
-    @ObservationIgnored private var hasUsedStore27 = false
-
     /// Whether a capture has finished since launch. Until then an empty image list
     /// means the pictures are still on their way, not that capturing failed.
     private(set) var hasCaptured = false
@@ -614,7 +611,6 @@ final class MenuBarItemImageCache {
                 }
             }
             let store = appState.itemImageStore27
-            hasUsedStore27 = true
             // What is held shows first, then what the capture and each photograph bring.
             showStoredImages(for: sections)
             await store.captureActiveMenuBar(appState: appState)
@@ -705,8 +701,6 @@ final class MenuBarItemImageCache {
             return
         }
         let store = appState.itemImageStore27
-        // The store keeps the pictures read here until the release.
-        hasUsedStore27 = true
         var storedImages = [MenuBarItemTag: CapturedImage]()
         for section in sections {
             for item in appState.itemManager.itemCache[section] {
@@ -741,18 +735,13 @@ final class MenuBarItemImageCache {
         }
     }
 
-    /// Releases every cached image, and on macOS 27 the decoded pictures of the store. Runs
-    /// a minute after the last view that shows item images closed; the images are captured
-    /// or loaded again when one opens.
+    /// Releases every cached image. Runs a minute after the last view that shows item images
+    /// closed; the images are captured again when one opens. On macOS 27 the store keeps its
+    /// own, as it is their only copy.
     func releaseAllImages() {
         // Once capture has stopped, these images are all there is until relaunch.
         guard !isCaptureStopped else {
             return
-        }
-        // The store holds its pictures apart from `images`; one never used is not created
-        // for this.
-        if #available(macOS 27.0, *), hasUsedStore27 {
-            appState?.itemImageStore27.releaseLoaded()
         }
         guard !images.isEmpty else {
             return

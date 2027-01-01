@@ -8,51 +8,74 @@
 
 import Foundation
 
-/// Moves the captured menu bar item images from their old place to the caches.
+/// Deletes the menu bar item pictures that earlier versions kept on disk.
 ///
-/// Earlier versions kept the images in `~/Library/Application Support/holzBar/ItemImages`,
-/// which is backed up, although the images show other apps' items (message counts, VPN
-/// state) and can be captured again at any time. They now live in the caches, which Time
-/// Machine skips. This is a one-time move of holzBar's own data: the images are moved, not
-/// deleted, so the holzBar Shelf has them at once after the update.
+/// The pictures show other apps' items (message counts, VPN state, names), which a process
+/// without Screen Recording could read from the files. holzBar holds them in memory only
+/// now, and removes what is left in the caches (`~/Library/Caches/<bundle>/ItemImages`) and,
+/// from older versions, in `~/Library/Application Support/holzBar/ItemImages`.
+///
+/// Only those two folders are deleted, whatever their files or an old index in them name.
 nonisolated enum ItemImageFolder {
-    /// What ``moveLegacyFolder(from:to:fileManager:)`` did.
-    nonisolated enum Outcome: Equatable {
-        /// There was no old folder.
-        case nothingToMove
-        /// The old folder was moved to the new place.
-        case moved
-        /// The new place already had images, so the old copy was removed.
-        case removedOldCopy
-    }
-
-    /// Moves the folder at `legacy` to `destination` once.
+    /// Deletes both folders, and the old `holzBar` folder in Application Support when nothing
+    /// else is left in it.
     ///
-    /// When `destination` already exists, its images are newer and the old folder is removed
-    /// instead. Afterwards the old folder's parent is removed if nothing else is left in it.
+    /// A symbolic link in the folder's place is removed, not followed, and nothing is deleted
+    /// below a folder that is itself a link.
     ///
     /// - Parameters:
-    ///   - legacy: The old folder of the images.
-    ///   - destination: The new folder of the images.
+    ///   - cachesDirectory: The user's caches folder.
+    ///   - applicationSupportDirectory: The user's Application Support folder.
+    ///   - bundleIdentifier: holzBar's bundle identifier, which names its caches folder.
     ///   - fileManager: The file manager to use.
-    /// - Returns: What was done.
-    static func moveLegacyFolder(from legacy: URL, to destination: URL, fileManager: FileManager = .default) throws -> Outcome {
-        guard fileManager.fileExists(atPath: legacy.path(percentEncoded: false)) else {
-            return .nothingToMove
-        }
-        let outcome: Outcome
-        if fileManager.fileExists(atPath: destination.path(percentEncoded: false)) {
-            try fileManager.removeItem(at: legacy)
-            outcome = .removedOldCopy
-        } else {
-            try fileManager.createDirectory(at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try fileManager.moveItem(at: legacy, to: destination)
-            outcome = .moved
+    /// - Returns: How many folders were deleted.
+    @discardableResult
+    static func removeStoredImages(
+        cachesDirectory: URL,
+        applicationSupportDirectory: URL,
+        bundleIdentifier: String,
+        fileManager: FileManager = .default
+    ) throws -> Int {
+        let cached = cachesDirectory.appending(path: "\(bundleIdentifier)/ItemImages")
+        let legacy = applicationSupportDirectory.appending(path: "holzBar/ItemImages")
+        var removed = 0
+        var firstError: Error?
+        for folder in [cached, legacy] {
+            guard type(of: folder.deletingLastPathComponent(), fileManager) == .typeDirectory, type(of: folder, fileManager) != nil else {
+                continue
+            }
+            do {
+                try fileManager.removeItem(atPath: path(folder))
+                removed += 1
+            } catch {
+                firstError = firstError ?? error
+            }
         }
         let parent = legacy.deletingLastPathComponent()
-        if try fileManager.contentsOfDirectory(atPath: parent.path(percentEncoded: false)).isEmpty {
-            try fileManager.removeItem(at: parent)
+        if
+            type(of: parent, fileManager) == .typeDirectory,
+            try fileManager.contentsOfDirectory(atPath: path(parent)).isEmpty
+        {
+            try fileManager.removeItem(atPath: path(parent))
         }
-        return outcome
+        if let firstError {
+            throw firstError
+        }
+        return removed
+    }
+
+    /// The path without a trailing slash: POSIX follows a link named with one.
+    private static func path(_ url: URL) -> String {
+        var path = url.path(percentEncoded: false)
+        while path.count > 1, path.hasSuffix("/") {
+            path.removeLast()
+        }
+        return path
+    }
+
+    /// The type of the file at the place itself, not of what a link there points to; `nil`
+    /// when there is nothing.
+    private static func type(of url: URL, _ fileManager: FileManager) -> FileAttributeType? {
+        (try? fileManager.attributesOfItem(atPath: path(url)))?[.type] as? FileAttributeType
     }
 }
