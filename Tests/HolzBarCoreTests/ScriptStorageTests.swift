@@ -332,9 +332,8 @@ struct ScriptStorageTests {
     func migrationKeepsWidgetBindings() {
         var file = ScriptStoreFile()
         file.widgetScripts = [widgetID: "clock.sh"]
-        let migrated = file.adoptingLegacy(rules: [], approvals: ["a.sh": goodHash])
+        let migrated = file.adoptingLegacy(rules: [])
         #expect(migrated.widgetScripts == [widgetID: "clock.sh"])
-        #expect(migrated.approvals == ["a.sh": goodHash])
     }
 
     // MARK: Split and merge
@@ -425,16 +424,13 @@ struct ScriptStorageTests {
 
     // MARK: Migration of the betas' data
 
-    @Test("The betas' script rules and approvals move once into the store")
+    @Test("The betas' script rules move once into the store, without approvals")
     func adoptingLegacy() {
         let runs = running("a.sh", restores: true)
         let asks = asking("b.sh")
-        let migrated = ScriptStoreFile().adoptingLegacy(
-            rules: [runs, asks],
-            approvals: ["a.sh": goodHash, "../x": goodHash, "b.sh": "short"]
-        )
+        let migrated = ScriptStoreFile().adoptingLegacy(rules: [runs, asks])
         #expect(migrated.hasMigratedLegacyData)
-        #expect(migrated.approvals == ["a.sh": goodHash])
+        #expect(migrated.approvals.isEmpty)
         #expect(migrated.rules.map(\.id) == [runs.id, asks.id])
         #expect(migrated.rules.first?.restoresWhenEnded == false)
         #expect(migrated.rules.last?.restoresWhenEnded == asks.restoresWhenEnded)
@@ -442,7 +438,7 @@ struct ScriptStorageTests {
 
     @Test("A migration with nothing to move still marks the file as migrated")
     func adoptingNothingStillMarks() throws {
-        let result = ScriptStoreFile().adoptingLegacy(rules: [], approvals: [:])
+        let result = ScriptStoreFile().adoptingLegacy(rules: [])
         #expect(result.hasMigratedLegacyData)
         #expect(result.rules.isEmpty)
         #expect(ScriptStoreFile.decode(try encoded(result)) == .file(result))
@@ -453,7 +449,7 @@ struct ScriptStorageTests {
         var file = ScriptStoreFile()
         file.hasMigratedLegacyData = true
         file.approvals = ["keep.sh": otherHash]
-        let result = file.adoptingLegacy(rules: [running("a.sh")], approvals: ["a.sh": goodHash])
+        let result = file.adoptingLegacy(rules: [running("a.sh")])
         #expect(result == file)
     }
 
@@ -463,8 +459,8 @@ struct ScriptStorageTests {
         file.approvals = ["a.sh": otherHash]
         let legacy = running("a.sh")
         let order = [UUID(), legacy.id]
-        let result = file.adoptingLegacy(rules: [legacy], approvals: ["a.sh": goodHash, "b.sh": goodHash], order: order)
-        #expect(result.approvals == ["a.sh": otherHash, "b.sh": goodHash])
+        let result = file.adoptingLegacy(rules: [legacy], order: order)
+        #expect(result.approvals == ["a.sh": otherHash])
         #expect(result.ruleOrder == order)
     }
 

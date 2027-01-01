@@ -21,6 +21,11 @@ import OSLog
 /// size and checksum and allowed that exact content: the approval binds the full SHA-256, and a
 /// changed file needs a new one. A scripts folder that is a link, is not the user's or that
 /// others can write to runs nothing (T-22).
+///
+/// Any process of the user can write `Scripts.json`, so the file is sealed with a key in the
+/// keychain (``ScriptStoreSeal``). The approvals of a file that was read are held back until
+/// the seal is checked: a file holzBar did not write loses them, and while the key cannot be
+/// read, no script runs and nothing is written.
 @MainActor
 @Observable
 final class ScriptStore {
@@ -53,11 +58,15 @@ final class ScriptStore {
         /// permission, an I/O error), or a file that is not a store could not be moved away. It
         /// is left as it is: nothing runs and nothing is written until holzBar starts again.
         case unavailable
+        /// The key of the seal could not be read from the keychain. Nothing runs and nothing is
+        /// written until it can (``retryKeyAccess()``).
+        case keyUnavailable
     }
 
-    /// Whether the store is only read: nothing is written and no script runs.
+    /// Whether the store is only read: nothing is written and no script runs. That is also so
+    /// while the seal of the file is not checked yet.
     private var isReadOnly: Bool {
-        problem == .newerVersion || problem == .unavailable
+        problem == .newerVersion || problem == .unavailable || unchecked != nil
     }
 
     /// The scripts, sorted by name. Empty while the folder is refused.
@@ -80,12 +89,31 @@ final class ScriptStore {
     /// changes are kept in memory and written again at the next change; while this is `true`
     /// the rules that use a script also stay in the settings, so a failed write loses nothing.
     private(set) var saveFailed = false
+    /// Whether approvals were removed because the seal of `Scripts.json` did not hold, and no
+    /// script was allowed since.
+    private(set) var approvalsWereReset = false
+    /// Whether the last approval was not stored because the key of the seal could not be used.
+    private(set) var approvalFailed = false
 
     @ObservationIgnored private let logger = Logger(category: "ScriptStore")
     @ObservationIgnored private var file = ScriptStoreFile()
     /// Whether `Scripts.json` was not there when it was loaded: the only time the data of the
     /// betas may move in.
     @ObservationIgnored private var storeWasMissing = false
+    /// A file that was read and whose seal is not checked yet, with the approvals held back.
+    @ObservationIgnored private var unchecked: UncheckedFile?
+    /// The key of the seal, once it was read or made. There is one whenever the store holds an
+    /// approval.
+    @ObservationIgnored private var sealKey: SymmetricKey?
+    /// The check of the seal, which waits for the keychain.
+    @ObservationIgnored private var sealCheck: Task<Void, Never>?
+
+    private struct UncheckedFile {
+        let data: Data
+        let approvals: [String: String]
+        /// The file as it was read, without the approvals, to see what changed meanwhile.
+        let file: ScriptStoreFile
+    }
 
     private static let supportFolder: URL = URL.applicationSupportDirectory
         .appending(path: "holzBar", directoryHint: .isDirectory)
@@ -101,11 +129,6 @@ final class ScriptStore {
     private static let unreadableFile: URL = supportFolder
         .appending(path: "Scripts-unreadable.json", directoryHint: .notDirectory)
 
-    /// The approvals file of 0.0.8-beta1 and beta2. It is read once, when the betas' data moves
-    /// into `Scripts.json`, and left where it is.
-    private static let legacyApprovalsFile: URL = supportFolder
-        .appending(path: "ScriptApprovals.json", directoryHint: .notDirectory)
-
     // MARK: Loading
 
     func performSetup() {
@@ -113,8 +136,10 @@ final class ScriptStore {
         folderURL = file.folderPath.map { URL(filePath: $0, directoryHint: .isDirectory) } ?? Self.defaultFolder
         profileHooks = file.profileHooks
         widgetScripts = file.widgetScripts
+        approvalsWereReset = file.approvalsNeedRenewal
         refresh()
         isLoaded = true
+        startSealCheck()
     }
 
     private func loadStoreFile() {
@@ -132,7 +157,7 @@ final class ScriptStore {
         case .data(let data):
             switch ScriptStoreFile.decode(data) {
             case .file(let decoded):
-                file = decoded
+                read(decoded, from: data)
             case .unsupportedVersion:
                 file = ScriptStoreFile()
                 problem = .newerVersion
@@ -141,6 +166,83 @@ final class ScriptStore {
                 setStoreAside()
             }
         }
+    }
+
+    // MARK: The seal
+
+    /// Takes a decoded file over. Approvals of a file without a seal go at once; those of a
+    /// sealed file are held back until the seal is checked.
+    private func read(_ decoded: ScriptStoreFile, from data: Data) {
+        file = decoded
+        guard !decoded.approvals.isEmpty else {
+            return
+        }
+        guard ScriptStoreSeal.hasSeal(data) else {
+            logger.notice("Scripts.json has no seal: its approvals are removed and the scripts need to be allowed again")
+            file = decoded.removingApprovals(decoded.approvals)
+            save()
+            return
+        }
+        file.approvals = [:]
+        unchecked = UncheckedFile(data: data, approvals: decoded.approvals, file: file)
+    }
+
+    private func startSealCheck() {
+        guard unchecked != nil else {
+            return
+        }
+        sealCheck = Task { [weak self] in
+            await self?.checkSeal()
+        }
+    }
+
+    /// Reads the key and gives the held approvals back, or removes them.
+    private func checkSeal() async {
+        let key = await ScriptStoreKeychain.readKey()
+        guard let held = unchecked else {
+            return
+        }
+        switch ScriptStoreSeal.verdict(on: held.data, key: key) {
+        case .unavailable:
+            problem = .keyUnavailable
+            logger.error("The key of the script approvals could not be read; scripts are off until it can")
+        case .verified:
+            if case .found(let key) = key {
+                sealKey = key
+            }
+            // What changed while the key was awaited is written now.
+            let isChanged = file != held.file
+            file.approvals = held.approvals
+            unchecked = nil
+            if isChanged {
+                save()
+            }
+        case .rejected:
+            if case .found(let key) = key {
+                sealKey = key
+            }
+            logger.notice("The seal of Scripts.json does not hold: its approvals are removed and the scripts need to be allowed again")
+            file = file.removingApprovals(held.approvals)
+            approvalsWereReset = file.approvalsNeedRenewal
+            unchecked = nil
+            save()
+        }
+        refresh()
+    }
+
+    /// Returns once the seal was checked, so that a run right after launch does not find a
+    /// script unapproved only because the keychain had not answered yet.
+    func waitForSealCheck() async {
+        await sealCheck?.value
+    }
+
+    /// Asks the keychain again after it did not give the key.
+    func retryKeyAccess() {
+        guard problem == .keyUnavailable else {
+            return
+        }
+        problem = nil
+        startSealCheck()
     }
 
     /// Moves a store that was read and is not a store out of the way, so it is never overwritten
@@ -168,23 +270,19 @@ final class ScriptStore {
             logger.error("Could not set the unreadable Scripts.json aside")
         } else {
             logger.notice("Set an unreadable Scripts.json aside")
-            // The fresh store says at once that the betas' data is not to move in again: the
-            // approvals file of the betas never learns about a revocation.
+            // The fresh store says at once that the betas' data is not to move in again.
             file.hasMigratedLegacyData = true
             save()
         }
     }
 
-    /// Moves the script rules and approvals of 0.0.8-beta1 and beta2 into the store, once.
+    /// Moves the script rules of 0.0.8-beta1 and beta2 into the store, once.
     ///
     /// It happens only when `Scripts.json` was not there at all, and the store is saved with the
     /// "moved" flag at once, even when there was nothing to move, so a later launch never takes
-    /// rules from the settings or approvals from the old file again. A store that was
-    /// set aside or cannot be read takes nothing: a rule of the settings that uses a script is
-    /// left out and reported like one from an import.
-    ///
-    /// `ScriptApprovals.json` is not changed or deleted: it is never read again once the store
-    /// has migrated, and a downgrade to beta 2 still finds it.
+    /// rules from the settings again. A store that was set aside or cannot be read takes
+    /// nothing: a rule of the settings that uses a script is left out and reported like one from
+    /// an import. The betas' approvals are not taken over: their file has no seal.
     ///
     /// - Parameters:
     ///   - rules: The rules of the settings that use a script.
@@ -193,16 +291,10 @@ final class ScriptStore {
         guard !isReadOnly, problem == nil, storeWasMissing, !file.hasMigratedLegacyData else {
             return
         }
-        var approvals = [String: String]()
-        if case .data(let data) = Self.readRegularFile(at: Self.legacyApprovalsFile, maximumSize: 1_000_000) {
-            approvals = (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
-        }
-        file = file.adoptingLegacy(rules: rules, approvals: approvals, order: order)
+        file = file.adoptingLegacy(rules: rules, order: order)
         save()
-        if !rules.isEmpty || !approvals.isEmpty {
-            logger.notice(
-                "Moved \(rules.count, privacy: .public) script rules and \(approvals.count, privacy: .public) approvals into the local store"
-            )
+        if !rules.isEmpty {
+            logger.notice("Moved \(rules.count, privacy: .public) script rules into the local store")
         }
         refresh()
     }
@@ -382,7 +474,20 @@ final class ScriptStore {
     /// Approves the contents the file has now, when they are the contents of `entry`: the full
     /// SHA-256 must be the one the user was shown, not only its first characters (T-23).
     /// Called only after the user confirmed.
-    func approve(_ entry: Entry) {
+    ///
+    /// The approval is stored only with a seal, so the key is read or made first.
+    func approve(_ entry: Entry) async {
+        guard !isReadOnly else {
+            return
+        }
+        if sealKey == nil {
+            guard case .found(let key) = await ScriptStoreKeychain.readOrCreateKey() else {
+                approvalFailed = true
+                return
+            }
+            sealKey = key
+        }
+        approvalFailed = false
         guard
             !isReadOnly,
             ScriptStoreFile.isValidHash(entry.sha256),
@@ -397,6 +502,8 @@ final class ScriptStore {
             return
         }
         file.approvals[entry.name] = entry.sha256
+        file.approvalsNeedRenewal = false
+        approvalsWereReset = false
         save()
         refresh()
     }
@@ -628,10 +735,10 @@ final class ScriptStore {
         return data
     }
 
-    /// Writes `Scripts.json`: to a new temporary file that is created with mode 0600 in the
-    /// holzBar folder (mode 0700), then moved over the old file with `rename`, so the store is
-    /// never half written and never readable by others, not even for a moment (T-31). Never
-    /// while the store is read-only.
+    /// Writes `Scripts.json`, sealed when it holds approvals: to a new temporary file that is
+    /// created with mode 0600 in the holzBar folder (mode 0700), then moved over the old file
+    /// with `rename`, so the store is never half written and never readable by others, not even
+    /// for a moment (T-31). Never while the store is read-only.
     ///
     /// - Returns: `true` when the file on disk now holds the store; `false` when the store is
     ///   read-only or the write failed (``saveFailed``).
@@ -640,10 +747,14 @@ final class ScriptStore {
         guard !isReadOnly else {
             return false
         }
-        guard let data = file.encoded() else {
+        guard var data = file.encoded() else {
             logger.error("The script store is too large to save")
             saveFailed = true
             return false
+        }
+        // Without approvals there is nothing a seal protects, so the keychain is not needed.
+        if !file.approvals.isEmpty, let sealKey, let sealed = ScriptStoreSeal.sealed(data, key: sealKey) {
+            data = sealed
         }
         let folder = Self.storeFile.deletingLastPathComponent()
         do {

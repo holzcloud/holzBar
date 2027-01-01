@@ -164,6 +164,8 @@ final class ScriptRunner {
         folder: URL,
         store: ScriptStore
     ) async -> ScriptRunReport {
+        // Right after launch the approvals wait for the keychain.
+        await store.waitForSealCheck()
         guard !runningNames.contains(name) else {
             return ScriptRunReport(outcome: .busy, record: nil)
         }
