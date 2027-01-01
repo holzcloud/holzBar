@@ -483,12 +483,13 @@ jobs:
           persist-credentials: false
 
       # The official image, with shellcheck, pinned by digest like the SwiftLint image in
-      # lint.yml. Bumping actionlint means updating both the tag and the digest; Dependabot
-      # does not update docker:// references.
+      # lint.yml. It runs through docker run, as GitHub's full-length SHA requirement
+      # refuses a docker:// action. Bumping actionlint means updating both the tag and the
+      # digest; Dependabot does not update it.
       - name: Lint the workflows
-        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-        with:
-          args: -color
+        env:
+          ACTIONLINT_IMAGE: rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        run: docker run --rm -v "$GITHUB_WORKSPACE:/repo:ro" -w /repo "$ACTIONLINT_IMAGE" -color
 
       - name: Pinned actions, read-only tokens, secrets only where they are needed
         run: python3 .github/scripts/workflow-check.py
