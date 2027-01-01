@@ -17,9 +17,48 @@ struct MenuBarLayoutSettingsPane: View {
         !itemManager.itemCache.managedItems.isEmpty
     }
 
+    private var lock: HiddenItemsLock {
+        appState.hiddenItemsLock
+    }
+
+    /// Tidy Up lists the hidden items, so its sheet opens only while the pane may show them.
+    private var isTidyUpShown: Binding<Bool> {
+        Binding(
+            get: { appState.navigationState.isTidyUpPresented && !lock.hidesLayout },
+            set: { appState.navigationState.isTidyUpPresented = $0 }
+        )
+    }
+
     var body: some View {
         content
-            .sheet(isPresented: Bindable(appState.navigationState).isTidyUpPresented) {
+            // With the lock on, the hidden items show only after an answer; the grace period
+            // of an answer just given counts.
+            .onAppear {
+                lock.layoutPaneDidOpen()
+            }
+            .onDisappear {
+                lock.concealLayout()
+            }
+            .onChange(of: appState.navigationState.isSettingsPresented) { _, isPresented in
+                if isPresented {
+                    lock.layoutPaneDidOpen()
+                } else {
+                    lock.concealLayout()
+                }
+            }
+            .onChange(of: appState.navigationState.isTidyUpPresented, initial: true) { _, isPresented in
+                // Whatever asked for Tidy Up (the button, a suggestion, the onboarding), the
+                // lock is asked first.
+                guard isPresented, lock.hidesLayout else {
+                    return
+                }
+                appState.navigationState.isTidyUpPresented = false
+                lock.authenticate {
+                    lock.revealLayout()
+                    appState.navigationState.isTidyUpPresented = true
+                }
+            }
+            .sheet(isPresented: isTidyUpShown) {
                 TidyUpSheet()
             }
             .sheet(item: Bindable(appState.navigationState).itemRuleTarget) { target in
@@ -182,16 +221,30 @@ struct MenuBarLayoutSettingsPane: View {
                 LayoutListView()
             } else {
                 layoutBar(for: .visible)
-                layoutBar(for: .hidden)
+                if !lock.hidesLayout {
+                    layoutBar(for: .hidden)
+                }
+            }
+            if lock.hidesLayout {
+                lockedRow
             }
             alwaysHiddenRow
-            if appState.navigationState.layoutView == .bars {
+            if appState.navigationState.layoutView == .bars, !lock.hidesLayout {
                 layoutBar(for: .alwaysHidden)
             }
             newItemsRow
             if #available(macOS 27.0, *) {
                 SettingsNoteLine(Text("Items can be sorted by dragging them within a section."))
                 SettingsNoteLine(Text("macOS 27 hides whole apps: the items of one app always move together."))
+            }
+        }
+    }
+
+    /// Stands for the hidden items while the lock keeps them out of sight.
+    private var lockedRow: some View {
+        SettingsEmptyRow(systemImage: "lock", Text("Your hidden items are locked.")) {
+            Button("Show Hidden Items…") {
+                lock.revealLayout()
             }
         }
     }

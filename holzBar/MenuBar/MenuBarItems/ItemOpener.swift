@@ -35,10 +35,17 @@ extension MenuBarItemManager {
         shelfDisplayID: CGDirectDisplayID?,
         origin: ItemOpenOrigin
     ) async {
-        // holzBar runs its own widget's action instead of clicking the bar. Only a section's
-        // reveal and the search ask the hidden-items lock; item hotkeys, hints, groups and the
-        // Shortcuts action do not, so a script widget keeps the 30 seconds between two asks for
-        // every open that is not the user's own click (`origin`).
+        // Every open goes through here (the Shelf, the search, the palette, hotkeys, hints,
+        // groups and the Shortcuts action), so an item that is not in Visible is opened only
+        // once the hidden-items lock allows it.
+        if let appState, itemCache.address(for: item.tag)?.section != .visible {
+            guard await appState.hiddenItemsLock.confirm(returningFocus: true) else {
+                return
+            }
+        }
+        // holzBar runs its own widget's action instead of clicking the bar. A script widget
+        // keeps the 30 seconds between two asks for every open that is not the user's own
+        // click (`origin`).
         if let appState, appState.usage.isEnabled {
             appState.usage.recordOpen(ofItemWithKey: identityKey(for: item))
         }

@@ -319,7 +319,9 @@ final class ItemImageStore27 {
     /// - Parameter afterEach: Called after each capture taken for this, so the caller can show
     ///   a new picture as soon as it is stored.
     func photographMissing(items: [MenuBarItem], appState: AppState, afterEach: () -> Void = {}) async {
-        guard !appState.systemActivityMonitor.isPaused else {
+        // Photographing shows a concealed application in the bar for a moment, which the
+        // hidden-items lock does not allow without an answer.
+        guard !appState.systemActivityMonitor.isPaused, !appState.hiddenItemsLock.requiresAuthentication else {
             return
         }
         let now = ProcessInfo.processInfo.systemUptime

@@ -14,8 +14,10 @@ import OSLog
 /// Asks for Touch ID or the login password before the hidden items are shown, when the user
 /// turned the lock on.
 ///
-/// Every way of showing them goes through ``authenticate(then:)``: hover, click, scroll,
-/// hotkeys, the Shelf, the search, `holzbar://` URLs and Shortcuts. The user's own safety
+/// Every way of showing or opening them asks here (``authenticate(returningFocus:then:)``,
+/// ``confirm(returningFocus:)``): hover, click, scroll, hotkeys, the Shelf, the search, the
+/// command palette, item hotkeys, item hints, groups, Shortcuts, `holzbar://` URLs,
+/// AppleScript and the Layout pane. The user's own safety
 /// rules do not ask: showing the section when the battery runs low, when the connection is
 /// lost, when an automation rule says so and when an item they chose changes. A successful
 /// answer opens a grace period of a minute; the screen locking or the Mac sleeping ends it.
@@ -38,6 +40,14 @@ final class HiddenItemsLock {
     @ObservationIgnored private var gate = RevealGate()
     @ObservationIgnored private var isAuthenticating = false
     @ObservationIgnored private var observerTasks = [Task<Void, Never>]()
+    /// Whether the Layout pane may show the hidden items: after an authentication, until the
+    /// pane closes, the screen locks or the Mac sleeps.
+    private(set) var isLayoutRevealed = false
+
+    /// Whether the Layout pane keeps the hidden items out of sight.
+    var hidesLayout: Bool {
+        isEnabled && !isLayoutRevealed
+    }
 
     /// Whether showing now needs an authentication.
     var requiresAuthentication: Bool {
@@ -57,6 +67,7 @@ final class HiddenItemsLock {
             Task { [weak self] in
                 for await _ in center.notifications(named: name) {
                     self?.gate.lock()
+                    self?.isLayoutRevealed = false
                 }
             }
         }
@@ -69,6 +80,7 @@ final class HiddenItemsLock {
         }
         if isOn {
             gate.lock()
+            isLayoutRevealed = false
             isEnabled = true
         } else {
             authenticate { [weak self] in
@@ -77,20 +89,57 @@ final class HiddenItemsLock {
         }
     }
 
+    // MARK: The Layout pane
+
+    /// Shows the hidden items in the Layout pane, after an authentication when one is needed.
+    func revealLayout() {
+        authenticate { [weak self] in
+            self?.isLayoutRevealed = true
+        }
+    }
+
+    /// Called when the Layout pane opens: within the grace period it shows at once.
+    func layoutPaneDidOpen() {
+        isLayoutRevealed = !requiresAuthentication
+    }
+
+    /// Called when the Layout pane or its window closes.
+    func concealLayout() {
+        isLayoutRevealed = false
+    }
+
+    // MARK: Asking
+
     /// Runs `proceed` at once when no authentication is needed, or after the user answered.
     /// Nothing runs when the answer is no.
     ///
-    /// - Parameter returningFocus: Whether the app the user was in gets the keyboard back
-    ///   after the answer (approved or not), so typing goes on without a click. holzBar comes
-    ///   to the front for the prompt; a reveal that takes no keys itself (the bar, the Shelf
-    ///   opened by the pointer) gives the focus back, a search or the palette keeps it.
+    /// - Parameter returningFocus: See ``confirm(returningFocus:)``.
     func authenticate(returningFocus: Bool = false, then proceed: @escaping @MainActor () -> Void) {
         guard requiresAuthentication else {
             proceed()
             return
         }
+        Task {
+            if await confirm(returningFocus: returningFocus) {
+                proceed()
+            }
+        }
+    }
+
+    /// Whether the hidden items may be shown or opened now: at once when no authentication is
+    /// needed, otherwise after the user answered. `false` when the answer is no, or when a
+    /// question is open already.
+    ///
+    /// - Parameter returningFocus: Whether the app the user was in gets the keyboard back
+    ///   after the answer (approved or not), so typing goes on without a click. holzBar comes
+    ///   to the front for the prompt; a reveal that takes no keys itself (the bar, the Shelf
+    ///   opened by the pointer) gives the focus back, a search or the palette keeps it.
+    func confirm(returningFocus: Bool = false) async -> Bool {
+        guard requiresAuthentication else {
+            return true
+        }
         guard !isAuthenticating else {
-            return
+            return false
         }
         isAuthenticating = true
         // The app the user was in, and whether holzBar had no Dock icon. Its name is never
@@ -101,27 +150,25 @@ final class HiddenItemsLock {
             : nil
         let hadNoDockIcon = NSApp.activationPolicy() == .accessory
         appState?.activate(for: .settings)
-        Task {
-            let context = LAContext()
-            var error: NSError?
-            var isApproved = true
-            // A Mac that cannot ask (no password set) must not lock the user out.
-            if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
-                let reason = String(localized: "Show your hidden menu bar items")
-                isApproved = (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
-            }
-            isAuthenticating = false
-            // Before the reveal, so the reveal happens as it does without the lock.
-            if let previous {
-                giveFocusBack(to: previous, hadNoDockIcon: hadNoDockIcon)
-            }
-            if isApproved {
-                gate.unlock(now: .now)
-                proceed()
-            } else {
-                logger.notice("The hidden items stay hidden: not authenticated")
-            }
+        let context = LAContext()
+        var error: NSError?
+        var isApproved = true
+        // A Mac that cannot ask (no password set) must not lock the user out.
+        if context.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) {
+            let reason = String(localized: "Show your hidden menu bar items")
+            isApproved = (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
         }
+        isAuthenticating = false
+        // Before the reveal, so the reveal happens as it does without the lock.
+        if let previous {
+            giveFocusBack(to: previous, hadNoDockIcon: hadNoDockIcon)
+        }
+        if isApproved {
+            gate.unlock(now: .now)
+        } else {
+            logger.notice("The hidden items stay hidden: not authenticated")
+        }
+        return isApproved
     }
 
     /// Gives the keyboard back to the app the user was in before the prompt, unless Settings
