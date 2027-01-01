@@ -11,8 +11,7 @@
 #   pins         Every action is pinned by its full commit SHA with a
 #                "# vX.Y.Z" comment, so a moved tag cannot change what runs;
 #                local actions (./) and docker:// images pinned by digest pass.
-#                The only tag reference allowed is the SLSA generic generator,
-#                which verifies itself by its tag. "uses:" is written at the start of
+#                "uses:" is written at the start of
 #                its own line: a flow-style mapping, an anchor or a tag in front of it
 #                fails, as the pin could not be read.
 #   permissions  Every workflow sets read-only top-level permissions, and a job
@@ -49,7 +48,6 @@ import sys
 # (workflow file, job) -> scopes the job may write.
 WRITE_ALLOWED = {
     ("release.yml", "publish"): {"contents", "id-token", "attestations"},
-    ("release.yml", "provenance"): {"contents", "id-token"},
     ("codeql.yml", "actions"): {"security-events"},
     ("scorecard.yml", "analysis"): {"security-events", "id-token"},
 }
@@ -63,8 +61,6 @@ SECRETS_ALLOWED = {
 # (workflow file, job) whose checkout keeps its credentials. None does.
 CREDENTIALS_ALLOWED = set()
 
-SLSA_GENERATOR = re.compile(
-    r"^slsa-framework/slsa-github-generator/\.github/workflows/generator_generic_slsa3\.yml@v\d+\.\d+\.\d+$")
 SHA_PINNED = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+@[0-9a-f]{40}$")
 VERSION_COMMENT = re.compile(r"^v\d+\.\d+\.\d+$")
 DOCKER_PINNED = re.compile(r"^docker://\S+@sha256:[0-9a-f]{64}$")
@@ -169,11 +165,6 @@ def check_pins(path, lines):
         if value.startswith("docker://"):
             if not DOCKER_PINNED.match(value):
                 annotate(path, number, f"{value} is not pinned by an image digest (@sha256:...)")
-            continue
-        if SLSA_GENERATOR.match(value):
-            continue
-        if value.startswith("slsa-framework/slsa-github-generator/.github/workflows/"):
-            annotate(path, number, f"{value} must be referenced by its version tag (@vX.Y.Z): the generator checks its own ref")
             continue
         if not SHA_PINNED.match(value):
             annotate(path, number, f"{value} is not pinned by a full commit SHA")

@@ -13,7 +13,6 @@ SPDX-License-Identifier: GPL-3.0-only
 [![Homebrew](https://img.shields.io/badge/brew-holzbar-D58C4A?style=for-the-badge&logo=homebrew&logoColor=white)](#install)
 [![macOS](https://img.shields.io/badge/macOS-26%20%C2%B7%2027-111827?style=for-the-badge&logo=apple&logoColor=white)](docs/macos27.md)
 [![Privacy](https://img.shields.io/badge/privacy-no%20network%20connections-0E7C66?style=for-the-badge)](docs/privacy-and-permissions.md)
-[![SLSA 3](https://slsa.dev/images/gh-badge-level3.svg)](docs/signing.md)
 [![License](https://img.shields.io/github/license/holzcloud/holzBar?style=for-the-badge&color=4B5563)](LICENSE)
 
 **holzBar** is a free, open source menu bar manager for macOS. It hides the icons you don't need,<br>
@@ -43,7 +42,7 @@ An alternative to Bartender and Hidden Bar.
 - **Never online.** No update checks, telemetry or analytics, and a CI check proves the app contains no network code.
 - **No dependencies, modern Swift.** Swift 6 language mode, built with Swift 6.4 and Xcode 27, no third-party packages.
 - **Least privilege.** The first launch asks only for Accessibility (System & App Protection Override from macOS 27.3); Screen Recording is optional, for pictures of your items; Location Services only when you add a Wi-Fi-name condition to a rule, Bluetooth only when you add a Bluetooth condition or switch on the Accessory alerts module. Calendar access only when you switch on the Calendar module of the notch hub, and access to your Downloads folder only when you switch on its downloads source in the Live activities module (the camera and microphone source needs no permission). Notifications only when you switch on system notifications for System alerts. Dock badges and the volume and brightness keys of Indicators use the Accessibility access holzBar already has. No XPC service or helper app, only one signed library for the optional Read all apps of Now Playing, used only while the hub is open and that switch is on; one entitlement, `com.apple.security.personal-information.calendars`, which only lets macOS ask you for Calendar access, and no `get-task-allow`.
-- **Verifiable releases.** Signed with holzBar's own certificate, with GitHub build provenance and SLSA Build Level 3 provenance.
+- **Verifiable releases.** Signed with holzBar's own certificate, with GitHub build provenance.
 - **Much more.** A notch hub with nine optional modules, a system monitor with readouts and alerts, Dock badges, an import from Thaw and Hidden Bar, rules, scripts and widgets, profiles, folders, spacers, Shortcuts actions, URL commands, a command palette and moods, a black menu bar, a camera and microphone dot on macOS 27, a search over every setting, and Undo after every layout change. Available in 20 languages: English and nineteen translations, all machine-made and not yet checked by a native speaker ([how they are made and reviewed](docs/translations.md)).
 
 <table>

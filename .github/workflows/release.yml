@@ -178,7 +178,6 @@ jobs:
     outputs:
       zip: ${{ steps.package.outputs.zip }}
       sha256: ${{ steps.package.outputs.sha256 }}
-      hashes: ${{ steps.package.outputs.hashes }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
@@ -433,8 +432,7 @@ jobs:
             echo "Entitlements: only com.apple.security.personal-information.calendars, on holzBar.app; none on the other pieces, the helper framework included ($N pieces of code)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      # The zip users download. hashes is the zip's sha256sum line, base64-encoded, the
-      # subject format of the SLSA provenance generator.
+      # The zip users download.
       - name: Package
         id: package
         run: |
@@ -446,7 +444,6 @@ jobs:
           {
             echo "zip=$ZIP"
             echo "sha256=$SHA256"
-            echo "hashes=$(shasum -a 256 "$ZIP" | base64 | tr -d '\n')"
           } >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -510,7 +507,7 @@ jobs:
             exit 1
           fi
 
-      # Build provenance (SLSA): a statement, signed with this workflow's identity and kept
+      # Build provenance (SLSA Build Level 2): a statement, signed with this workflow's identity and kept
       # by GitHub, that these zips (the app and its debug symbols) were built here, from this
       # tag, by this workflow. Anyone can check a download with
       # `gh attestation verify holzBar-<version>.zip -R holzcloud/holzBar
@@ -563,28 +560,6 @@ jobs:
               --notes-file "$NOTES" --prerelease="$IS_PRERELEASE"
           fi
 
-  # SLSA Build Level 3 provenance next to GitHub's attestation, attached to the release as
-  # holzBar-<version>.intoto.jsonl and verifiable with slsa-verifier --source-uri
-  # github.com/holzcloud/holzBar --source-tag v<version>. The generator must be referenced by
-  # its version tag, not a SHA: it checks its own ref. Its project announced in August 2026
-  # that it is no longer actively maintained; the attestation in publish is the maintained
-  # provenance. It runs after publish, so it uploads into the release with the notes.
-  provenance:
-    name: SLSA provenance
-    needs: [build, sign, publish]
-    permissions:
-      # Reads the workflow run.
-      actions: read
-      # Signs the provenance through Sigstore.
-      id-token: write
-      # Uploads the provenance to the release.
-      contents: write
-    uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
-    with:
-      base64-subjects: ${{ needs.sign.outputs.hashes }}
-      provenance-name: holzBar-${{ needs.build.outputs.version }}.intoto.jsonl
-      upload-assets: true
-
   # The Homebrew casks that every user installs from, in two jobs. Two channels, one cask
   # each: holzbar (stable, plain versions only) and holzbar@beta (the newest alpha, beta or
   # plain release). A plain tag updates both, an -alphaN or -betaN tag only holzbar@beta.
@@ -597,8 +572,8 @@ jobs:
   # push fail, never change what is pushed.
   cask-check:
     name: Check the Homebrew cask update
-    # The cask moves only when the release carries both provenances.
-    needs: [build, sign, publish, provenance]
+    # The cask moves only when the release carries its attestation.
+    needs: [build, sign, publish]
     runs-on: macos-26
     timeout-minutes: 20
     permissions:
