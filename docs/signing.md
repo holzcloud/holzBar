@@ -15,7 +15,7 @@ holzBar has no Apple Developer ID, so it is not notarized and Gatekeeper does no
 
 The hardened runtime stays on, and holzBar carries one entitlement, `com.apple.security.personal-information.calendars`, which a hardened app needs before macOS will let it ask for Calendar access and which grants nothing by itself. There is no `com.apple.security.get-task-allow`, which would let any process of the same user attach a debugger and act with holzBar's permissions. `Scripts/check-signature.sh` fails the pull-request build, the release build and `Scripts/install.sh` when any code in the app carries another entitlement, or when the bundle holds any code besides `Contents/MacOS/holzBar` and the one nested library `Contents/Frameworks/NowPlayingRemote.framework` (which must carry the hardened runtime and no entitlement); `Scripts/test-check-signature.sh` proves it on fixture apps in every pull request.
 
-The release workflow never publishes an ad hoc build: without the two secrets below, or with a certificate whose SHA-256 is not holzBar's (`e55f0df15060b8c06c6842ccee85e6bc9f86cbbda3bd408abf991457840b1d95`, pinned in `.github/workflows/release.yml`), it fails.
+The release workflow never publishes an ad hoc build: without the two secrets below, or with a certificate whose SHA-256 is not holzBar's (`e55f0df15060b8c06c6842ccee85e6bc9f86cbbda3bd408abf991457840b1d95`, pinned in `.github/workflows/release.yml`), it fails. The app carries the same fingerprint (`NowPlayingRemoteLaunch.releaseCertificateSHA256`), which `swift test` compares with the workflow's.
 
 ## For the maintainer: create the certificate
 

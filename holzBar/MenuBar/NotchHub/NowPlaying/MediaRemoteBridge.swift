@@ -20,8 +20,9 @@ import os
 /// The helper is holzBar's own library in `Contents/Frameworks/NowPlayingRemote.framework`.
 /// Apple's script interpreter loads it, configured only from ``NowPlayingRemoteLaunch``: a fixed
 /// program, the helper's path, one entry point, two fixed environment variables, no input, no
-/// shell. Before the first start of a session the whole app bundle is validated and the
-/// helper's code hash pinned; before every start the helper alone is validated against that pin.
+/// shell. Before the first start of a session the running app and the whole app bundle are
+/// validated and the helper's code hash pinned; before every start the helper alone is validated
+/// against that pin. A release trusts only holzBar's release certificate, which is compiled in.
 /// All checks run off the main actor and without network access. Output lines are read off the
 /// main actor and delivered on it, in order; nothing of a run that was stopped or replaced is
 /// delivered.
@@ -166,34 +167,74 @@ final class MediaRemoteBridge {
 
     // MARK: Signature checks
 
-    /// Validates the whole bundle (every architecture, nested code included) strictly, then
-    /// returns the requirement that pins the helper's code hash and the app's leaf certificate.
-    /// `nil` when anything fails.
+    /// Validates the running app, then the whole bundle (every architecture, nested code
+    /// included) strictly, and returns the requirement that pins the helper's code hash and,
+    /// in a release, holzBar's release certificate. `nil` when anything fails.
     @concurrent
     private nonisolated static func pin(bundlePath: String, helperPath: String) async -> String? {
         let bundleFlags = SecCSFlags(
             rawValue: kSecCSStrictValidate | kSecCSCheckAllArchitectures | kSecCSCheckNestedCode
         ).union(.noNetworkAccess)
-        guard let bundle = staticCode(at: bundlePath),
-              SecStaticCodeCheckValidityWithErrors(bundle, bundleFlags, nil, nil) == errSecSuccess,
-              let helper = staticCode(at: helperPath),
-              let hash = signingInformation(of: helper)?[kSecCodeInfoUnique] as? Data,
-              let leaf = leafCertificate() else {
+        guard let signer = runningSigner(), let bundle = staticCode(at: bundlePath) else {
             return nil
         }
-        return NowPlayingRemoteLaunch.requirement(
-            codeDirectoryHash: Array(hash),
-            leafCertificateDigest: leaf.digest
+        var bundleRequirement: SecRequirement?
+        if signer == .release {
+            let text = NowPlayingRemoteLaunch.releaseRequirement(identifier: NowPlayingRemoteLaunch.appIdentifier)
+            guard let compiled = requirement(text) else {
+                return nil
+            }
+            bundleRequirement = compiled
+        }
+        guard SecStaticCodeCheckValidityWithErrors(bundle, bundleFlags, bundleRequirement, nil) == errSecSuccess,
+              let helper = staticCode(at: helperPath),
+              let hash = signingInformation(of: helper)?[kSecCodeInfoUnique] as? Data else {
+            return nil
+        }
+        return NowPlayingRemoteLaunch.requirement(codeDirectoryHash: Array(hash), signer: signer)
+    }
+
+    /// How the running app is signed, or `nil` when its signature does not hold or is neither
+    /// holzBar's release signature nor ad hoc.
+    private nonisolated static func runningSigner() -> NowPlayingRemoteLaunch.Signer? {
+        var running: SecCode?
+        var code: SecStaticCode?
+        // The check of the running process comes first: it fails when the files on disk are no
+        // longer the ones the process was started from, and what is read afterwards is read
+        // from the code object that passed it.
+        guard SecCodeCopySelf([], &running) == errSecSuccess,
+              let running,
+              SecCodeCheckValidity(running, [], nil) == errSecSuccess,
+              SecCodeCopyStaticCode(running, [], &code) == errSecSuccess,
+              let code,
+              let information = signingInformation(of: code),
+              let flags = information[kSecCodeInfoFlags] as? UInt32,
+              let release = requirement(
+                  NowPlayingRemoteLaunch.releaseRequirement(identifier: NowPlayingRemoteLaunch.appIdentifier)
+              ) else {
+            return nil
+        }
+        let leaf = (information[kSecCodeInfoCertificates] as? [SecCertificate])?.first
+        return NowPlayingRemoteLaunch.signer(
+            codeDirectoryFlags: flags,
+            meetsReleaseRequirement: SecCodeCheckValidity(running, [], release) == errSecSuccess,
+            leafCertificateSHA256: leaf.map { Array(SHA256.hash(data: SecCertificateCopyData($0) as Data)) }
         )
+    }
+
+    private nonisolated static func requirement(_ text: String) -> SecRequirement? {
+        var compiled: SecRequirement?
+        guard SecRequirementCreateWithString(text as CFString, [], &compiled) == errSecSuccess else {
+            return nil
+        }
+        return compiled
     }
 
     /// Validates the helper alone strictly against `requirement`, for this Mac's architecture.
     @concurrent
-    private nonisolated static func helper(at path: String, meets requirement: String) async -> Bool {
-        var compiled: SecRequirement?
+    private nonisolated static func helper(at path: String, meets text: String) async -> Bool {
         guard let code = staticCode(at: path),
-              SecRequirementCreateWithString(requirement as CFString, [], &compiled) == errSecSuccess,
-              let compiled else {
+              let compiled = requirement(text) else {
             return false
         }
         let flags = SecCSFlags(rawValue: kSecCSStrictValidate).union(.noNetworkAccess)
@@ -216,31 +257,6 @@ final class MediaRemoteBridge {
             return nil
         }
         return information as? [CFString: Any]
-    }
-
-    /// The leaf certificate that signs the running app.
-    private nonisolated struct LeafCertificate {
-        /// Its SHA-1, or `nil` when the app is signed without a certificate (ad hoc).
-        let digest: [UInt8]?
-    }
-
-    /// The leaf certificate of the running app, or `nil` when its signature cannot be read.
-    private nonisolated static func leafCertificate() -> LeafCertificate? {
-        var running: SecCode?
-        var code: SecStaticCode?
-        guard SecCodeCopySelf([], &running) == errSecSuccess,
-              let running,
-              SecCodeCopyStaticCode(running, [], &code) == errSecSuccess,
-              let code,
-              let information = signingInformation(of: code) else {
-            return nil
-        }
-        guard let certificates = information[kSecCodeInfoCertificates] as? [SecCertificate],
-              let leaf = certificates.first else {
-            return LeafCertificate(digest: nil)
-        }
-        let data = SecCertificateCopyData(leaf) as Data
-        return LeafCertificate(digest: Array(Insecure.SHA1.hash(data: data)))
     }
 
     // MARK: Running
