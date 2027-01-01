@@ -96,7 +96,7 @@ Then:
 - Keep `holzbar-signing.p12` and its password in your password manager, and delete other copies. Whoever has both can sign code that macOS treats as holzBar.
 - Write the fingerprint into the README's install section and into `EXPECTED_CERT_SHA256` in `.github/workflows/release.yml`. The release job prints it in its summary ("Signature: holzBar's certificate, SHA-256 …").
 
-Never add them as repository secrets: a workflow on any branch could read those. Only runs of `v*` tags may use the environment `release`, and only an administrator can create such a tag. An administrator credential with the `workflow` scope could still tag a workflow of its own and read them ([SECURITY.md](../SECURITY.md), T-16), so keep that scope out of agent and automation tokens.
+Never add them as repository secrets: a workflow on any branch could read those. Only runs of `v*` tags may use the environment `release`, and only an administrator can create such a tag. The maintainer's own everyday credential can still reach them; that risk is accepted and stated in [SECURITY.md](../SECURITY.md) (T-16).
 
 A fresh `.p12` exported from Keychain Access with a new password works too, as long as it holds the same certificate and key.
 
