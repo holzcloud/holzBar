@@ -65,7 +65,7 @@ The menu bar manager itself needs a few things macOS offers no public API for. I
 - **MenuBarClientCore** (macOS 27): the private framework that hides menu bar items there, named only in `holzBar/MenuBar/MacOS27/MenuBarVisibilityRestriction27.swift` and loaded when first needed.
 - **Undocumented preference keys** of macOS: where status items sit and whether they are visible, and the item spacing (macOS 26 and earlier).
 
-Optional modules use one further interface each, behind their own switch: Read all apps of Now Playing, display brightness and External monitors (DDC) of Display controls (also used by the brightness keys of Indicators), Read battery levels of Accessory alerts, Read GPU load of System readouts and Read badge counts of Dock badges. Their rows in the table above say what each reads. `.github/private-api-allowlist.txt` lists the sources that load or name private interfaces.
+Optional modules use one further interface each, behind their own switch: Read all apps of Now Playing, display brightness and External monitors (DDC) of Display controls (also used by the brightness keys of Indicators), Read battery levels of Accessory alerts, Read GPU load of System readouts and Read badge counts of Dock badges. These switches are stored on this Mac only: a settings file neither carries nor changes them. Their rows in the table above say what each reads. `.github/private-api-allowlist.txt` lists the sources that load or name private interfaces.
 
 ## Nested code and other reads
 
