@@ -20,8 +20,8 @@ import Observation
 /// this class follows the module switch.
 ///
 /// A replacement is an icon of holzBar's own, a status item with a symbol, that opens one
-/// Apple item through the open path item hotkeys and groups use. It does not ask the
-/// hidden-items lock: it opens the one item the user chose, not the hidden section.
+/// Apple item through the open path item hotkeys and groups use, so it asks the hidden-items
+/// lock when that item is not in Visible.
 @MainActor
 @Observable
 final class AppleItems {
