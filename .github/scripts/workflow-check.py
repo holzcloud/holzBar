@@ -50,7 +50,6 @@ import sys
 WRITE_ALLOWED = {
     ("release.yml", "publish"): {"contents", "id-token", "attestations"},
     ("release.yml", "provenance"): {"contents", "id-token"},
-    ("codeql.yml", "swift"): {"security-events"},
     ("codeql.yml", "actions"): {"security-events"},
     ("scorecard.yml", "analysis"): {"security-events", "id-token"},
 }
